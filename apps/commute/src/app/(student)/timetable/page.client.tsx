@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
-import { BottomCTAButton } from '@konkuk-icteam-fe/design-system/ui';
+import { Button } from '@konkuk-icteam-fe/design-system/ui';
 
 import { getWorkApplicationSettings } from '@/app/(student)/_apis/workApplications';
 import { ROUTES } from '@/shared/config/routes';
@@ -58,28 +58,24 @@ export default function PageClient() {
       />
       <TimeTable days={days} cells={cells} />
       <WorkRuleNotice settings={settings} />
-      {/* 기준이 있는 달만 주·월 근무시간을 기준과 견주어 보여 준다 */}
       {settings && (
         <div className='grid grid-cols-2 gap-[1.2rem]'>
           <WorkHoursCard
             title={`${tableWeek.week}주차 근무시간`}
             hours={weekHours}
             maxHours={settings.weeklyMaxHours}
-            minHours={settings.weeklyMinHours}
           />
           <WorkHoursCard
             title={`${tableWeek.month}월 근무시간`}
             hours={getMonthWorkHours(getWorkingSlots(), tableWeek.year, tableWeek.month)}
             maxHours={settings.monthlyMaxHours}
-            minHours={settings.monthlyMinHours}
           />
         </div>
       )}
-      <BottomCTAButton>
-        <BottomCTAButton.Single color='black' onClick={handleEditClick}>
-          수정 요청
-        </BottomCTAButton.Single>
-      </BottomCTAButton>
+
+      <Button color='black' onClick={handleEditClick}>
+        수정 요청
+      </Button>
     </div>
   );
 }
