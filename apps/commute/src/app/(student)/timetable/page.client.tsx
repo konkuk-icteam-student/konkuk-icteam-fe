@@ -6,16 +6,12 @@ import { useState } from 'react';
 import { BottomCTAButton } from '@konkuk-icteam-fe/design-system/ui';
 
 import { getWorkApplicationSettings } from '@/app/(student)/_apis/workApplications';
-import { TimeTable } from '@/shared/ui';
-import { useTimeTable } from './_components/timetable/hooks/useTimeTable';
-import { useTimeTableWeek } from './_components/timetable/hooks/useTimeTableWeek';
-import { getMonthWorkHours } from './_components/timetable/utils';
-import { getMonthWeekInfo } from '@/shared/utils/week';
 import { ROUTES } from '@/shared/config/routes';
+import { TimeTable } from '@/shared/ui';
+import { getMonthWeekInfo } from '@/shared/utils/week';
 
-import TimeTableToolbar from './_components/TimeTableToolbar';
-import WorkHoursCard from './_components/WorkHoursCard';
-import WorkRuleNotice from './_components/WorkRuleNotice';
+import { TimeTableToolbar, WorkHoursCard, WorkRuleNotice } from './_components';
+import { getMonthWorkHours, useTimeTable, useTimeTableWeek } from './_components/timetable';
 import { createScheduleSource } from './_lib/createTimeTableSource';
 
 // 근로 시간표 화면. 이번 달 안에서 주차를 오가며 내 근무 시간을 본다.

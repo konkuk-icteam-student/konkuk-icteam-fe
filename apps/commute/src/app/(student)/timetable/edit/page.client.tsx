@@ -17,21 +17,26 @@ import {
   createWorkChangeRequest,
   getMyWorkChangeRequests,
 } from '@/app/(student)/_apis/workChangeRequests';
-import { SlotLegend, TimeTable } from '@/shared/ui';
-import { useTimeTable } from '../_components/timetable/hooks/useTimeTable';
-import { useTimeTableWeek } from '../_components/timetable/hooks/useTimeTableWeek';
-import type { SlotEdit } from '../_components/timetable/types';
-import { getMonthWorkHours, mergeSlotsToRanges } from '../_components/timetable/utils';
-import { getMonthWeekInfo } from '@/shared/utils/week';
 import { ROUTES } from '@/shared/config/routes';
 import { SLOT_MINUTES } from '@/shared/config/slot';
 import { SCHEDULE_CHANGE_RULES } from '@/shared/config/workHours';
+import { SlotLegend, TimeTable } from '@/shared/ui';
+import { getMonthWeekInfo } from '@/shared/utils/week';
 
-import BackHeader from '../_components/BackHeader';
-import RefreshableInfo from '../_components/RefreshableInfo';
-import TimeTableToolbar from '../_components/TimeTableToolbar';
-import WorkHoursSummary from '../_components/WorkHoursSummary';
-import WorkRuleNotice from '../_components/WorkRuleNotice';
+import {
+  BackHeader,
+  RefreshableInfo,
+  TimeTableToolbar,
+  WorkHoursSummary,
+  WorkRuleNotice,
+} from '../_components';
+import {
+  getMonthWorkHours,
+  mergeSlotsToRanges,
+  useTimeTable,
+  useTimeTableWeek,
+  type SlotEdit,
+} from '../_components/timetable';
 import { EDIT_LEGEND_ITEMS } from '../_constants/slotLegend';
 import { useLeaveGuard } from '../_hooks/useLeaveGuard';
 import { createScheduleSource } from '../_lib/createTimeTableSource';

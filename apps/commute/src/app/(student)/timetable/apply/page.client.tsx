@@ -13,21 +13,16 @@ import {
 import { parseISO } from '@konkuk-icteam-fe/design-system/date';
 
 import { saveMyWorkApplication } from '@/app/(student)/_apis/workApplications';
-import { SlotLegend, TimeTable } from '@/shared/ui';
-import { useTimeTable } from '../_components/timetable/hooks/useTimeTable';
-import { useTimeTableWeek } from '../_components/timetable/hooks/useTimeTableWeek';
-import { mergeSlotsToRanges } from '../_components/timetable/utils';
-import { getFirstWeekMonday } from '@/shared/utils/week';
 import { ROUTES } from '@/shared/config/routes';
 import { SLOT_MINUTES } from '@/shared/config/slot';
 import { MIN_WORK_HOURS_PER_SHIFT } from '@/shared/config/workHours';
 import { useApplyPeriod } from '@/shared/hooks/useApplyPeriod';
+import { SlotLegend, TimeTable } from '@/shared/ui';
 import { formatMonthDay, formatMonthDayTime } from '@/shared/utils/formatDate';
+import { getFirstWeekMonday } from '@/shared/utils/week';
 
-import BackHeader from '../_components/BackHeader';
-import RefreshableInfo from '../_components/RefreshableInfo';
-import TimeTableToolbar from '../_components/TimeTableToolbar';
-import WorkRuleNotice from '../_components/WorkRuleNotice';
+import { BackHeader, RefreshableInfo, TimeTableToolbar, WorkRuleNotice } from '../_components';
+import { mergeSlotsToRanges, useTimeTable, useTimeTableWeek } from '../_components/timetable';
 import { APPLY_LEGEND_ITEMS } from '../_constants/slotLegend';
 import { useLeaveGuard } from '../_hooks/useLeaveGuard';
 import { createApplySource } from '../_lib/createTimeTableSource';
