@@ -5,7 +5,8 @@ import { formatNumber, parseISO, toISO } from '@konkuk-icteam-fe/design-system/d
 import { SLOT_MINUTES, SLOT_TIMES } from '@/shared/constants/slot';
 import { SLOT_STATUS, type SlotStatus } from '@/shared/constants/slotStatus';
 import type { WorkApplicationSettings } from '@/app/(student)/_apis/workApplications';
-import { MIN_WORK_HOURS_PER_SHIFT, SCHEDULE_CHANGE_RULES } from '@/shared/constants/workHours';
+import { MIN_WORK_HOURS_PER_SHIFT } from '@/shared/constants/workHours';
+import useCurrentTime from '@/shared/hooks/useCurrentTime';
 import { checkHoliday } from '@/shared/utils/calendar';
 import { formatMonthDay, formatWeekday } from '@/shared/utils/formatDate';
 import { checkUnavailableSlot, createSlotKey } from '@/shared/utils/slot';
@@ -23,8 +24,6 @@ import {
 import { APPLY_NEXT_STATUS, EDIT_NEXT_STATUS } from '../_constants/nextSlotStatus';
 import type { SlotEdit, TimeTableSource } from '../_types/timeTable';
 import { getUnavailableDateKeys, mergeSlotsToRanges } from '../_utils/timeTable';
-
-const HOUR_MS = 60 * 60 * 1000;
 
 // 근무로 치는 상태. 삭제 예정은 빠질 칸이라 넣지 않는다.
 const WORKING_STATUSES: SlotStatus[] = [SLOT_STATUS.APPLIED, SLOT_STATUS.PENDING_ADD];
@@ -57,13 +56,9 @@ export const useTimeTable = ({
   // edit·apply 모드에서 사용자가 바꾼 슬롯. key는 createSlotKey로 만든다.
   // 주차를 옮겨도 남아 있어서 여러 주를 한 번에 고칠 수 있다.
   const [editedSlots, setEditedSlots] = useState<Record<string, SlotEdit>>({});
-  // 이 시각보다 먼저 시작하는 칸은 바꿀 수 없다.
-  // 수정은 근로 시작 deadlineHours시간 전까지만 바꿀 수 있고, 신청은 다음 달이라 막을 칸이 없다
-  const [editableFrom] = useState(() =>
-    mode === TIME_TABLE_MODE.EDIT
-      ? new Date(Date.now() + SCHEDULE_CHANGE_RULES.deadlineHours * HOUR_MS)
-      : undefined,
-  );
+  // 수정은 지금보다 먼저 시작한 칸을 바꿀 수 없다. 신청은 다음 달이라 막을 칸이 없다
+  const currentTime = useCurrentTime();
+  const editableFrom = mode === TIME_TABLE_MODE.EDIT ? currentTime : undefined;
 
   const unavailableDates = getUnavailableDateKeys(settings);
   const unavailableTimeRanges = settings?.unavailableTimeRanges ?? [];
@@ -182,9 +177,9 @@ export const useTimeTable = ({
     const { date, startTime, status } = edit;
     const dateISO = parseISO(date);
     dateISO.setMinutes(convertTimeToMinutes(startTime));
-    // 이미 지났거나 바꿀 수 있는 마감이 지난 칸. 상태(신청 완료 등)는 그대로 보여 주고 누르지만 못하게 막는다
+    // 이미 시작한 칸. 상태(신청 완료 등)는 그대로 보여 주고 누르지만 못하게 막는다
     if (editableFrom && dateISO < editableFrom) {
-      return '이미 지났거나 곧 시작하는 시간은 바꿀 수 없어요';
+      return '이미 지난 시간은 바꿀 수 없어요';
     }
 
     if (nextStatusMap[status] === undefined) return '근무할 수 없는 시간이에요';
