@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { formatNumber, parseISO, toISO } from '@konkuk-icteam-fe/design-system/date';
 
 import { SLOT_MINUTES, SLOT_TIMES } from '@/shared/constants/slot';
+import { SLOT_STATUS, type SlotStatus } from '@/shared/constants/slotStatus';
 import type { WorkApplicationSettings } from '@/app/(student)/_apis/workApplications';
 import { MIN_WORK_HOURS_PER_SHIFT, SCHEDULE_CHANGE_RULES } from '@/shared/constants/workHours';
 import { formatMonthDay, formatWeekday } from '@/shared/utils/formatDate';
@@ -11,10 +12,8 @@ import { convertTimeToMinutes, MINUTES_PER_HOUR } from '@/shared/utils/time';
 import { getMonthWeekInfo } from '@/shared/utils/week';
 
 import {
-  SLOT_STATUS,
   TIME_TABLE_MODE,
   type SlotCellData,
-  type SlotStatus,
   type TimeTableCell,
   type TimeTableDay,
   type TimeTableMode,

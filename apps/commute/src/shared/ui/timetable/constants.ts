@@ -1,4 +1,6 @@
-import type { SlotStatus, SlotStatusLegendItem } from './types';
+import { SLOT_STATUS, type SlotStatus } from '@/shared/constants/slotStatus';
+
+import type { SlotStatusLegendItem } from './types';
 
 // 표 전체의 상태
 // - READ: 보기 전용. 슬롯을 클릭할 수 없다.
@@ -8,22 +10,6 @@ export const TIME_TABLE_MODE = {
   READ: 'read',
   EDIT: 'edit',
   APPLY: 'apply',
-} as const;
-
-// 슬롯 하나의 상태
-// - AVAILABLE: 신청 가능
-// - UNAVAILABLE: 신청 불가
-// - PENDING_ADD: 추가 예정
-// - PENDING_DELETE: 삭제 예정
-// - APPLIED: 신청 완료
-// - OVER_CAPACITY: 정원 초과. 관리자 수정요청 시간표에서 추가하려는 칸 중 승인하면 동시 근무 최대 인원을 넘는 칸
-export const SLOT_STATUS = {
-  AVAILABLE: 'AVAILABLE',
-  UNAVAILABLE: 'UNAVAILABLE',
-  PENDING_ADD: 'PENDING_ADD',
-  PENDING_DELETE: 'PENDING_DELETE',
-  APPLIED: 'APPLIED',
-  OVER_CAPACITY: 'OVER_CAPACITY',
 } as const;
 
 // 칸 상태별 모양. 표 칸과 범례가 같이 쓴다
@@ -41,5 +27,12 @@ export const CHANGE_REQUEST_LEGEND_ITEMS: SlotStatusLegendItem[] = [
   { status: SLOT_STATUS.APPLIED, label: '신청 완료' },
   { status: SLOT_STATUS.PENDING_ADD, label: '추가 예정' },
   { status: SLOT_STATUS.PENDING_DELETE, label: '삭제 예정' },
+  { status: SLOT_STATUS.UNAVAILABLE, label: '신청 불가' },
+];
+
+// 근로 신청 시간표 범례. 예정 상태 없이 바로 신청·취소된다
+export const APPLY_LEGEND_ITEMS: SlotStatusLegendItem[] = [
+  { status: SLOT_STATUS.APPLIED, label: '신청' },
+  { status: SLOT_STATUS.AVAILABLE, label: '신청 가능' },
   { status: SLOT_STATUS.UNAVAILABLE, label: '신청 불가' },
 ];

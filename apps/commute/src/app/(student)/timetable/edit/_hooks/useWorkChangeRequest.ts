@@ -5,9 +5,9 @@ import {
   getMyWorkChangeRequests,
 } from '@/app/(student)/_apis/workChangeRequests';
 import { SCHEDULE_CHANGE_RULES } from '@/shared/constants/workHours';
-import { SLOT_STATUS, TIME_TABLE_MODE } from '@/shared/ui';
+import { SLOT_STATUS } from '@/shared/constants/slotStatus';
+import { TIME_TABLE_MODE } from '@/shared/ui';
 import { getMonthWeekInfo } from '@/shared/utils/week';
-
 import { useTimeTable, useTimeTableWeek, useWorkApplicationSettings } from '../../_hooks';
 import { createScheduleSource } from '../../_lib/createTimeTableSource';
 import type { SlotEdit } from '../../_types/timeTable';
@@ -28,7 +28,7 @@ type UseWorkChangeRequestParams = {
   onBlockedClick: (message: string) => void;
 };
 
-// 근로시간 수정 요청 로직. 이번 달 시간표에서 추가·삭제 예정을 표시하고 한 번에 요청한다
+// 근로시간 수정 요청 로직
 export const useWorkChangeRequest = ({ onBlockedClick }: UseWorkChangeRequestParams) => {
   const [today] = useState(() => new Date());
   const tableWeek = useTimeTableWeek(today);

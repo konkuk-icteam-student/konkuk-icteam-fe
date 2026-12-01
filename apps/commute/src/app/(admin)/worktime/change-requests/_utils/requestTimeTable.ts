@@ -1,5 +1,6 @@
 import { SLOT_MINUTES } from '@/shared/constants/slot';
-import { SLOT_STATUS, TIME_TABLE_MODE, type SlotStatus, type TimeTableCell } from '@/shared/ui';
+import { SLOT_STATUS, type SlotStatus } from '@/shared/constants/slotStatus';
+import { TIME_TABLE_MODE, type TimeTableCell } from '@/shared/ui';
 import { checkUnavailableSlot, createSlotKey } from '@/shared/utils/slot';
 import {
   convertMinutesToTime,

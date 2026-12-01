@@ -7,12 +7,12 @@ import type { WorkTimeRange } from '@/app/(student)/_apis/common';
 import {
   ArrowButton,
   CHANGE_REQUEST_LEGEND_ITEMS,
-  SLOT_STATUS,
   SlotStatusLegend,
   TimeTable,
   type ChipTone,
   type SlotStatusLegendItem,
 } from '@/shared/ui';
+import { SLOT_STATUS } from '@/shared/constants/slotStatus';
 import { checkHoliday } from '@/shared/utils/calendar';
 import { getWorkApplication } from '../../../_apis/workApplications';
 import type { Worker } from '../../../_apis/workers';

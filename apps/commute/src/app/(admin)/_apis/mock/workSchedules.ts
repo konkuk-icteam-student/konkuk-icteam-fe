@@ -1,7 +1,7 @@
 import { parseISO, toISO } from '@konkuk-icteam-fe/design-system/date';
 import type { ApiJson } from '@/app/(student)/_apis/common';
 import { SLOT_MINUTES, SLOT_TIMES } from '@/shared/constants/slot';
-import { MIN_SLOTS_PER_SHIFT } from '@/shared/constants/workHours';
+import { MIN_WORK_HOURS_PER_SHIFT } from '@/shared/constants/workHours';
 import { checkWeekend, getMonthDates } from '@/shared/utils/calendar';
 import { checkUnavailableSlot } from '@/shared/utils/slot';
 import {
@@ -20,6 +20,9 @@ import {
 import { WORKERS_MOCK } from './workers';
 
 // 근무 시간표·근무 기록 목업. 날짜와 사람만으로 값이 정해져서 화면마다 숫자가 어긋나지 않는다
+
+// 이어진 근무 한 구간의 최소 칸 수 (1시간 = 30분 칸 2개)
+const MIN_SLOTS_PER_SHIFT = (MIN_WORK_HOURS_PER_SHIFT * 60) / SLOT_MINUTES;
 
 const MONTHLY_LIMIT_MINUTES = 60 * 60;
 const DEFAULT_MAX_CONCURRENT_WORKERS = 4;

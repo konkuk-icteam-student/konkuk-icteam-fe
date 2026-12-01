@@ -12,7 +12,7 @@ import {
 
 import { ROUTES } from '@/shared/constants/routes';
 import { useToast } from '@/shared/hooks/useToast';
-import { SlotStatusLegend, TimeTable } from '@/shared/ui';
+import { APPLY_LEGEND_ITEMS, SlotStatusLegend, TimeTable } from '@/shared/ui';
 import { formatMonthDayTime } from '@/shared/utils/formatDate';
 
 import {
@@ -22,7 +22,6 @@ import {
   ShortShiftModal,
   WorkRuleNotice,
 } from '../_components';
-import { APPLY_LEGEND_ITEMS } from '../_constants/slotLegend';
 import { useLeaveGuard } from '../_hooks';
 import { useWorkApply } from './_hooks/useWorkApply';
 

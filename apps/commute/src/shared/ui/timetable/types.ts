@@ -1,10 +1,9 @@
-import type { SLOT_STATUS, TIME_TABLE_MODE } from './constants';
+import type { SlotStatus } from '@/shared/constants/slotStatus';
+
+import type { TIME_TABLE_MODE } from './constants';
 
 // 표 전체의 상태. 값은 TIME_TABLE_MODE를 쓴다
 export type TimeTableMode = (typeof TIME_TABLE_MODE)[keyof typeof TIME_TABLE_MODE];
-
-// 슬롯 하나의 상태. 값은 SLOT_STATUS를 쓴다
-export type SlotStatus = (typeof SLOT_STATUS)[keyof typeof SLOT_STATUS];
 
 // 표 위에 보여줄 요일 한 칸
 export type TimeTableDay = {

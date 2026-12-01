@@ -1,6 +1,8 @@
 import { cn } from '@konkuk-icteam-fe/design-system/cn';
 
-import { SLOT_STATUS, SLOT_STATUS_CLASS_NAME, TIME_TABLE_MODE } from './constants';
+import { SLOT_STATUS } from '@/shared/constants/slotStatus';
+
+import { SLOT_STATUS_CLASS_NAME, TIME_TABLE_MODE } from './constants';
 import type { SlotCellData } from './types';
 
 type SlotCellProps = {
