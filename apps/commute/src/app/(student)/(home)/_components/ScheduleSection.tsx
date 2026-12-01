@@ -6,7 +6,7 @@ import { getMonthDates } from '@/shared/utils/calendar';
 import { useAttendance, useWorkCalendar } from '../_hooks';
 import WorkScheduleCard from './WorkScheduleCard';
 
-// 근무 달력과 고른 날의 근무 일정. 근무중인 근무를 펼치면 업무 사항이 보이고, 지금 출근할 근무에는 출근 버튼이 붙는다
+// 근무 달력과 고른 날의 근무 일정
 export default function ScheduleSection() {
   const [today] = useState(() => new Date());
 
