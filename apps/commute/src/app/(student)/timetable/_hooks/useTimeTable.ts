@@ -42,13 +42,15 @@ export const useTimeTable = ({ mode, data, onBlockedClick }: UseTimeTableParams)
 
   const { source, settings } = data;
   const weeklyMaxHours = settings?.weeklyMaxHours ?? Number.POSITIVE_INFINITY;
+  const monthlyMaxHours = settings?.monthlyMaxHours ?? Number.POSITIVE_INFINITY;
 
   const weekSlots = getWeekSlots(data, editedSlots, tableWeek.dates);
   const changedSlots = getChangedSlots(data, editedSlots);
   const workingSlots = getWorkingSlots(source, changedSlots);
   const hourCount = countWorkingHours(weekSlots, workingSlots, tableWeek.dates);
-  // 주 최대 시간을 채우면 빈 칸을 더 누를 수 없다
+  // 주·월 최대 시간을 채우면 빈 칸을 더 누를 수 없다
   const isWeekFull = hourCount.week >= weeklyMaxHours;
+  const isMonthFull = hourCount.month >= monthlyMaxHours;
 
   // 칸을 누를 수 없는 이유
   const getBlockedMessage = (slot: SlotEdit) => {
@@ -65,6 +67,8 @@ export const useTimeTable = ({ mode, data, onBlockedClick }: UseTimeTableParams)
     if (status !== SLOT_STATUS.AVAILABLE) return undefined;
 
     if (isWeekFull) return `이번 주 최대 ${weeklyMaxHours}시간을 모두 채웠어요`;
+
+    if (isMonthFull) return `이번 달 최대 ${monthlyMaxHours}시간을 모두 채웠어요`;
 
     // 정원이 다 찬 빈 칸에는 추가할 수 없다 (수정 요청·신청 모두)
     if (getOccupancyCount(source, slot) >= source.maxConcurrentWorkers) {
