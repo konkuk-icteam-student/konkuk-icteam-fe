@@ -6,10 +6,12 @@ import { Button, StateChip } from '@konkuk-icteam-fe/design-system/ui';
 import type { WorkTimeRange } from '@/app/(student)/_apis/common';
 import {
   ArrowButton,
-  SlotLegend,
+  CHANGE_REQUEST_LEGEND_ITEMS,
+  SLOT_STATUS,
+  SlotStatusLegend,
   TimeTable,
   type ChipTone,
-  type SlotLegendItem,
+  type SlotStatusLegendItem,
 } from '@/shared/ui';
 import { checkHoliday } from '@/shared/utils/calendar';
 import { getWorkApplication } from '../../../_apis/workApplications';
@@ -18,19 +20,17 @@ import { getWorkSchedules } from '../../../_apis/workSchedules';
 import WorkerSearch from '../../../_components/week-schedule/WorkerSearch';
 import { formatWeekRange, getWeekDays } from '../../../_components/week-schedule/utils/weekKey';
 import { formatMonthDayWithWeekday } from '@/shared/utils/formatDate';
+import { createSlotKeys } from '@/shared/utils/slot';
 import {
   createOverCapacityRanges,
   createRequestTimeTableCells,
-  createSlotKeys,
   type RequestTimeTableDay,
 } from '../_utils/requestTimeTable';
 
-const LEGEND_ITEMS: SlotLegendItem[] = [
-  { status: 'APPLIED', label: '신청 완료' },
-  { status: 'PENDING_ADD', label: '추가 예정' },
-  { status: 'PENDING_DELETE', label: '삭제 예정' },
-  { status: 'UNAVAILABLE', label: '신청 불가' },
-  { status: 'OVER_CAPACITY', label: '정원 초과' },
+// 수정 요청 범례에 관리자만 보는 정원 초과 칸을 더한다
+const LEGEND_ITEMS: SlotStatusLegendItem[] = [
+  ...CHANGE_REQUEST_LEGEND_ITEMS,
+  { status: SLOT_STATUS.OVER_CAPACITY, label: '정원 초과' },
 ];
 
 type RequestTimeTablePanelProps = {
@@ -47,7 +47,7 @@ type RequestTimeTablePanelProps = {
 };
 
 // 수정요청 화면 오른쪽. 고른 학생의 한 주 시간표에 요청이 승인되면 빠질 칸·더해질 칸을 예정으로 보여 준다.
-// 칸마다 승인한 뒤의 인원/최대 인원을 보여 주고(마우스를 올리면 근무자 명단), 정원을 넘게 되면 위에 알린다
+// 칸마다 승인한 뒤의 인원/최대 인원을 보여 주고, 정원을 넘게 되면 위에 알린다
 export default function RequestTimeTablePanel({
   focusedUser,
   statusChip,
@@ -146,9 +146,8 @@ export default function RequestTimeTablePanel({
               dateLabel,
             }))}
             cells={cells}
-            timeLabelFormat='time'
           />
-          <SlotLegend items={LEGEND_ITEMS} />
+          <SlotStatusLegend items={LEGEND_ITEMS} />
         </>
       ) : (
         // 아직 아무도 고르지 않았으면 시간표 대신 고르는 방법을 알려 준다

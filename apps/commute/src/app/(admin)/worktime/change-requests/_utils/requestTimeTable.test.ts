@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { createSlotKey } from '@/shared/utils/slot';
+import { createSlotKey, createSlotKeys } from '@/shared/utils/slot';
 import {
   createOverCapacityRanges,
   createRequestTimeTableCells,
-  createSlotKeys,
   type RequestTimeTableDay,
 } from './requestTimeTable';
 
@@ -75,8 +74,8 @@ describe('createRequestTimeTableCells', () => {
     };
     const [, deleteCell, , addCell] = createRequestTimeTableCells([DAY], 4, focus)[0] ?? [];
 
-    expect(deleteCell).toMatchObject({ mode: 'detail', workers: ['학생1'], maxCount: 4 });
-    expect(addCell).toMatchObject({ mode: 'detail', workers: ['학생2'], maxCount: 4 });
+    expect(deleteCell).toMatchObject({ occupancy: { count: 1, maxCount: 4 } });
+    expect(addCell).toMatchObject({ occupancy: { count: 1, maxCount: 4 } });
   });
 
   it('근무 불가 날짜는 하루 통째로 신청 불가다', () => {

@@ -1,10 +1,11 @@
 export { default as TimeTable } from './TimeTable';
-export { default as SlotLegend } from './SlotLegend';
-export { SLOT_START_TIMES } from './constants';
+export { default as SlotStatusLegend } from './SlotStatusLegend';
+export { CHANGE_REQUEST_LEGEND_ITEMS, SLOT_STATUS, TIME_TABLE_MODE } from './constants';
 export type {
   SlotCellData,
-  SlotLegendItem,
+  SlotOccupancy,
   SlotStatus,
+  SlotStatusLegendItem,
   TimeTableCell,
   TimeTableDay,
   TimeTableMode,

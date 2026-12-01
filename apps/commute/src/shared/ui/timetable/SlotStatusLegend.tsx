@@ -1,14 +1,14 @@
 import { cn } from '@konkuk-icteam-fe/design-system/cn';
 
 import { SLOT_STATUS_CLASS_NAME } from './constants';
-import type { SlotLegendItem } from './types';
+import type { SlotStatusLegendItem } from './types';
 
-type SlotLegendProps = {
-  items: SlotLegendItem[];
+type SlotStatusLegendProps = {
+  items: SlotStatusLegendItem[];
 };
 
-// 칸 색이 무슨 뜻인지 알려 주는 범례. 표 칸과 같은 색을 작은 칸 모양으로 보여 준다.
-export default function SlotLegend({ items }: SlotLegendProps) {
+// 시간표 범례. 칸 상태(신청 완료·추가 예정 등)별 색이 무슨 뜻인지 작은 칸과 이름으로 보여 준다
+export default function SlotStatusLegend({ items }: SlotStatusLegendProps) {
   return (
     <ul
       className='grid border-t border-gray-400/20 pt-[1rem]'
@@ -19,7 +19,6 @@ export default function SlotLegend({ items }: SlotLegendProps) {
           key={status}
           className='caption-11-md flex items-center justify-center gap-[0.5rem] text-gray-500'
         >
-          {/* 작은 칸에서는 표의 두꺼운 테두리가 무거워 보여서 얇게 덮어쓴다 */}
           <span
             aria-hidden
             className={cn(

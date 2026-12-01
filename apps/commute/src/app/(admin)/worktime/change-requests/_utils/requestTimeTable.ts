@@ -1,7 +1,5 @@
-import { toISO } from '@konkuk-icteam-fe/design-system/date';
-import type { WorkTimeRange } from '@/app/(student)/_apis/common';
-import { SLOT_MINUTES } from '@/shared/config/slot';
-import type { SlotStatus, TimeTableCell } from '@/shared/ui';
+import { SLOT_MINUTES } from '@/shared/constants/slot';
+import { SLOT_STATUS, TIME_TABLE_MODE, type SlotStatus, type TimeTableCell } from '@/shared/ui';
 import { checkUnavailableSlot, createSlotKey } from '@/shared/utils/slot';
 import {
   convertMinutesToTime,
@@ -29,24 +27,6 @@ type RequestTimeTableFocus = {
 };
 
 /**
- * 근무 구간들을 30분 칸 key로 펼칩니다.
- * @param ranges 근무 구간 목록 (날짜·시작·끝)
- * @returns 칸 key 모음
- * @example createSlotKeys([{ date: new Date(2026, 10, 25), start: '11:00', end: '12:00' }]); // Set { '2026-11-25 11:00', '2026-11-25 11:30' }
- */
-export const createSlotKeys = (ranges: WorkTimeRange[]) =>
-  new Set(
-    ranges.flatMap(({ date, start, end }) => {
-      const startMinutes = convertTimeToMinutes(start);
-      const slotCount = (convertTimeToMinutes(end) - startMinutes) / SLOT_MINUTES;
-
-      return Array.from({ length: slotCount }, (_, index) =>
-        createSlotKey(toISO(date), convertMinutesToTime(startMinutes + index * SLOT_MINUTES)),
-      );
-    }),
-  );
-
-/**
  * 승인한 뒤 칸에 근무할 사람 이름을 얻습니다. 추가 예정 칸에는 보고 있는 학생을 더하고, 삭제 예정 칸에서는 뺍니다.
  * @param slotKey 칸 key
  * @param users 지금 그 칸에 근무하는 사람
@@ -69,7 +49,7 @@ const getWorkersAfterApproval = (
 };
 
 /**
- * 수정요청 화면 시간표의 칸을 만듭니다. 칸마다 요청을 승인한 뒤의 인원/최대 인원과 근무자 명단을 보여 줍니다.
+ * 수정요청 화면 시간표의 칸을 만듭니다. 칸마다 요청을 승인한 뒤의 인원/최대 인원을 보여 줍니다.
  * 칸 모양은 이 순서로 정합니다: 신청 불가 → (보고 있는 학생의) 삭제 예정(빨간 테두리) → 신청 완료 → 추가 예정.
  * 추가 예정 칸은 승인하면 정원을 넘으면 정원 초과(빨간 테두리·옅은 빨간 배경), 아니면 파란 테두리입니다.
  * 추가하지 않는 칸은 인원이 정원을 넘어도 따로 칠하지 않습니다
@@ -77,7 +57,7 @@ const getWorkersAfterApproval = (
  * @param maxCount 동시 근무 최대 인원
  * @param focus 보고 있는 학생과 예정 칸. 없으면 인원만 보여 준다
  * @returns 요일별 칸 목록
- * @example createRequestTimeTableCells(days, 4, null)[0][0].status; // 'AVAILABLE'
+ * @example createRequestTimeTableCells(days, 4, null)[0][0].status; // SLOT_STATUS.AVAILABLE
  */
 export const createRequestTimeTableCells = (
   days: RequestTimeTableDay[],
@@ -90,16 +70,22 @@ export const createRequestTimeTableCells = (
       const workers = getWorkersAfterApproval(key, users, focus);
       const getStatus = (): SlotStatus => {
         if (isUnavailableDate || checkUnavailableSlot(start, unavailableTimeRanges)) {
-          return 'UNAVAILABLE';
+          return SLOT_STATUS.UNAVAILABLE;
         }
-        if (focus?.deleteSlotKeys.has(key)) return 'PENDING_DELETE';
-        if (focus && users.some(({ userId }) => userId === focus.userId)) return 'APPLIED';
-        if (!focus?.addSlotKeys.has(key)) return 'AVAILABLE';
+        if (focus?.deleteSlotKeys.has(key)) return SLOT_STATUS.PENDING_DELETE;
+        if (focus && users.some(({ userId }) => userId === focus.userId))
+          return SLOT_STATUS.APPLIED;
+        if (!focus?.addSlotKeys.has(key)) return SLOT_STATUS.AVAILABLE;
 
-        return workers.length > maxCount ? 'OVER_CAPACITY' : 'PENDING_ADD';
+        return workers.length > maxCount ? SLOT_STATUS.OVER_CAPACITY : SLOT_STATUS.PENDING_ADD;
       };
 
-      return { key, mode: 'detail', status: getStatus(), workers, maxCount };
+      return {
+        key,
+        mode: TIME_TABLE_MODE.READ,
+        status: getStatus(),
+        occupancy: { count: workers.length, maxCount },
+      };
     }),
   );
 
@@ -119,7 +105,7 @@ export const createOverCapacityRanges = (
   createRequestTimeTableCells(days, maxCount, focus).flatMap((cells, dayIndex) => {
     const dateKey = days[dayIndex]?.dateKey ?? '';
     const overSlots = cells
-      .filter(({ status }) => status === 'OVER_CAPACITY')
+      .filter(({ status }) => status === SLOT_STATUS.OVER_CAPACITY)
       .map(({ key }) => {
         const start = key.slice(-5);
 
