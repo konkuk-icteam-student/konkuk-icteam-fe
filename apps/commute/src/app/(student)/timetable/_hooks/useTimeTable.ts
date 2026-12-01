@@ -24,16 +24,14 @@ import {
 import { useTimeTableWeek } from './useTimeTableWeek';
 
 type UseTimeTableParams = {
-  // 수정 요청(EDIT)·신청(APPLY). 칸 동작은 같고 범례 문구만 다르다
-  mode: typeof TIME_TABLE_MODE.EDIT | typeof TIME_TABLE_MODE.APPLY;
   // 페이지가 불러온 시간표 데이터
   data: TimeTableData;
   // 막힌 칸을 눌렀을 때 왜 막혔는지 알려 줄 함수
   onBlockedClick: (message: string) => void;
 };
 
-// 칸을 눌러 고치는 시간표.
-export const useTimeTable = ({ mode, data, onBlockedClick }: UseTimeTableParams) => {
+// 칸을 눌러 고치는 시간표 (수정 요청·신청 공통).
+export const useTimeTable = ({ data, onBlockedClick }: UseTimeTableParams) => {
   const tableWeek = useTimeTableWeek(data.baseDate);
   // 사용자가 바꾼 칸 (칸 key → 바꾼 값)
   const [editedSlots, setEditedSlots] = useState<Record<string, SlotEdit>>({});
@@ -83,7 +81,10 @@ export const useTimeTable = ({ mode, data, onBlockedClick }: UseTimeTableParams)
 
     if (!nextStatus) return;
 
-    setEditedSlots((prev) => ({ ...prev, [key]: { ...slot, status: nextStatus } }));
+    setEditedSlots((prev) => ({
+      ...prev,
+      [key]: { ...slot, status: nextStatus },
+    }));
   };
 
   const cells: TimeTableCell[][] = weekSlots.map((daySlots) =>
@@ -93,7 +94,7 @@ export const useTimeTable = ({ mode, data, onBlockedClick }: UseTimeTableParams)
 
       return {
         key,
-        mode,
+        mode: TIME_TABLE_MODE.EDIT,
         status: slot.status,
         // 막힌 칸은 상태를 바꾸지 않고 막힌 이유만 알려 준다
         onClick: blockedMessage

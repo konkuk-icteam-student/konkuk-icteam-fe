@@ -4,12 +4,10 @@ import type { SlotStatusLegendItem } from './types';
 
 // 표 전체의 상태
 // - READ: 보기 전용. 슬롯을 클릭할 수 없다.
-// - EDIT: 슬롯을 눌러 추가(c)·삭제(d)를 표시하고, 다시 눌러 되돌린다(u). 관리자 승인이 필요해 '예정' 상태를 거친다.
-// - APPLY: 근로 신청. EDIT처럼 추가·취소를 표시하고, 신청하기를 누르면 한 번에 저장된다.
+// - EDIT: 슬롯을 눌러 추가·삭제(신청에서는 취소)를 표시하고, 다시 눌러 되돌린다. 수정 요청·근로 신청 공통.
 export const TIME_TABLE_MODE = {
   READ: 'read',
   EDIT: 'edit',
-  APPLY: 'apply',
 } as const;
 
 // 칸 상태별 모양. 표 칸과 범례가 같이 쓴다

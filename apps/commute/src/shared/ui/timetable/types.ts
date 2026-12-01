@@ -22,7 +22,7 @@ export type SlotCellData =
   // edit·apply는 칸을 눌러 바꾼다. disabled: 바꿀 수 없는 칸이거나 규칙(주 최대 시간 등)으로 막힌 칸.
   // 막힌 칸도 onClick은 불린다 (막힌 이유를 알려 줄 수 있게)
   | {
-      mode: typeof TIME_TABLE_MODE.EDIT | typeof TIME_TABLE_MODE.APPLY;
+      mode: typeof TIME_TABLE_MODE.EDIT;
       status: SlotStatus;
       onClick: () => void;
       disabled: boolean;

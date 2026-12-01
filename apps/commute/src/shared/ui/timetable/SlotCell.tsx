@@ -11,7 +11,7 @@ type SlotCellProps = {
 
 export default function SlotCell({ cell }: SlotCellProps) {
   // 클릭은 edit·apply에서만 된다. 그 안에서 막을 칸은 화면이 disabled로 정해 준다.
-  const isClickable = cell.mode === TIME_TABLE_MODE.EDIT || cell.mode === TIME_TABLE_MODE.APPLY;
+  const isClickable = cell.mode === TIME_TABLE_MODE.EDIT;
 
   return (
     <button
