@@ -8,7 +8,7 @@ import { TIME_TABLE_MODE, type TimeTableCell } from '@/shared/ui';
 import { createSlotKey } from '@/shared/utils/slot';
 import { convertTimeToMinutes } from '@/shared/utils/time';
 
-import { APPLY_NEXT_STATUS, EDIT_NEXT_STATUS } from '../_constants/nextSlotStatus';
+import { NEXT_SLOT_STATUS } from '../_constants/nextSlotStatus';
 import type { TimeTableData } from '@/app/(student)/_apis/timeTable';
 
 import type { SlotEdit } from '../_types/timeTable';
@@ -24,7 +24,7 @@ import {
 import { useTimeTableWeek } from './useTimeTableWeek';
 
 type UseTimeTableParams = {
-  // 수정 요청(EDIT)은 예정 상태를 거치고, 신청(APPLY)은 바로 바뀐다
+  // 수정 요청(EDIT)·신청(APPLY). 칸 동작은 같고 범례 문구만 다르다
   mode: typeof TIME_TABLE_MODE.EDIT | typeof TIME_TABLE_MODE.APPLY;
   // 페이지가 불러온 시간표 데이터
   data: TimeTableData;
@@ -37,11 +37,10 @@ export const useTimeTable = ({ mode, data, onBlockedClick }: UseTimeTableParams)
   const tableWeek = useTimeTableWeek(data.baseDate);
   // 사용자가 바꾼 칸 (칸 key → 바꾼 값)
   const [editedSlots, setEditedSlots] = useState<Record<string, SlotEdit>>({});
-  // 수정은 지금보다 먼저 시작한 칸을 바꿀 수 없다.
+  // 지금보다 먼저 시작한 칸은 바꿀 수 없다 (신청은 다음 달이라 해당하는 칸이 없다)
   const currentTime = useCurrentTime();
 
   const { source, settings } = data;
-  const nextStatusMap = mode === TIME_TABLE_MODE.APPLY ? APPLY_NEXT_STATUS : EDIT_NEXT_STATUS;
   const weeklyMaxHours = settings?.weeklyMaxHours ?? Number.POSITIVE_INFINITY;
 
   const weekSlots = getWeekSlots(data, editedSlots, tableWeek.dates);
@@ -57,20 +56,18 @@ export const useTimeTable = ({ mode, data, onBlockedClick }: UseTimeTableParams)
     const slotStart = parseISO(date);
     slotStart.setMinutes(convertTimeToMinutes(startTime));
 
-    if (mode === TIME_TABLE_MODE.EDIT && slotStart < currentTime) {
+    if (slotStart < currentTime) {
       return '이미 지난 시간은 바꿀 수 없어요';
     }
 
-    if (nextStatusMap[status] === undefined) return '근무할 수 없는 시간이에요';
+    if (NEXT_SLOT_STATUS[status] === undefined) return '근무할 수 없는 시간이에요';
 
     if (status !== SLOT_STATUS.AVAILABLE) return undefined;
 
     if (isWeekFull) return `이번 주 최대 ${weeklyMaxHours}시간을 모두 채웠어요`;
 
-    if (
-      mode === TIME_TABLE_MODE.EDIT &&
-      getOccupancyCount(source, slot) >= source.maxConcurrentWorkers
-    ) {
+    // 정원이 다 찬 빈 칸에는 추가할 수 없다 (수정 요청·신청 모두)
+    if (getOccupancyCount(source, slot) >= source.maxConcurrentWorkers) {
       return `이 시간은 최대 인원 ${source.maxConcurrentWorkers}명이 모두 찼어요`;
     }
 
@@ -78,7 +75,7 @@ export const useTimeTable = ({ mode, data, onBlockedClick }: UseTimeTableParams)
   };
 
   const handleSlotClick = (key: string, slot: SlotEdit) => {
-    const nextStatus = nextStatusMap[slot.status];
+    const nextStatus = NEXT_SLOT_STATUS[slot.status];
 
     if (!nextStatus) return;
 

@@ -5,7 +5,7 @@ import type { SlotStatusLegendItem } from './types';
 // 표 전체의 상태
 // - READ: 보기 전용. 슬롯을 클릭할 수 없다.
 // - EDIT: 슬롯을 눌러 추가(c)·삭제(d)를 표시하고, 다시 눌러 되돌린다(u). 관리자 승인이 필요해 '예정' 상태를 거친다.
-// - APPLY: 근로 신청. 예정 상태 없이 누르면 바로 신청, 다시 누르면 취소된다.
+// - APPLY: 근로 신청. EDIT처럼 추가·취소를 표시하고, 신청하기를 누르면 한 번에 저장된다.
 export const TIME_TABLE_MODE = {
   READ: 'read',
   EDIT: 'edit',
@@ -30,9 +30,10 @@ export const CHANGE_REQUEST_LEGEND_ITEMS: SlotStatusLegendItem[] = [
   { status: SLOT_STATUS.UNAVAILABLE, label: '신청 불가' },
 ];
 
-// 근로 신청 시간표 범례. 예정 상태 없이 바로 신청·취소된다
+// 근로 신청 시간표 범례. 수정 요청과 같은 칸 모양이고, 삭제 대신 '취소'라고 부른다
 export const APPLY_LEGEND_ITEMS: SlotStatusLegendItem[] = [
-  { status: SLOT_STATUS.APPLIED, label: '신청' },
-  { status: SLOT_STATUS.AVAILABLE, label: '신청 가능' },
+  { status: SLOT_STATUS.APPLIED, label: '신청 완료' },
+  { status: SLOT_STATUS.PENDING_ADD, label: '추가' },
+  { status: SLOT_STATUS.PENDING_DELETE, label: '취소' },
   { status: SLOT_STATUS.UNAVAILABLE, label: '신청 불가' },
 ];
