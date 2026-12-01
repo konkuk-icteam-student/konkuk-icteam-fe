@@ -2,14 +2,14 @@ import { parseISO } from '@konkuk-icteam-fe/design-system/date';
 import { getAttendances } from '../../_apis/attendances';
 import { getWorkSchedules, type WorkScheduleSlot } from '../../_apis/workSchedules';
 import { PERIODS } from '../../_constants/period';
-import { SLOT_ATTENDANCE_STATUS_THEME } from '@/shared/constants/attendanceStatus';
+import { SLOT_ATTENDANCE_STATUS_THEME } from '@/shared/constants/workStatus';
 import { findSlotShift, getSlotAttendanceStatus } from '../_utils/attendanceStatus';
 import {
   getDailyWorkers,
   getWorkersByPeriod,
   type OnDutyWorker,
 } from '../_utils/getWorkersByPeriod';
-import useCurrentTime from './useCurrentTime';
+import useCurrentTime from '@/shared/hooks/useCurrentTime';
 
 // 고른 날의 근무 시간표를 화면에 그릴 모양으로 정렬·맵핑한다
 // scheduleGroups: 오전·오후 묶음 → 시작 시각 순 칸 → 그날 근무자 열마다 근태 칩 (근무하지 않으면 attendance null)
