@@ -1,10 +1,4 @@
-import {
-  ApplyOpenBanner,
-  Header,
-  NoticeSection,
-  ScheduleSection,
-  WorkSummarySection,
-} from './_components';
+import { ApplyOpenBanner, Header, NoticeSection, ScheduleSection } from './_components';
 
 export default function Page() {
   return (
@@ -13,7 +7,6 @@ export default function Page() {
       <ApplyOpenBanner />
       <NoticeSection />
       <ScheduleSection />
-      <WorkSummarySection />
     </main>
   );
 }
