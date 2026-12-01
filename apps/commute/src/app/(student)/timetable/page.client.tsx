@@ -2,34 +2,21 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-
 import { Button } from '@konkuk-icteam-fe/design-system/ui';
-
 import { ROUTES } from '@/shared/constants/routes';
-import { TIME_TABLE_MODE, TimeTable } from '@/shared/ui';
-import { getMonthWeekInfo } from '@/shared/utils/week';
-
+import { TimeTable } from '@/shared/ui';
 import { MonthWeekNavigator, WorkHoursCard, WorkRuleNotice } from './_components';
-import { useTimeTable, useTimeTableWeek, useWorkApplicationSettings } from './_hooks';
-import { createScheduleSource } from './_lib/createTimeTableSource';
+import { useTimeTableWeek } from './_hooks';
+import { getThisMonthTimeTable } from '@/app/(student)/_apis/timeTable';
+import { createReadTimeTable } from './_utils/timeTable';
 
 // 근로 시간표 화면(이번달)
 export default function PageClient() {
-  const [today] = useState(() => new Date());
-  const tableWeek = useTimeTableWeek(today);
-  // 주차는 목요일이 속한 달로 세서 오늘이 속한 주의 달을 쓴다
-  const [{ year, month }] = useState(() => getMonthWeekInfo(today));
-  // 이번 달 근무?
-  const settings = useWorkApplicationSettings(year, month);
-  // 이번 달 팀 근무 시간표
-  const [source] = useState(() => createScheduleSource({ year, month }));
+  const [data] = useState(() => getThisMonthTimeTable());
+  const { settings } = data;
+  const tableWeek = useTimeTableWeek(data.baseDate);
 
-  const { days, cells, hourCount } = useTimeTable({
-    mode: TIME_TABLE_MODE.READ,
-    dates: tableWeek.dates,
-    source,
-    settings,
-  });
+  const { days, cells, hourCount } = createReadTimeTable(data, tableWeek.dates);
   const router = useRouter();
 
   const handleEditClick = () => {

@@ -2,77 +2,69 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-
 import {
   BottomCTAButton,
   Button,
   ConfirmModal,
   ResultModal,
 } from '@konkuk-icteam-fe/design-system/ui';
-
 import { ROUTES } from '@/shared/constants/routes';
-import { SCHEDULE_CHANGE_RULES } from '@/shared/constants/workHours';
 import { useToast } from '@/shared/hooks/useToast';
 import { CHANGE_REQUEST_LEGEND_ITEMS, SlotStatusLegend, TimeTable } from '@/shared/ui';
-
 import {
   BackHeader,
   MonthWeekNavigator,
-  RefreshableInfo,
   ShortShiftModal,
   WorkHoursSummary,
   WorkRuleNotice,
 } from '../_components';
-import { useLeaveGuard } from '../_hooks';
+import { useLeaveGuard, useWorkChangeRequest } from '../_hooks';
+import { getThisMonthTimeTable } from '@/app/(student)/_apis/timeTable';
 import ChangeRequestModal from './_components/ChangeRequestModal';
-import { useWorkChangeRequest } from './_hooks/useWorkChangeRequest';
 
-// 근로시간 수정 요청 화면. 칸을 눌러 추가·삭제 예정을 표시하고 한 번에 요청한다.
+// 근로시간 수정 요청
 export default function PageClient() {
   const router = useRouter();
   const { showToast, toast } = useToast();
+  const [data] = useState(() => getThisMonthTimeTable());
+  const { settings } = data;
   const {
     tableWeek,
-    settings,
     days,
     cells,
     hourCount,
     hasChangedSlots,
     resetEdits,
-    usedChangeCount,
-    isChangeLimitReached,
     deleteSchedules,
     addSchedules,
-    refresh,
-    getShortShiftDates,
+    shortShiftDates,
     submitChangeRequest,
-  } = useWorkChangeRequest({ onBlockedClick: (message) => showToast(message, 'help') });
-  const [shortShiftDates, setShortShiftDates] = useState<string[]>([]);
+  } = useWorkChangeRequest({
+    data,
+    onBlockedClick: (message) => showToast(message, 'help'),
+  });
+  // 짧은 근무 안내 모달에 보여 줄 날짜
+  const [shortShiftModalDates, setShortShiftModalDates] = useState<string[]>([]);
   const [isReasonModalOpen, setIsReasonModalOpen] = useState(false);
   const [isRequestDoneModalOpen, setIsRequestDoneModalOpen] = useState(false);
   const { isLeaveModalOpen, setIsLeaveModalOpen, handleBack, handleLeave } =
     useLeaveGuard(hasChangedSlots);
 
-  // 1회 최소 근무 시간을 못 채운 날이 있으면 알려 주고, 없으면 사유를 받는다
   const handleRequestClick = () => {
-    const nextShortShiftDates = getShortShiftDates();
-
-    if (nextShortShiftDates.length > 0) {
-      setShortShiftDates(nextShortShiftDates);
+    if (shortShiftDates.length > 0) {
+      setShortShiftModalDates(shortShiftDates);
       return;
     }
 
     setIsReasonModalOpen(true);
   };
 
-  // 사유를 받아 보내고 완료 모달을 띄운다
   const handleSubmit = (reason: string) => {
     submitChangeRequest(reason);
     setIsReasonModalOpen(false);
     setIsRequestDoneModalOpen(true);
   };
 
-  // 확인 버튼·바깥 클릭·ESC 어느 쪽으로 닫아도 근로 시간표로 돌아간다
   const handleRequestDoneModalOpenChange = (open: boolean) => {
     setIsRequestDoneModalOpen(open);
 
@@ -94,11 +86,6 @@ export default function PageClient() {
         onPrevWeek={tableWeek.handlePrevWeek}
         onNextWeek={tableWeek.handleNextWeek}
       />
-      <RefreshableInfo isWarning={isChangeLimitReached} onRefresh={refresh}>
-        {isChangeLimitReached
-          ? `이번 달 변경 요청 ${SCHEDULE_CHANGE_RULES.maxPerMonth}회를 모두 사용했어요`
-          : `이번 달 변경 요청 ${usedChangeCount}/${SCHEDULE_CHANGE_RULES.maxPerMonth}회 사용`}
-      </RefreshableInfo>
 
       <TimeTable days={days} cells={cells} />
 
@@ -123,16 +110,14 @@ export default function PageClient() {
             </Button>
           }
           rightButton={
-            <Button
-              color='blue'
-              disabled={!hasChangedSlots || isChangeLimitReached}
-              onClick={handleRequestClick}
-            >
+            <Button color='blue' disabled={!hasChangedSlots} onClick={handleRequestClick}>
               수정 요청
             </Button>
           }
         />
       </BottomCTAButton>
+
+      {/* modals: edit, change request, request done */}
       <ConfirmModal
         open={isLeaveModalOpen}
         handleOpenChange={setIsLeaveModalOpen}
@@ -143,7 +128,7 @@ export default function PageClient() {
           { label: '나가기', color: 'red', onClick: handleLeave },
         ]}
       />
-      <ShortShiftModal dates={shortShiftDates} onClose={() => setShortShiftDates([])} />
+      <ShortShiftModal dates={shortShiftModalDates} onClose={() => setShortShiftModalDates([])} />
       <ChangeRequestModal
         open={isReasonModalOpen}
         deleteSchedules={deleteSchedules}
