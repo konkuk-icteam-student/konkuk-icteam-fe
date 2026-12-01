@@ -1,22 +1,18 @@
 'use client';
 
 import { useState } from 'react';
-
 import { ConfirmModal, Textarea } from '@konkuk-icteam-fe/design-system/ui';
-
 import type { WorkTimeRange } from '@/app/(student)/_apis/common';
 import { formatMonthDayWithWeekday } from '@/shared/utils/formatDate';
 
 type ChangeRequestModalProps = {
   open: boolean;
-  // 뺄 근무와 더할 근무. 관리자 수정요청 화면에 그대로 보인다
   deleteSchedules: WorkTimeRange[];
   addSchedules: WorkTimeRange[];
   onClose: () => void;
   onSubmit: (reason: string) => void;
 };
 
-// 수정 요청을 보내기 전에 바뀌는 근무를 보여 주고 사유를 받는다. 사유가 비어 있으면 보낼 수 없다
 export default function ChangeRequestModal({
   open,
   deleteSchedules,
@@ -75,7 +71,6 @@ type ScheduleChangeListProps = {
   schedules: WorkTimeRange[];
 };
 
-// 삭제·추가할 근무 목록. 없으면 그리지 않는다
 const ScheduleChangeList = ({ label, tone, schedules }: ScheduleChangeListProps) => {
   if (schedules.length === 0) return null;
 

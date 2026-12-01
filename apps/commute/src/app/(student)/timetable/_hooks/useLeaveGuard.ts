@@ -1,9 +1,7 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
-// 바꾼 내용이 있을 때 화면을 떠나지 못하게 한 번 더 묻는다.
-// - 뒤로가기 버튼: handleBack이 확인 모달을 연다
-// - 새로고침·탭 닫기: 브라우저 기본 경고를 띄운다
+// 이탈방지 모달
 export const useLeaveGuard = (hasUnsavedChanges: boolean) => {
   const router = useRouter();
   const [isLeaveModalOpen, setIsLeaveModalOpen] = useState(false);
