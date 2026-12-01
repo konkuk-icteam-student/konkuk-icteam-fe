@@ -8,7 +8,6 @@ type MonthWeekNavigatorProps = {
   onNextWeek: () => void;
 };
 
-// 양 끝 원형 화살표 사이에 주차를 보여 준다. 이번 달 주차 끝에 닿으면 화살표가 막힌다.
 export default function MonthWeekNavigator({
   week,
   isPrevWeekDisabled,
