@@ -167,8 +167,18 @@ export const useTimeTable = ({
     return [...new Set(shortRanges.map(({ date }) => toISO(date)))];
   };
 
+  // 칸의 인원. 서버 인원에서 원래 내 몫을 빼고, 바꾼 뒤 내가 근무하면 다시 더한다
+  const getOccupancyCount = ({ date, startTime, status }: SlotEdit) => {
+    const key = createSlotKey(date, startTime);
+    const othersCount =
+      (source.workersBySlot[key]?.length ?? 0) - (source.mySlotKeys.has(key) ? 1 : 0);
+
+    return othersCount + (WORKING_STATUSES.includes(status) ? 1 : 0);
+  };
+
   // 칸을 누를 수 없는 이유. 누를 수 있으면 undefined
-  const getBlockedMessage = ({ date, startTime, status }: SlotEdit) => {
+  const getBlockedMessage = (edit: SlotEdit) => {
+    const { date, startTime, status } = edit;
     const dateISO = parseISO(date);
     dateISO.setMinutes(convertTimeToMinutes(startTime));
     // 이미 지났거나 바꿀 수 있는 마감이 지난 칸. 상태(신청 완료 등)는 그대로 보여 주고 누르지만 못하게 막는다
@@ -181,6 +191,15 @@ export const useTimeTable = ({
     // 주 최대 시간을 채웠으면 빈 칸은 더 추가할 수 없다. 이미 고른 칸은 되돌릴 수 있다.
     if (isWeekFull && status === SLOT_STATUS.AVAILABLE) {
       return `이번 주 최대 ${weeklyMaxHours}시간을 모두 채웠어요`;
+    }
+
+    // 수정 요청은 정원이 다 찬 빈 칸에 추가할 수 없다
+    if (
+      mode === TIME_TABLE_MODE.EDIT &&
+      status === SLOT_STATUS.AVAILABLE &&
+      getOccupancyCount(edit) >= source.maxConcurrentWorkers
+    ) {
+      return `이 시간은 최대 인원 ${source.maxConcurrentWorkers}명이 모두 찼어요`;
     }
 
     return undefined;
@@ -202,7 +221,7 @@ export const useTimeTable = ({
         : () => handleEditSlot(key, edit),
       disabled: blockedMessage !== undefined,
       occupancy: {
-        count: source.workersBySlot[key]?.length ?? 0,
+        count: getOccupancyCount(edit),
         maxCount: source.maxConcurrentWorkers,
       },
     };
