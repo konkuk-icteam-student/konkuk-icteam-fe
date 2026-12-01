@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ROUTES } from '@/shared/config/routes';
+import { ROUTES } from '@/shared/constants/routes';
 import AdminPanel from '../../../../_layouts/AdminPanel';
 import useApplicationSummary from '../_hooks/useApplicationSummary';
 import SubmissionList from './SubmissionList';

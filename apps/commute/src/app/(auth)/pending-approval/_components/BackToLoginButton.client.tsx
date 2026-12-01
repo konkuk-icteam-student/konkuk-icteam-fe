@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { Button } from '@konkuk-icteam-fe/design-system/ui';
-import { ROUTES } from '@/shared/config/routes';
+import { ROUTES } from '@/shared/constants/routes';
 
 export default function BackToLoginButton() {
   const router = useRouter();

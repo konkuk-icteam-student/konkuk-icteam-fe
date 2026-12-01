@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@konkuk-icteam-fe/design-system/cn';
-import { ROUTES } from '@/shared/config/routes';
+import { ROUTES } from '@/shared/constants/routes';
 import { ADMIN_NAVIGATION_ITEMS } from '../_routes/routes';
 
 // 관리자 메뉴.

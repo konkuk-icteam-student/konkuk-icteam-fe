@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { getWorkApplicationSubmissions } from '@/app/(admin)/_apis/workApplications';
 import { saveWorkApplicationMock } from '@/app/(admin)/_apis/mock/workApplications';
-import { DEFAULT_UNAVAILABLE_TIME_RANGES } from '@/shared/config/slot';
+import { DEFAULT_UNAVAILABLE_TIME_RANGES } from '@/shared/constants/slot';
 import { MY_USER_ID } from './me';
 import { getMyWorkApplicationMock, saveMyWorkApplicationMock } from './workApplications';
 

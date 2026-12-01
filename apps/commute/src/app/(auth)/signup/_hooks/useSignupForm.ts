@@ -2,7 +2,7 @@ import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ROUTES } from '@/shared/config/routes';
+import { ROUTES } from '@/shared/constants/routes';
 import { signup } from '../../_apis/auth';
 import schoolEmailSchema from '../../_lib/schoolEmailSchema';
 import { SIGNUP_STEP, type SignupStep } from '../_constants/signupSteps';

@@ -1,5 +1,5 @@
 import { StateChip } from '@konkuk-icteam-fe/design-system/ui';
-import { SLOT_ATTENDANCE_STATUS_THEME } from '@/shared/constants/attendanceStatus';
+import { SLOT_ATTENDANCE_STATUS_THEME } from '@/shared/constants/workStatus';
 import type useWorkSchedule from '../../../_hooks/useWorkSchedule';
 
 type ScheduleGroup = ReturnType<typeof useWorkSchedule>['scheduleGroups'][number];

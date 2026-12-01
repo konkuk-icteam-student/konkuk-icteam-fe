@@ -4,7 +4,7 @@ import Link from 'next/link';
 
 import { IconArrowRight, IconWorktime } from '@konkuk-icteam-fe/design-system/assets';
 
-import { ROUTES } from '@/shared/config/routes';
+import { ROUTES } from '@/shared/constants/routes';
 import { useApplyPeriod } from '@/shared/hooks/useApplyPeriod';
 import { formatMonthDayTime } from '@/shared/utils/formatDate';
 

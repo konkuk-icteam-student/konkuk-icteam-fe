@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { SearchBar, Tabs } from '@konkuk-icteam-fe/design-system/ui';
-import { ROUTES } from '@/shared/config/routes';
+import { ROUTES } from '@/shared/constants/routes';
 import { useToast } from '@/shared/hooks/useToast';
 import { ArrowButton } from '@/shared/ui';
 import type { Worker } from '../_apis/workers';

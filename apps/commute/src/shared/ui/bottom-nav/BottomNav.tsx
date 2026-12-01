@@ -12,7 +12,7 @@ import {
   IconWorktime,
 } from '@konkuk-icteam-fe/design-system/assets';
 import { cn } from '@konkuk-icteam-fe/design-system/cn';
-import { ROUTES } from '@/shared/config/routes';
+import { ROUTES } from '@/shared/constants/routes';
 
 const NAV_ITEMS = [
   { href: ROUTES.HOME, label: '홈', Icon: IconHome, ActiveIcon: IconHomeFill },

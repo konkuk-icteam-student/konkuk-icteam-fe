@@ -1,4 +1,4 @@
-import { SLOT_MINUTES, SLOT_TIMES } from '@/shared/config/slot';
+import { SLOT_MINUTES, SLOT_TIMES } from '@/shared/constants/slot';
 import { convertTimeToMinutes, type TimeRange } from '@/shared/utils/time';
 
 // 직접 입력한 시각 모양 (24시간 HH:mm)

@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { getMe } from '@/app/(student)/_apis/me';
 import type { TodoPeriod } from '@/app/(student)/_apis/todos';
 import type { WorkShift } from '@/app/(student)/_apis/workShifts';
-import { LATE_LIMIT_MINUTES } from '@/shared/config/workHours';
+import { LATE_LIMIT_MINUTES } from '@/shared/constants/workHours';
 import { WORK_STATUS, WORK_STATUS_THEME } from '@/shared/constants/workStatus';
 import { WORK_SHIFT_LABEL } from '../_constants';
 import { useDailyTodos } from '../_hooks';

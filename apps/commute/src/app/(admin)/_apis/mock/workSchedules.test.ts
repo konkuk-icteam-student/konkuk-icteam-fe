@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { SLOT_MINUTES } from '@/shared/config/slot';
-import { MIN_WORK_HOURS_PER_SHIFT } from '@/shared/config/workHours';
+import { SLOT_MINUTES } from '@/shared/constants/slot';
+import { MIN_WORK_HOURS_PER_SHIFT } from '@/shared/constants/workHours';
 import { getMonthDates } from '@/shared/utils/calendar';
 import { checkUnavailableSlot } from '@/shared/utils/slot';
 import { getUnavailableTimeRangesMock } from './workApplications';

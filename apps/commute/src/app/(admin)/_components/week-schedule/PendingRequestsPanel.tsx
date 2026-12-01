@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { IconArrowRight } from '@konkuk-icteam-fe/design-system/assets';
-import { ROUTES } from '@/shared/config/routes';
+import { ROUTES } from '@/shared/constants/routes';
 import { WORK_CHANGE_REQUEST_STATUS } from '@/shared/constants/workChangeRequestStatus';
 import { getWorkChangeRequests } from '../../_apis/workChangeRequests';
 import { getCurrentMonthKey, parseMonthKey } from '../../_utils/monthKey';

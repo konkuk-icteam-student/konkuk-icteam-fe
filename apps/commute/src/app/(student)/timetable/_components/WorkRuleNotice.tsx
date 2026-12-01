@@ -1,6 +1,6 @@
 import { IconInfo } from '@konkuk-icteam-fe/design-system/assets';
 import type { WorkApplicationSettings } from '@/app/(student)/_apis/workApplications';
-import { MIN_WORK_HOURS_PER_SHIFT } from '@/shared/config/workHours';
+import { MIN_WORK_HOURS_PER_SHIFT } from '@/shared/constants/workHours';
 
 type WorkRuleNoticeProps = {
   // 그 달 근로신청 기준. 관리자가 아직 정하지 않은 달이면 null

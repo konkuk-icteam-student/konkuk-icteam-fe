@@ -1,7 +1,7 @@
 import { formatNumber } from '@konkuk-icteam-fe/design-system/date';
 import { parseApiDateTime, toApiDateTime, type ApiJson } from '@/app/(student)/_apis/common';
 import type { WorkApplicationSettings, WorkApplicationSubmission } from '../workApplications';
-import { DEFAULT_UNAVAILABLE_TIME_RANGES } from '@/shared/config/slot';
+import { DEFAULT_UNAVAILABLE_TIME_RANGES } from '@/shared/constants/slot';
 import { WORKERS_MOCK } from './workers';
 
 type SavedApplication = {

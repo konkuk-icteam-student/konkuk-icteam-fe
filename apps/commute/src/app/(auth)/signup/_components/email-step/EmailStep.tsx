@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Button, Input, Message } from '@konkuk-icteam-fe/design-system/ui';
-import { ROUTES } from '@/shared/config/routes';
+import { ROUTES } from '@/shared/constants/routes';
 import FormField from '../../../_components/FormField';
 import SchoolEmailInput from '../../../_components/SchoolEmailInput';
 import hasEnterKey from '../../../_utils/hasEnterKey';

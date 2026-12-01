@@ -7,7 +7,7 @@ import {
   type WorkApplication,
   type WorkApplicationInput,
 } from '../_lib/workApplicationSchema';
-import { DEFAULT_UNAVAILABLE_TIME_RANGES } from '@/shared/config/slot';
+import { DEFAULT_UNAVAILABLE_TIME_RANGES } from '@/shared/constants/slot';
 import type { TimeRange } from '@/shared/utils/time';
 import { toWorkApplicationInput, toWorkApplicationSettings } from '../_utils/work';
 import { useWorkApplication } from '../../_components/WorkApplicationProvider';

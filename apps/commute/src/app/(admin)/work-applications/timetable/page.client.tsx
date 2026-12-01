@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { IconArrowLeft } from '@konkuk-icteam-fe/design-system/assets';
-import { ROUTES } from '@/shared/config/routes';
+import { ROUTES } from '@/shared/constants/routes';
 import { getWorkApplication } from '../../_apis/workApplications';
 import WeekSchedule from '../../_components/week-schedule/WeekSchedule';
 import {

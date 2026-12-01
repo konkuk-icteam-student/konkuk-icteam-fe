@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ROUTES } from '@/shared/config/routes';
+import { ROUTES } from '@/shared/constants/routes';
 import type { WorkDepartment } from '../_apis/workDepartments';
 import EmailStep from './_components/email-step/EmailStep';
 import PasswordStep from './_components/password-step/PasswordStep';

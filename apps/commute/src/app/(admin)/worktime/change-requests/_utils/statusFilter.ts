@@ -1,4 +1,4 @@
-import { ROUTES } from '@/shared/config/routes';
+import { ROUTES } from '@/shared/constants/routes';
 import {
   WORK_CHANGE_REQUEST_STATUS,
   type WorkChangeRequestStatusCode,

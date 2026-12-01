@@ -1,1 +1,1 @@
-export { WORK_SHIFT_LABEL } from './workStatus';
+export { WORK_SHIFT_LABEL } from './workShift';

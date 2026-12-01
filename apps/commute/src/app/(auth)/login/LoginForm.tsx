@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { Button } from '@konkuk-icteam-fe/design-system/ui';
-import { ROUTES } from '@/shared/config/routes';
+import { ROUTES } from '@/shared/constants/routes';
 import FormField from '../_components/FormField';
 import PasswordInput from '../_components/PasswordInput';
 import SchoolEmailInput from '../_components/SchoolEmailInput';

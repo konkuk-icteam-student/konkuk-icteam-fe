@@ -1,5 +1,5 @@
 import { daysInMonth, toISO } from '@konkuk-icteam-fe/design-system/date';
-import { PUBLIC_HOLIDAYS } from '@/shared/config/holidays';
+import { PUBLIC_HOLIDAYS } from '@/shared/constants/holidays';
 
 const SUNDAY = 0;
 const SATURDAY = 6;
