@@ -2,17 +2,19 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { Button } from '@konkuk-icteam-fe/design-system/ui';
+import { Button, IconButton } from '@konkuk-icteam-fe/design-system/ui';
 import { ROUTES } from '@/shared/constants/routes';
 import { TimeTable } from '@/shared/ui';
 import { MonthWeekNavigator, WorkHoursSummary, WorkRuleNotice } from './_components';
 import { useTimeTableWeek } from './_hooks';
 import { getThisMonthTimeTable } from '@/app/(student)/_apis/timeTable';
 import { createReadTimeTable } from './_utils/timeTable';
+import { IconRefresh } from '@konkuk-icteam-fe/design-system/assets';
 
 // 근로 시간표 화면(이번달)
 export default function PageClient() {
-  const [data] = useState(() => getThisMonthTimeTable());
+  // 새로고침하면 다시 불러온다
+  const [data, setData] = useState(() => getThisMonthTimeTable());
   const { settings } = data;
   const tableWeek = useTimeTableWeek(data.baseDate);
 
@@ -25,12 +27,24 @@ export default function PageClient() {
 
   return (
     <div className='flex w-full flex-col gap-[2rem] px-[2rem] py-[2.4rem]'>
-      <div>
-        <h2 className='font-16-md text-blue'>{`${tableWeek.year}년 ${tableWeek.month}월`}</h2>
-        <h1 className='title-20-bd text-black'>근로 시간표</h1>
+      <div className='flex items-start justify-between'>
+        <div>
+          <h2 className='font-16-md text-blue'>{`${tableWeek.year}년 ${tableWeek.month}월`}</h2>
+          <h1 className='title-20-bd text-black'>근로 시간표</h1>
+        </div>
+        <IconButton
+          aria-label='시간표 새로고침'
+          onClick={() => setData(getThisMonthTimeTable())}
+          className='bg-black-1 flex h-[3.6rem] w-[3.6rem] items-center justify-center rounded-full border border-gray-50 text-black'
+        >
+          <IconRefresh />
+        </IconButton>
       </div>
-
-      <MonthWeekNavigator tableWeek={tableWeek} />
+      <MonthWeekNavigator tableWeek={tableWeek}>
+        <Button color='black' size='small' onClick={handleEditClick}>
+          수정하기
+        </Button>
+      </MonthWeekNavigator>
       <TimeTable days={days} cells={cells} />
       <WorkRuleNotice settings={settings} />
       {settings && (
@@ -50,10 +64,6 @@ export default function PageClient() {
           className='grid grid-cols-2 gap-[1.2rem]'
         />
       )}
-
-      <Button color='black' onClick={handleEditClick}>
-        수정 요청
-      </Button>
     </div>
   );
 }
