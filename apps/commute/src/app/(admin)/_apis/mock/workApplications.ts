@@ -95,22 +95,51 @@ const createCurrentMonthSettings = (): ApiJson<WorkApplicationSettings> => {
   };
 };
 
-// 저장한 근로신청 (YYYY-MM → 신청). 이번 달은 이미 신청을 받아 명단이 정해져 있다
-const SAVED_APPLICATIONS: Record<string, SavedApplication> = (() => {
+// 다음 달 근로신청 기준. 화면 확인용으로 이번 달 내내 신청을 받고 있는 것으로 둔다
+const createNextMonthSettings = (): ApiJson<WorkApplicationSettings> => {
   const { year, month } = getCurrentMonth();
+  const currentMonthKey = createMonthKey(year, month);
 
-  return { [createMonthKey(year, month)]: { settings: createCurrentMonthSettings() } };
+  return {
+    ...createCurrentMonthSettings(),
+    applyStartDate: `${currentMonthKey}-01T09:00:00`,
+    applyEndDate: `${currentMonthKey}-28T18:00:00`,
+  };
+};
+
+const getNextMonth = () => {
+  const { year, month } = getCurrentMonth();
+  const next = new Date(year, month, 1);
+
+  return { year: next.getFullYear(), month: next.getMonth() + 1 };
+};
+
+// 저장한 근로신청 (YYYY-MM → 신청). 이번 달은 이미 신청을 받아 명단이 정해져 있고, 다음 달은 신청을 받는 중이다
+const SAVED_APPLICATIONS: Record<string, SavedApplication> = (() => {
+  const current = getCurrentMonth();
+  const next = getNextMonth();
+
+  return {
+    [createMonthKey(current.year, current.month)]: { settings: createCurrentMonthSettings() },
+    [createMonthKey(next.year, next.month)]: { settings: createNextMonthSettings() },
+  };
 })();
 
 // 들어온 제출 (YYYY-MM → 근로장학생 id → 제출)
 const SAVED_SUBMISSIONS: Record<string, Record<number, SavedSubmission>> = (() => {
-  const { year, month } = getCurrentMonth();
+  const current = getCurrentMonth();
+  const next = getNextMonth();
 
   return {
-    [createMonthKey(year, month)]: createDemoSubmissionsMock(
-      year,
-      month,
+    [createMonthKey(current.year, current.month)]: createDemoSubmissionsMock(
+      current.year,
+      current.month,
       createCurrentMonthSettings(),
+    ),
+    [createMonthKey(next.year, next.month)]: createDemoSubmissionsMock(
+      next.year,
+      next.month,
+      createNextMonthSettings(),
     ),
   };
 })();
