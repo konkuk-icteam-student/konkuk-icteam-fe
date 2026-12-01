@@ -1,5 +1,5 @@
-import type { TimeString } from '@/app/(student)/_apis/common';
-import type { SlotAttendanceStatus } from '@/shared/constants/attendanceStatus';
+import { parseApiDateTime, type TimeString } from '@/app/(student)/_apis/common';
+import type { SlotAttendanceStatus } from '@/shared/constants/workStatus';
 import { removeDuplicatesBy } from '@/shared/utils/array';
 import type { TimeRange } from '@/shared/utils/time';
 import type { AttendanceShift } from '../../_apis/attendances';
@@ -25,7 +25,8 @@ export type TodayAttendanceSummary = {
  * @returns 그 순간 (한국 시간)
  * @example createDateTime('2026-10-27', '09:30').getHours(); // 9
  */
-const createDateTime = (dateKey: string, time: TimeString) => new Date(`${dateKey}T${time}:00`);
+const createDateTime = (dateKey: string, time: TimeString) =>
+  parseApiDateTime(`${dateKey}T${time}:00`);
 
 /**
  * 근무 칸 하나의 근태를 얻습니다. 시작 전이면 예정, 출근 전에 시작한 칸은 지각(근무가 끝나도 안 오면 결근),

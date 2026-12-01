@@ -1,6 +1,7 @@
 import { formatNumber } from '@konkuk-icteam-fe/design-system/date';
 import { WORK_CHANGE_REQUEST_STATUS } from '@/shared/constants/workChangeRequestStatus';
-import type { ApiJson } from '@/app/(student)/_apis/common';
+import { getMonthWeekInfo } from '@/shared/utils/week';
+import { parseApiDateTime, type ApiJson } from '@/app/(student)/_apis/common';
 import type { WorkChangeRequest } from '../workChangeRequests';
 import { applyWorkChangeMock } from './workSchedules';
 
@@ -99,11 +100,24 @@ const createBaseRequestsMock = (year: number, month: number): ApiJson<WorkChange
   ];
 };
 
+/**
+ * 요청이 어느 달 요청으로 세지는지 구합니다. 시간표처럼 요청한 날이 속한 주의 목요일이 있는 달로 셉니다.
+ * @param requestedAt 요청 시각 (YYYY-MM-DDTHH:mm:ss)
+ * @returns year, month(1~12)
+ * @example getRequestMonth('2026-11-30T10:00:00'); // { year: 2026, month: 12 }
+ */
+const getRequestMonth = (requestedAt: string) => {
+  const { year, month } = getMonthWeekInfo(parseApiDateTime(requestedAt));
+
+  return { year, month };
+};
+
 export const getWorkChangeRequestsMock = (year: number, month: number) => {
-  const monthPrefix = `${year}-${formatNumber(month)}`;
-  const addedRequests = ADDED_REQUESTS.filter(({ requestedAt }) =>
-    requestedAt.startsWith(monthPrefix),
-  ).reverse();
+  const addedRequests = ADDED_REQUESTS.filter(({ requestedAt }) => {
+    const requestMonth = getRequestMonth(requestedAt);
+
+    return requestMonth.year === year && requestMonth.month === month;
+  }).reverse();
 
   return [...addedRequests, ...createBaseRequestsMock(year, month)].map((request) => ({
     ...request,
@@ -120,8 +134,7 @@ export const getWorkChangeRequestsMock = (year: number, month: number) => {
 export const addWorkChangeRequestMock = (
   request: Omit<ApiJson<WorkChangeRequest>, 'requestId' | 'statusCode' | 'rejectReason'>,
 ) => {
-  const year = Number(request.requestedAt.slice(0, 4));
-  const month = Number(request.requestedAt.slice(5, 7));
+  const { year, month } = getRequestMonth(request.requestedAt);
   const order = getWorkChangeRequestsMock(year, month).length + 1;
   const added: ApiJson<WorkChangeRequest> = {
     ...request,
