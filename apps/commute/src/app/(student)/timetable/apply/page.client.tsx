@@ -2,17 +2,18 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import {
-  BottomCTAButton,
-  Button,
-  ConfirmModal,
-  ResultModal,
-} from '@konkuk-icteam-fe/design-system/ui';
+import { ConfirmModal, ResultModal } from '@konkuk-icteam-fe/design-system/ui';
 import { ROUTES } from '@/shared/constants/routes';
 import { useToast } from '@/shared/hooks/useToast';
 import { APPLY_LEGEND_ITEMS, SlotStatusLegend, TimeTable } from '@/shared/ui';
 import { formatMonthDayTime } from '@/shared/utils/formatDate';
-import { BackHeader, MonthWeekNavigator, ShortShiftModal, WorkRuleNotice } from '../_components';
+import {
+  BackHeader,
+  MonthWeekNavigator,
+  TimeTableSubmitButtons,
+  WorkHoursSummary,
+  WorkRuleNotice,
+} from '../_components';
 import { useApplyPeriod } from '@/shared/hooks/useApplyPeriod';
 import { useLeaveGuard, useWorkApply } from '../_hooks';
 import { getApplyTimeTable } from '@/app/(student)/_apis/timeTable';
@@ -23,12 +24,12 @@ export default function PageClient() {
   const { showToast, toast } = useToast();
   const applyPeriod = useApplyPeriod();
   const { settings } = applyPeriod;
-  // 다음 달 신청해 둔 근무와 팀 신청 인원
   const [data] = useState(() => getApplyTimeTable(applyPeriod));
   const {
     tableWeek,
     days,
     cells,
+    hourCount,
     hasChangedSlots,
     resetEdits,
     shortShiftDates,
@@ -36,8 +37,6 @@ export default function PageClient() {
   } = useWorkApply({ data, onBlockedClick: (message) => showToast(message, 'help') });
   const { isLeaveModalOpen, setIsLeaveModalOpen, handleBack, handleLeave } =
     useLeaveGuard(hasChangedSlots);
-
-  const [shortShiftModalDates, setShortShiftModalDates] = useState<string[]>([]);
   const [isApplyDoneModalOpen, setIsApplyDoneModalOpen] = useState(false);
 
   useEffect(() => {
@@ -45,13 +44,7 @@ export default function PageClient() {
   }, [applyPeriod.isApplyOpen, router]);
 
   const handleSubmit = () => {
-    if (shortShiftDates.length > 0) {
-      setShortShiftModalDates(shortShiftDates);
-      return;
-    }
-
     submitApplication();
-
     setIsApplyDoneModalOpen(true);
   };
 
@@ -70,13 +63,7 @@ export default function PageClient() {
         onBack={handleBack}
       />
 
-      <MonthWeekNavigator
-        week={tableWeek.week}
-        isPrevWeekDisabled={tableWeek.isPrevWeekDisabled}
-        isNextWeekDisabled={tableWeek.isNextWeekDisabled}
-        onPrevWeek={tableWeek.handlePrevWeek}
-        onNextWeek={tableWeek.handleNextWeek}
-      />
+      <MonthWeekNavigator tableWeek={tableWeek} />
 
       <TimeTable days={days} cells={cells} />
 
@@ -88,20 +75,30 @@ export default function PageClient() {
       >
         <SlotStatusLegend items={APPLY_LEGEND_ITEMS} />
       </WorkRuleNotice>
-      <BottomCTAButton>
-        <BottomCTAButton.Double
-          leftButton={
-            <Button tone='subtle_2' color='black' disabled={!hasChangedSlots} onClick={resetEdits}>
-              초기화
-            </Button>
-          }
-          rightButton={
-            <Button color='blue' disabled={!hasChangedSlots} onClick={handleSubmit}>
-              신청하기
-            </Button>
-          }
+      {/* 고른 칸을 반영한 근무시간 */}
+      {settings && (
+        <WorkHoursSummary
+          items={[
+            {
+              title: `${tableWeek.week}주차 근무시간`,
+              hours: hourCount.week,
+              maxHours: settings.weeklyMaxHours,
+            },
+            {
+              title: `${tableWeek.month}월 근무시간`,
+              hours: hourCount.month,
+              maxHours: settings.monthlyMaxHours,
+            },
+          ]}
         />
-      </BottomCTAButton>
+      )}
+      <TimeTableSubmitButtons
+        hasChangedSlots={hasChangedSlots}
+        shortShiftDates={shortShiftDates}
+        submitLabel='신청하기'
+        onReset={resetEdits}
+        onSubmit={handleSubmit}
+      />
       <ConfirmModal
         open={isLeaveModalOpen}
         handleOpenChange={setIsLeaveModalOpen}
@@ -112,7 +109,6 @@ export default function PageClient() {
           { label: '나가기', color: 'red', onClick: handleLeave },
         ]}
       />
-      <ShortShiftModal dates={shortShiftModalDates} onClose={() => setShortShiftModalDates([])} />
       <ResultModal
         open={isApplyDoneModalOpen}
         handleOpenChange={handleApplyDoneModalOpenChange}

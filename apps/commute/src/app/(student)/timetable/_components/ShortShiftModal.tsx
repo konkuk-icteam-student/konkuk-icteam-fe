@@ -4,7 +4,6 @@ import { MIN_WORK_HOURS_PER_SHIFT } from '@/shared/constants/workHours';
 import { formatMonthDay } from '@/shared/utils/formatDate';
 
 type ShortShiftModalProps = {
-  // 최소 근무 시간보다 짧은 근무가 있는 날짜 ('YYYY-MM-DD'). 비어 있으면 닫혀 있다
   dates: string[];
   onClose: () => void;
 };

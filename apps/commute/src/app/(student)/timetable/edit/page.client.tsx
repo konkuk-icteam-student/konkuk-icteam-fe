@@ -2,21 +2,16 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import {
-  BottomCTAButton,
-  Button,
-  ConfirmModal,
-  ResultModal,
-} from '@konkuk-icteam-fe/design-system/ui';
+import { ConfirmModal, ResultModal } from '@konkuk-icteam-fe/design-system/ui';
 import { ROUTES } from '@/shared/constants/routes';
 import { useToast } from '@/shared/hooks/useToast';
 import { CHANGE_REQUEST_LEGEND_ITEMS, SlotStatusLegend, TimeTable } from '@/shared/ui';
 import {
   BackHeader,
   MonthWeekNavigator,
-  ShortShiftModal,
   WorkHoursSummary,
   WorkRuleNotice,
+  TimeTableSubmitButtons,
 } from '../_components';
 import { useLeaveGuard, useWorkChangeRequest } from '../_hooks';
 import { getThisMonthTimeTable } from '@/app/(student)/_apis/timeTable';
@@ -43,21 +38,10 @@ export default function PageClient() {
     data,
     onBlockedClick: (message) => showToast(message, 'help'),
   });
-  // 짧은 근무 안내 모달에 보여 줄 날짜
-  const [shortShiftModalDates, setShortShiftModalDates] = useState<string[]>([]);
   const [isReasonModalOpen, setIsReasonModalOpen] = useState(false);
   const [isRequestDoneModalOpen, setIsRequestDoneModalOpen] = useState(false);
   const { isLeaveModalOpen, setIsLeaveModalOpen, handleBack, handleLeave } =
     useLeaveGuard(hasChangedSlots);
-
-  const handleRequestClick = () => {
-    if (shortShiftDates.length > 0) {
-      setShortShiftModalDates(shortShiftDates);
-      return;
-    }
-
-    setIsReasonModalOpen(true);
-  };
 
   const handleSubmit = (reason: string) => {
     submitChangeRequest(reason);
@@ -79,13 +63,7 @@ export default function PageClient() {
         month={tableWeek.month}
         onBack={handleBack}
       />
-      <MonthWeekNavigator
-        week={tableWeek.week}
-        isPrevWeekDisabled={tableWeek.isPrevWeekDisabled}
-        isNextWeekDisabled={tableWeek.isNextWeekDisabled}
-        onPrevWeek={tableWeek.handlePrevWeek}
-        onNextWeek={tableWeek.handleNextWeek}
-      />
+      <MonthWeekNavigator tableWeek={tableWeek} />
 
       <TimeTable days={days} cells={cells} />
 
@@ -95,27 +73,26 @@ export default function PageClient() {
       {/* 추가·삭제 예정을 반영한 근무시간 */}
       <WorkHoursSummary
         items={[
-          { label: `${tableWeek.week}주차 근무시간`, hours: hourCount.week },
           {
-            label: `${tableWeek.month}월 근무시간`,
+            title: `${tableWeek.week}주차 근무시간`,
+            hours: hourCount.week,
+            maxHours: settings?.weeklyMaxHours || 0,
+          },
+          {
+            title: `${tableWeek.month}월 근무시간`,
             hours: hourCount.month,
+            maxHours: settings?.monthlyMaxHours || 0,
           },
         ]}
       />
-      <BottomCTAButton>
-        <BottomCTAButton.Double
-          leftButton={
-            <Button tone='subtle_2' color='black' disabled={!hasChangedSlots} onClick={resetEdits}>
-              초기화
-            </Button>
-          }
-          rightButton={
-            <Button color='blue' disabled={!hasChangedSlots} onClick={handleRequestClick}>
-              수정 요청
-            </Button>
-          }
-        />
-      </BottomCTAButton>
+
+      <TimeTableSubmitButtons
+        hasChangedSlots={hasChangedSlots}
+        shortShiftDates={shortShiftDates}
+        submitLabel='수정 요청'
+        onReset={resetEdits}
+        onSubmit={() => setIsReasonModalOpen(true)}
+      />
 
       {/* modals: edit, change request, request done */}
       <ConfirmModal
@@ -128,7 +105,6 @@ export default function PageClient() {
           { label: '나가기', color: 'red', onClick: handleLeave },
         ]}
       />
-      <ShortShiftModal dates={shortShiftModalDates} onClose={() => setShortShiftModalDates([])} />
       <ChangeRequestModal
         open={isReasonModalOpen}
         deleteSchedules={deleteSchedules}

@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { Button } from '@konkuk-icteam-fe/design-system/ui';
 import { ROUTES } from '@/shared/constants/routes';
 import { TimeTable } from '@/shared/ui';
-import { MonthWeekNavigator, WorkHoursCard, WorkRuleNotice } from './_components';
+import { MonthWeekNavigator, WorkHoursSummary, WorkRuleNotice } from './_components';
 import { useTimeTableWeek } from './_hooks';
 import { getThisMonthTimeTable } from '@/app/(student)/_apis/timeTable';
 import { createReadTimeTable } from './_utils/timeTable';
@@ -30,28 +30,25 @@ export default function PageClient() {
         <h1 className='title-20-bd text-black'>근로 시간표</h1>
       </div>
 
-      <MonthWeekNavigator
-        week={tableWeek.week}
-        isPrevWeekDisabled={tableWeek.isPrevWeekDisabled}
-        isNextWeekDisabled={tableWeek.isNextWeekDisabled}
-        onPrevWeek={tableWeek.handlePrevWeek}
-        onNextWeek={tableWeek.handleNextWeek}
-      />
+      <MonthWeekNavigator tableWeek={tableWeek} />
       <TimeTable days={days} cells={cells} />
       <WorkRuleNotice settings={settings} />
       {settings && (
-        <div className='grid grid-cols-2 gap-[1.2rem]'>
-          <WorkHoursCard
-            title={`${tableWeek.week}주차 근무시간`}
-            hours={hourCount.week}
-            maxHours={settings.weeklyMaxHours}
-          />
-          <WorkHoursCard
-            title={`${tableWeek.month}월 근무시간`}
-            hours={hourCount.month}
-            maxHours={settings.monthlyMaxHours}
-          />
-        </div>
+        <WorkHoursSummary
+          items={[
+            {
+              title: `${tableWeek.week}주차 근무시간`,
+              hours: hourCount.week,
+              maxHours: settings.weeklyMaxHours,
+            },
+            {
+              title: `${tableWeek.month}월 근무시간`,
+              hours: hourCount.month,
+              maxHours: settings.monthlyMaxHours,
+            },
+          ]}
+          className='grid grid-cols-2 gap-[1.2rem]'
+        />
       )}
 
       <Button color='black' onClick={handleEditClick}>
