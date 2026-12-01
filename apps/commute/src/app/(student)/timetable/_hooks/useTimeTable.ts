@@ -51,12 +51,17 @@ export const useTimeTable = ({ data, onBlockedClick }: UseTimeTableParams) => {
   const isMonthFull = hourCount.month >= monthlyMaxHours;
 
   // 칸을 누를 수 없는 이유
-  const getBlockedMessage = (slot: SlotEdit) => {
+  const changedKeys = new Set(
+    changedSlots.map(({ date, startTime }) => createSlotKey(date, startTime)),
+  );
+
+  const getBlockedMessage = (key: string, slot: SlotEdit, occupancyCount: number) => {
     const { date, startTime, status } = slot;
     const slotStart = parseISO(date);
     slotStart.setMinutes(convertTimeToMinutes(startTime));
 
-    if (slotStart < currentTime) {
+    // 이미 바꾼 칸은 지난 시간이 되어도 되돌릴 수 있다
+    if (slotStart < currentTime && !changedKeys.has(key)) {
       return '이미 지난 시간은 바꿀 수 없어요';
     }
 
@@ -69,7 +74,7 @@ export const useTimeTable = ({ data, onBlockedClick }: UseTimeTableParams) => {
     if (isMonthFull) return `이번 달 최대 ${monthlyMaxHours}시간을 모두 채웠어요`;
 
     // 정원이 다 찬 빈 칸에는 추가할 수 없다 (수정 요청·신청 모두)
-    if (getOccupancyCount(source, slot) >= source.maxConcurrentWorkers) {
+    if (occupancyCount >= source.maxConcurrentWorkers) {
       return `이 시간은 최대 인원 ${source.maxConcurrentWorkers}명이 모두 찼어요`;
     }
 
@@ -81,16 +86,14 @@ export const useTimeTable = ({ data, onBlockedClick }: UseTimeTableParams) => {
 
     if (!nextStatus) return;
 
-    setEditedSlots((prev) => ({
-      ...prev,
-      [key]: { ...slot, status: nextStatus },
-    }));
+    setEditedSlots((prev) => ({ ...prev, [key]: { ...slot, status: nextStatus } }));
   };
 
   const cells: TimeTableCell[][] = weekSlots.map((daySlots) =>
     daySlots.map((slot) => {
       const key = createSlotKey(slot.date, slot.startTime);
-      const blockedMessage = getBlockedMessage(slot);
+      const occupancyCount = getOccupancyCount(source, slot);
+      const blockedMessage = getBlockedMessage(key, slot, occupancyCount);
 
       return {
         key,
@@ -102,7 +105,7 @@ export const useTimeTable = ({ data, onBlockedClick }: UseTimeTableParams) => {
           : () => handleSlotClick(key, slot),
         disabled: blockedMessage !== undefined,
         occupancy: {
-          count: getOccupancyCount(source, slot),
+          count: occupancyCount,
           maxCount: source.maxConcurrentWorkers,
         },
       };
