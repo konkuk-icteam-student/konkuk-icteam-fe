@@ -10,96 +10,64 @@ import {
   ResultModal,
 } from '@konkuk-icteam-fe/design-system/ui';
 
-import { parseISO } from '@konkuk-icteam-fe/design-system/date';
-
-import { getWorkApplicationSettings } from '@/app/(student)/_apis/workApplications';
-import {
-  createWorkChangeRequest,
-  getMyWorkChangeRequests,
-} from '@/app/(student)/_apis/workChangeRequests';
-import { ROUTES } from '@/shared/config/routes';
-import { SLOT_MINUTES } from '@/shared/config/slot';
-import { SCHEDULE_CHANGE_RULES } from '@/shared/config/workHours';
-import { SlotLegend, TimeTable } from '@/shared/ui';
-import { getMonthWeekInfo } from '@/shared/utils/week';
+import { ROUTES } from '@/shared/constants/routes';
+import { SCHEDULE_CHANGE_RULES } from '@/shared/constants/workHours';
+import { useToast } from '@/shared/hooks/useToast';
+import { CHANGE_REQUEST_LEGEND_ITEMS, SlotStatusLegend, TimeTable } from '@/shared/ui';
 
 import {
   BackHeader,
+  MonthWeekNavigator,
   RefreshableInfo,
-  TimeTableToolbar,
+  ShortShiftModal,
   WorkHoursSummary,
   WorkRuleNotice,
 } from '../_components';
-import {
-  getMonthWorkHours,
-  mergeSlotsToRanges,
-  useTimeTable,
-  useTimeTableWeek,
-  type SlotEdit,
-} from '../_components/timetable';
-import { EDIT_LEGEND_ITEMS } from '../_constants/slotLegend';
-import { useLeaveGuard } from '../_hooks/useLeaveGuard';
-import { createScheduleSource } from '../_lib/createTimeTableSource';
+import { useLeaveGuard } from '../_hooks';
 import ChangeRequestModal from './_components/ChangeRequestModal';
-
-const HOUR_MS = 60 * 60 * 1000;
-
-/**
- * 같은 상태로 바꾼 칸을 이어진 근무 구간으로 묶습니다.
- * @param slots 바꾼 칸 목록
- * @param status 고를 상태 (추가 예정·삭제 예정)
- * @returns 근무 구간 목록
- * @example createChangedRanges(changedSlots, 'PENDING_ADD');
- */
-const createChangedRanges = (slots: SlotEdit[], status: SlotEdit['status']) =>
-  mergeSlotsToRanges(
-    slots.filter((slot) => slot.status === status),
-    SLOT_MINUTES,
-  ).map((range) => ({ ...range, date: parseISO(range.date) }));
+import { useWorkChangeRequest } from './_hooks/useWorkChangeRequest';
 
 // 근로시간 수정 요청 화면. 칸을 눌러 추가·삭제 예정을 표시하고 한 번에 요청한다.
 export default function PageClient() {
   const router = useRouter();
-  const [today] = useState(() => new Date());
-  const tableWeek = useTimeTableWeek(today);
-  // '자세히보기'를 켜면 칸마다 신청 인원을 보여 준다
-  const [isDetailVisible, setIsDetailVisible] = useState(false);
-  // 이번 달 근무와 기준, 이번 달 보낸 변경 요청 수. 근로 시작 몇 시간 전까지만 바꿀 수 있다.
-  // 새로고침하면 다시 불러온다 (바꾼 칸은 useTimeTable이 들고 있어 그대로 남는다)
-  const loadTimeTableData = () => {
-    const { year, month } = getMonthWeekInfo(today);
-
-    return {
-      source: createScheduleSource({
-        year,
-        month,
-        editableFrom: new Date(today.getTime() + SCHEDULE_CHANGE_RULES.deadlineHours * HOUR_MS),
-      }),
-      settings: getWorkApplicationSettings({ year, month }).settings,
-      usedChangeCount: getMyWorkChangeRequests({ year, month }).requests.length,
-    };
-  };
-  const [{ source, settings, usedChangeCount }, setTimeTableData] = useState(loadTimeTableData);
-  const { days, cells, changedSlots, resetEdits, weekHours, getWorkingSlots } = useTimeTable(
-    'edit',
-    tableWeek.dates,
-    source,
-    { isOccupancyVisible: isDetailVisible },
-  );
-
-  const hasChangedSlots = changedSlots.length > 0;
-  // 한 달 한도를 다 쓰면 더 요청할 수 없다
-  const isChangeLimitReached = usedChangeCount >= SCHEDULE_CHANGE_RULES.maxPerMonth;
+  const { showToast, toast } = useToast();
+  const {
+    tableWeek,
+    settings,
+    days,
+    cells,
+    hourCount,
+    hasChangedSlots,
+    resetEdits,
+    usedChangeCount,
+    isChangeLimitReached,
+    deleteSchedules,
+    addSchedules,
+    refresh,
+    getShortShiftDates,
+    submitChangeRequest,
+  } = useWorkChangeRequest({ onBlockedClick: (message) => showToast(message, 'help') });
+  const [shortShiftDates, setShortShiftDates] = useState<string[]>([]);
   const [isReasonModalOpen, setIsReasonModalOpen] = useState(false);
   const [isRequestDoneModalOpen, setIsRequestDoneModalOpen] = useState(false);
   const { isLeaveModalOpen, setIsLeaveModalOpen, handleBack, handleLeave } =
     useLeaveGuard(hasChangedSlots);
-  const deleteSchedules = createChangedRanges(changedSlots, 'PENDING_DELETE');
-  const addSchedules = createChangedRanges(changedSlots, 'PENDING_ADD');
 
-  // 수정 요청은 관리자가 승인해야 반영된다. 사유를 받아 보내고 완료 모달을 띄운다
+  // 1회 최소 근무 시간을 못 채운 날이 있으면 알려 주고, 없으면 사유를 받는다
+  const handleRequestClick = () => {
+    const nextShortShiftDates = getShortShiftDates();
+
+    if (nextShortShiftDates.length > 0) {
+      setShortShiftDates(nextShortShiftDates);
+      return;
+    }
+
+    setIsReasonModalOpen(true);
+  };
+
+  // 사유를 받아 보내고 완료 모달을 띄운다
   const handleSubmit = (reason: string) => {
-    createWorkChangeRequest({ reason, deleteSchedules, addSchedules });
+    submitChangeRequest(reason);
     setIsReasonModalOpen(false);
     setIsRequestDoneModalOpen(true);
   };
@@ -119,19 +87,14 @@ export default function PageClient() {
         month={tableWeek.month}
         onBack={handleBack}
       />
-      <TimeTableToolbar
+      <MonthWeekNavigator
         week={tableWeek.week}
         isPrevWeekDisabled={tableWeek.isPrevWeekDisabled}
         isNextWeekDisabled={tableWeek.isNextWeekDisabled}
         onPrevWeek={tableWeek.handlePrevWeek}
         onNextWeek={tableWeek.handleNextWeek}
-        isDetailVisible={isDetailVisible}
-        onDetailVisibleChange={setIsDetailVisible}
       />
-      <RefreshableInfo
-        isWarning={isChangeLimitReached}
-        onRefresh={() => setTimeTableData(loadTimeTableData())}
-      >
+      <RefreshableInfo isWarning={isChangeLimitReached} onRefresh={refresh}>
         {isChangeLimitReached
           ? `이번 달 변경 요청 ${SCHEDULE_CHANGE_RULES.maxPerMonth}회를 모두 사용했어요`
           : `이번 달 변경 요청 ${usedChangeCount}/${SCHEDULE_CHANGE_RULES.maxPerMonth}회 사용`}
@@ -140,15 +103,15 @@ export default function PageClient() {
       <TimeTable days={days} cells={cells} />
 
       <WorkRuleNotice settings={settings}>
-        <SlotLegend items={EDIT_LEGEND_ITEMS} />
+        <SlotStatusLegend items={CHANGE_REQUEST_LEGEND_ITEMS} />
       </WorkRuleNotice>
       {/* 추가·삭제 예정을 반영한 근무시간 */}
       <WorkHoursSummary
         items={[
-          { label: `${tableWeek.week}주차 근무시간`, hours: weekHours },
+          { label: `${tableWeek.week}주차 근무시간`, hours: hourCount.week },
           {
             label: `${tableWeek.month}월 근무시간`,
-            hours: getMonthWorkHours(getWorkingSlots(), tableWeek.year, tableWeek.month),
+            hours: hourCount.month,
           },
         ]}
       />
@@ -163,7 +126,7 @@ export default function PageClient() {
             <Button
               color='blue'
               disabled={!hasChangedSlots || isChangeLimitReached}
-              onClick={() => setIsReasonModalOpen(true)}
+              onClick={handleRequestClick}
             >
               수정 요청
             </Button>
@@ -180,6 +143,7 @@ export default function PageClient() {
           { label: '나가기', color: 'red', onClick: handleLeave },
         ]}
       />
+      <ShortShiftModal dates={shortShiftDates} onClose={() => setShortShiftDates([])} />
       <ChangeRequestModal
         open={isReasonModalOpen}
         deleteSchedules={deleteSchedules}
@@ -198,6 +162,7 @@ export default function PageClient() {
         descriptionClassName='whitespace-pre-line text-center'
         buttons={[{ label: '확인', color: 'blue' }]}
       />
+      {toast}
     </div>
   );
 }

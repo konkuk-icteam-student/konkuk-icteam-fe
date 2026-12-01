@@ -17,7 +17,7 @@ export default function MonthWeekNavigator({
   onNextWeek,
 }: MonthWeekNavigatorProps) {
   return (
-    <div className='flex items-center gap-[1.2rem]'>
+    <div className='flex items-center justify-center gap-[1.2rem]'>
       <ArrowButton
         direction='left'
         aria-label='이전 주차'

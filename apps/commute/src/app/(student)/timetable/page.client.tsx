@@ -5,35 +5,31 @@ import { useState } from 'react';
 
 import { Button } from '@konkuk-icteam-fe/design-system/ui';
 
-import { getWorkApplicationSettings } from '@/app/(student)/_apis/workApplications';
-import { ROUTES } from '@/shared/config/routes';
-import { TimeTable } from '@/shared/ui';
+import { ROUTES } from '@/shared/constants/routes';
+import { TIME_TABLE_MODE, TimeTable } from '@/shared/ui';
 import { getMonthWeekInfo } from '@/shared/utils/week';
 
-import { TimeTableToolbar, WorkHoursCard, WorkRuleNotice } from './_components';
-import { getMonthWorkHours, useTimeTable, useTimeTableWeek } from './_components/timetable';
+import { MonthWeekNavigator, WorkHoursCard, WorkRuleNotice } from './_components';
+import { useTimeTable, useTimeTableWeek, useWorkApplicationSettings } from './_hooks';
 import { createScheduleSource } from './_lib/createTimeTableSource';
 
-// 근로 시간표 화면. 이번 달 안에서 주차를 오가며 내 근무 시간을 본다.
+// 근로 시간표 화면(이번달)
 export default function PageClient() {
   const [today] = useState(() => new Date());
   const tableWeek = useTimeTableWeek(today);
-  // '자세히'를 켜면 칸마다 신청 인원을 보여 주고, 마우스를 올리면 근무자 명단이 뜬다
-  const [isDetailVisible, setIsDetailVisible] = useState(false);
-  // 이번 달 팀 근무 시간표와 근로 기준. 주차는 목요일이 속한 달로 세서 오늘이 속한 주의 달을 쓴다
-  const [{ source, settings }] = useState(() => {
-    const { year, month } = getMonthWeekInfo(today);
+  // 주차는 목요일이 속한 달로 세서 오늘이 속한 주의 달을 쓴다
+  const [{ year, month }] = useState(() => getMonthWeekInfo(today));
+  // 이번 달 근무?
+  const settings = useWorkApplicationSettings(year, month);
+  // 이번 달 팀 근무 시간표
+  const [source] = useState(() => createScheduleSource({ year, month }));
 
-    return {
-      source: createScheduleSource({ year, month, editableFrom: today }),
-      settings: getWorkApplicationSettings({ year, month }).settings,
-    };
-  });
-  const { days, cells, weekHours, getWorkingSlots } = useTimeTable(
-    isDetailVisible ? 'detail' : 'read',
-    tableWeek.dates,
+  const { days, cells, hourCount } = useTimeTable({
+    mode: TIME_TABLE_MODE.READ,
+    dates: tableWeek.dates,
     source,
-  );
+    settings,
+  });
   const router = useRouter();
 
   const handleEditClick = () => {
@@ -47,14 +43,12 @@ export default function PageClient() {
         <h1 className='title-20-bd text-black'>근로 시간표</h1>
       </div>
 
-      <TimeTableToolbar
+      <MonthWeekNavigator
         week={tableWeek.week}
         isPrevWeekDisabled={tableWeek.isPrevWeekDisabled}
         isNextWeekDisabled={tableWeek.isNextWeekDisabled}
         onPrevWeek={tableWeek.handlePrevWeek}
         onNextWeek={tableWeek.handleNextWeek}
-        isDetailVisible={isDetailVisible}
-        onDetailVisibleChange={setIsDetailVisible}
       />
       <TimeTable days={days} cells={cells} />
       <WorkRuleNotice settings={settings} />
@@ -62,12 +56,12 @@ export default function PageClient() {
         <div className='grid grid-cols-2 gap-[1.2rem]'>
           <WorkHoursCard
             title={`${tableWeek.week}주차 근무시간`}
-            hours={weekHours}
+            hours={hourCount.week}
             maxHours={settings.weeklyMaxHours}
           />
           <WorkHoursCard
             title={`${tableWeek.month}월 근무시간`}
-            hours={getMonthWorkHours(getWorkingSlots(), tableWeek.year, tableWeek.month)}
+            hours={hourCount.month}
             maxHours={settings.monthlyMaxHours}
           />
         </div>

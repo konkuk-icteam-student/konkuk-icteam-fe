@@ -64,7 +64,7 @@ const getDateKeysBetween = (startDate: Date, endDate: Date) => {
 
 /**
  * GET /me/work-schedules?startDate=&endDate=
- * 기간 안의 팀 근무 시간표. 칸마다 함께 근무하는 사람이 온다 (시간표 '자세히'에서 쓴다)
+ * 기간 안의 팀 근무 시간표. 칸마다 함께 근무하는 사람이 온다 (시간표 칸의 인원 수에 쓴다)
  */
 export const getWorkSchedules = ({
   startDate,

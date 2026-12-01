@@ -10,46 +10,38 @@ import {
   ResultModal,
 } from '@konkuk-icteam-fe/design-system/ui';
 
-import { parseISO } from '@konkuk-icteam-fe/design-system/date';
+import { ROUTES } from '@/shared/constants/routes';
+import { useToast } from '@/shared/hooks/useToast';
+import { SlotStatusLegend, TimeTable } from '@/shared/ui';
+import { formatMonthDayTime } from '@/shared/utils/formatDate';
 
-import { saveMyWorkApplication } from '@/app/(student)/_apis/workApplications';
-import { ROUTES } from '@/shared/config/routes';
-import { SLOT_MINUTES } from '@/shared/config/slot';
-import { MIN_WORK_HOURS_PER_SHIFT } from '@/shared/config/workHours';
-import { useApplyPeriod } from '@/shared/hooks/useApplyPeriod';
-import { SlotLegend, TimeTable } from '@/shared/ui';
-import { formatMonthDay, formatMonthDayTime } from '@/shared/utils/formatDate';
-import { getFirstWeekMonday } from '@/shared/utils/week';
-
-import { BackHeader, RefreshableInfo, TimeTableToolbar, WorkRuleNotice } from '../_components';
-import { mergeSlotsToRanges, useTimeTable, useTimeTableWeek } from '../_components/timetable';
+import {
+  BackHeader,
+  MonthWeekNavigator,
+  RefreshableInfo,
+  ShortShiftModal,
+  WorkRuleNotice,
+} from '../_components';
 import { APPLY_LEGEND_ITEMS } from '../_constants/slotLegend';
-import { useLeaveGuard } from '../_hooks/useLeaveGuard';
-import { createApplySource } from '../_lib/createTimeTableSource';
+import { useLeaveGuard } from '../_hooks';
+import { useWorkApply } from './_hooks/useWorkApply';
 
 // 근로시간 신청 화면. 다음 달 근무 칸을 골라 한 번에 신청하고, 마감일까지는 다시 들어와 바꿀 수 있다.
 export default function PageClient() {
   const router = useRouter();
-  const applyPeriod = useApplyPeriod();
-  // 다음 달 1주차 월요일. 주차 이동이 다음 달 안에서만 되도록 이 날짜를 기준으로 삼는다.
-  const [baseDate] = useState(() => getFirstWeekMonday(applyPeriod.year, applyPeriod.month));
-  const tableWeek = useTimeTableWeek(baseDate);
-  // '자세히보기'를 켜면 칸마다 지금까지 들어온 팀 신청 인원을 보여 준다
-  const [isDetailVisible, setIsDetailVisible] = useState(false);
-  // 다음 달 내가 신청해 둔 근무와 관리자가 정한 기준, 팀 신청 인원.
-  // 새로고침하면 다시 불러온다 (고른 칸은 useTimeTable이 들고 있어 그대로 남는다)
-  const loadSource = () =>
-    createApplySource({
-      year: applyPeriod.year,
-      month: applyPeriod.month,
-      editableFrom: new Date(),
-    });
-  const [source, setSource] = useState(loadSource);
-  const { days, cells, changedSlots, resetEdits, weekHours, getShortShiftDates, getWorkingSlots } =
-    useTimeTable('apply', tableWeek.dates, source, { isOccupancyVisible: isDetailVisible });
+  const { showToast, toast } = useToast();
+  const {
+    applyPeriod,
+    tableWeek,
+    days,
+    cells,
+    hourCount,
+    hasChangedSlots,
+    resetEdits,
+    refresh,
+    submitApplication,
+  } = useWorkApply({ onBlockedClick: (message) => showToast(message, 'help') });
   const { settings } = applyPeriod;
-
-  const hasChangedSlots = changedSlots.length > 0;
   const { isLeaveModalOpen, setIsLeaveModalOpen, handleBack, handleLeave } =
     useLeaveGuard(hasChangedSlots);
   const [shortShiftDates, setShortShiftDates] = useState<string[]>([]);
@@ -60,23 +52,15 @@ export default function PageClient() {
     if (!applyPeriod.isApplyOpen) router.replace(ROUTES.TIMETABLE);
   }, [applyPeriod.isApplyOpen, router]);
 
-  // 1회 최소 근무 시간을 못 채운 날이 있으면 신청하지 않고 알려 준다. 신청은 그 달 근무를 통째로 저장한다
+  // 1회 최소 근무 시간을 못 채운 날이 있으면 알려 주고, 없으면 완료 모달을 띄운다
   const handleSubmit = () => {
-    const nextShortShiftDates = getShortShiftDates();
+    const nextShortShiftDates = submitApplication();
 
     if (nextShortShiftDates.length > 0) {
       setShortShiftDates(nextShortShiftDates);
       return;
     }
 
-    saveMyWorkApplication({
-      year: applyPeriod.year,
-      month: applyPeriod.month,
-      schedules: mergeSlotsToRanges(getWorkingSlots(), SLOT_MINUTES).map((range) => ({
-        ...range,
-        date: parseISO(range.date),
-      })),
-    });
     setIsApplyDoneModalOpen(true);
   };
 
@@ -96,19 +80,17 @@ export default function PageClient() {
         onBack={handleBack}
       />
 
-      <TimeTableToolbar
+      <MonthWeekNavigator
         week={tableWeek.week}
         isPrevWeekDisabled={tableWeek.isPrevWeekDisabled}
         isNextWeekDisabled={tableWeek.isNextWeekDisabled}
         onPrevWeek={tableWeek.handlePrevWeek}
         onNextWeek={tableWeek.handleNextWeek}
-        isDetailVisible={isDetailVisible}
-        onDetailVisibleChange={setIsDetailVisible}
       />
-      <RefreshableInfo onRefresh={() => setSource(loadSource())}>
+      <RefreshableInfo onRefresh={refresh}>
         {settings
-          ? `이번 주 ${weekHours}시간 · 주 ${settings.weeklyMinHours}~${settings.weeklyMaxHours}시간`
-          : `이번 주 ${weekHours}시간`}
+          ? `이번 주 ${hourCount.week}시간 · 주 ${settings.weeklyMinHours}~${settings.weeklyMaxHours}시간`
+          : `이번 주 ${hourCount.week}시간`}
       </RefreshableInfo>
 
       <TimeTable days={days} cells={cells} />
@@ -119,7 +101,7 @@ export default function PageClient() {
           `${applyPeriod.month}월은 한 타임에 최대 ${settings?.maxConcurrentWorkers ?? 0}명까지 배정돼요. 다른 팀 회의 시간과 겹치지 않게 확인해 주세요.`,
         ]}
       >
-        <SlotLegend items={APPLY_LEGEND_ITEMS} />
+        <SlotStatusLegend items={APPLY_LEGEND_ITEMS} />
       </WorkRuleNotice>
       <BottomCTAButton>
         <BottomCTAButton.Double
@@ -145,14 +127,7 @@ export default function PageClient() {
           { label: '나가기', color: 'red', onClick: handleLeave },
         ]}
       />
-      <ResultModal
-        open={shortShiftDates.length > 0}
-        handleOpenChange={(open) => !open && setShortShiftDates([])}
-        type='error'
-        title={`1회 최소 ${MIN_WORK_HOURS_PER_SHIFT}시간을 채워 주세요`}
-        description={`${shortShiftDates.map(formatMonthDay).join(', ')}에 ${MIN_WORK_HOURS_PER_SHIFT}시간보다 짧은 근무가 있어요.`}
-        buttons={[{ label: '확인', color: 'blue' }]}
-      />
+      <ShortShiftModal dates={shortShiftDates} onClose={() => setShortShiftDates([])} />
       <ResultModal
         open={isApplyDoneModalOpen}
         handleOpenChange={handleApplyDoneModalOpenChange}
@@ -165,6 +140,7 @@ export default function PageClient() {
         }
         buttons={[{ label: '확인', color: 'blue' }]}
       />
+      {toast}
     </div>
   );
 }
