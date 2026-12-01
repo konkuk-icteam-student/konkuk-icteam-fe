@@ -1,9 +1,42 @@
 import { daysInMonth, toISO } from '@konkuk-icteam-fe/design-system/date';
-import { PUBLIC_HOLIDAYS } from '@/shared/constants/holidays';
 
 const SUNDAY = 0;
 const SATURDAY = 6;
-const PUBLIC_HOLIDAY_SET = new Set<string>(PUBLIC_HOLIDAYS);
+
+// 공휴일 (대체공휴일 포함, YYYY-MM-DD)
+// TODO: 공휴일 API로 바꾸기 (공공데이터포털 특일 정보)
+const PUBLIC_HOLIDAYS = new Set<string>([
+  // 2026
+  '2026-01-01',
+  '2026-02-16',
+  '2026-02-17',
+  '2026-02-18',
+  '2026-03-02',
+  '2026-05-05',
+  '2026-05-25',
+  '2026-06-03',
+  '2026-08-17',
+  '2026-09-24',
+  '2026-09-25',
+  '2026-09-28',
+  '2026-10-05',
+  '2026-10-09',
+  '2026-12-25',
+  // 2027
+  '2027-01-01',
+  '2027-02-08',
+  '2027-02-09',
+  '2027-03-01',
+  '2027-05-05',
+  '2027-05-13',
+  '2027-08-16',
+  '2027-09-14',
+  '2027-09-15',
+  '2027-09-16',
+  '2027-10-04',
+  '2027-10-11',
+  '2027-12-27',
+]);
 
 /**
  * 날짜가 주말(토·일)인지 확인합니다.
@@ -19,7 +52,7 @@ export const checkWeekend = (date: Date) => date.getDay() === SUNDAY || date.get
  * @returns 공휴일이면 true
  * @example checkHoliday('2026-10-09'); // true (한글날)
  */
-export const checkHoliday = (dateKey: string) => PUBLIC_HOLIDAY_SET.has(dateKey);
+export const checkHoliday = (dateKey: string) => PUBLIC_HOLIDAYS.has(dateKey);
 
 /**
  * 한 달의 모든 날짜 문자열 목록을 만듭니다.

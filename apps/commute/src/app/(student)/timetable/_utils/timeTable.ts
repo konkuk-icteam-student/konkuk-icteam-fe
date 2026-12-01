@@ -2,7 +2,6 @@ import { parseISO, toISO } from '@konkuk-icteam-fe/design-system/date';
 
 import type { WorkTimeRange } from '@/app/(student)/_apis/common';
 import type { WorkApplicationSettings } from '@/app/(student)/_apis/workApplications';
-import { PUBLIC_HOLIDAYS } from '@/shared/constants/holidays';
 import { SLOT_MINUTES } from '@/shared/constants/slot';
 import { createSlotKey } from '@/shared/utils/slot';
 import {
@@ -40,12 +39,10 @@ export const mergeSlotsToRanges = (
 };
 
 /**
- * 근무할 수 없는 날을 모읍니다. 공휴일과 관리자가 그 달 막아 둔 날입니다.
+ * 관리자가 그 달 막아 둔 근무 불가 날을 모읍니다. 공휴일은 checkHoliday로 따로 본다.
  * @param settings 그 달 근로신청 기준 (없으면 null)
  * @returns 날짜 목록 ('YYYY-MM-DD')
- * @example getUnavailableDateKeys(null); // 공휴일만
+ * @example getUnavailableDateKeys(null); // []
  */
-export const getUnavailableDateKeys = (settings: WorkApplicationSettings | null) => [
-  ...PUBLIC_HOLIDAYS,
-  ...(settings?.unavailableDates.map(toISO) ?? []),
-];
+export const getUnavailableDateKeys = (settings: WorkApplicationSettings | null) =>
+  settings?.unavailableDates.map(toISO) ?? [];

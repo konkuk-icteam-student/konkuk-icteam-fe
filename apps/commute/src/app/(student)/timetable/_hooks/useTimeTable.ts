@@ -6,6 +6,7 @@ import { SLOT_MINUTES, SLOT_TIMES } from '@/shared/constants/slot';
 import { SLOT_STATUS, type SlotStatus } from '@/shared/constants/slotStatus';
 import type { WorkApplicationSettings } from '@/app/(student)/_apis/workApplications';
 import { MIN_WORK_HOURS_PER_SHIFT, SCHEDULE_CHANGE_RULES } from '@/shared/constants/workHours';
+import { checkHoliday } from '@/shared/utils/calendar';
 import { formatMonthDay, formatWeekday } from '@/shared/utils/formatDate';
 import { checkUnavailableSlot, createSlotKey } from '@/shared/utils/slot';
 import { convertTimeToMinutes, MINUTES_PER_HOUR } from '@/shared/utils/time';
@@ -87,6 +88,7 @@ export const useTimeTable = ({
   // 서버에서 받은 원래 상태. 근무할 수 없는 날과 근무 불가 시간대는 언제나 신청 불가다.
   const getOriginalStatus = (dateKey: string, startTime: string): SlotStatus => {
     if (
+      checkHoliday(dateKey) ||
       unavailableDates.includes(dateKey) ||
       checkUnavailableSlot(startTime, unavailableTimeRanges)
     ) {
