@@ -40,19 +40,16 @@ export default function PageClient() {
   });
   const [isReasonModalOpen, setIsReasonModalOpen] = useState(false);
   const [isRequestDoneModalOpen, setIsRequestDoneModalOpen] = useState(false);
-  const { isLeaveModalOpen, setIsLeaveModalOpen, handleBack, handleLeave } =
-    useLeaveGuard(hasChangedSlots);
+  const { handleBack, leaveModalProps } = useLeaveGuard(hasChangedSlots, {
+    title: '수정을 그만두고 나갈까요?',
+    description: '표시한 추가·삭제 내용은 저장되지 않아요.',
+    stayLabel: '계속 수정',
+  });
 
   const handleSubmit = (reason: string) => {
     submitChangeRequest(reason);
     setIsReasonModalOpen(false);
     setIsRequestDoneModalOpen(true);
-  };
-
-  const handleRequestDoneModalOpenChange = (open: boolean) => {
-    setIsRequestDoneModalOpen(open);
-
-    if (!open) router.replace(ROUTES.TIMETABLE);
   };
 
   return (
@@ -71,20 +68,7 @@ export default function PageClient() {
         <SlotStatusLegend items={CHANGE_REQUEST_LEGEND_ITEMS} />
       </WorkRuleNotice>
       {/* 추가·삭제 예정을 반영한 근무시간 */}
-      <WorkHoursSummary
-        items={[
-          {
-            title: `${tableWeek.week}주차 근무시간`,
-            hours: hourCount.week,
-            maxHours: settings?.weeklyMaxHours || 0,
-          },
-          {
-            title: `${tableWeek.month}월 근무시간`,
-            hours: hourCount.month,
-            maxHours: settings?.monthlyMaxHours || 0,
-          },
-        ]}
-      />
+      <WorkHoursSummary tableWeek={tableWeek} hourCount={hourCount} settings={settings} />
 
       <TimeTableSubmitButtons
         hasChangedSlots={hasChangedSlots}
@@ -94,17 +78,7 @@ export default function PageClient() {
         onSubmit={() => setIsReasonModalOpen(true)}
       />
 
-      {/* modals: edit, change request, request done */}
-      <ConfirmModal
-        open={isLeaveModalOpen}
-        handleOpenChange={setIsLeaveModalOpen}
-        title='수정을 그만두고 나갈까요?'
-        description='표시한 추가·삭제 내용은 저장되지 않아요.'
-        buttons={[
-          { label: '계속 수정', tone: 'subtle_2', color: 'black' },
-          { label: '나가기', color: 'red', onClick: handleLeave },
-        ]}
-      />
+      <ConfirmModal {...leaveModalProps} />
       <ChangeRequestModal
         open={isReasonModalOpen}
         deleteSchedules={deleteSchedules}
@@ -114,7 +88,7 @@ export default function PageClient() {
       />
       <ResultModal
         open={isRequestDoneModalOpen}
-        handleOpenChange={handleRequestDoneModalOpenChange}
+        handleOpenChange={(open) => !open && router.replace(ROUTES.TIMETABLE)}
         type='success'
         title='수정 요청이 완료되었어요'
         description={

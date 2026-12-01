@@ -1,4 +1,6 @@
 import { cn } from '@konkuk-icteam-fe/design-system/cn';
+import type { WorkApplicationSettings } from '@/app/(student)/_apis/workApplications';
+import type { TableWeek } from '../_hooks/useTimeTableWeek';
 
 type SummaryItemProps = {
   title: string;
@@ -7,16 +9,35 @@ type SummaryItemProps = {
 };
 
 type WorkHoursSummaryProps = {
-  items: SummaryItemProps[];
+  tableWeek: TableWeek;
+  // 보고 있는 주·달의 근무시간
+  hourCount: { week: number; month: number };
+  // 없으면 최대 시간을 몰라 그리지 않는다
+  settings: WorkApplicationSettings | null;
   className?: string;
 };
 
-export default function WorkHoursSummary({ items, className }: WorkHoursSummaryProps) {
+// 보고 있는 주·달의 근무시간 / 최대 시간 카드
+export default function WorkHoursSummary({
+  tableWeek,
+  hourCount,
+  settings,
+  className,
+}: WorkHoursSummaryProps) {
+  if (!settings) return null;
+
   return (
     <dl className={cn('flex flex-col gap-[1.2rem]', className)}>
-      {items.map(({ title, hours, maxHours }) => (
-        <SummaryItem key={title} title={title} hours={hours} maxHours={maxHours} />
-      ))}
+      <SummaryItem
+        title={`${tableWeek.week}주차 근무시간`}
+        hours={hourCount.week}
+        maxHours={settings.weeklyMaxHours}
+      />
+      <SummaryItem
+        title={`${tableWeek.month}월 근무시간`}
+        hours={hourCount.month}
+        maxHours={settings.monthlyMaxHours}
+      />
     </dl>
   );
 }

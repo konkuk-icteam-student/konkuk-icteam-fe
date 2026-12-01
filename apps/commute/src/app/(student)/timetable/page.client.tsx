@@ -47,23 +47,12 @@ export default function PageClient() {
       </MonthWeekNavigator>
       <TimeTable days={days} cells={cells} />
       <WorkRuleNotice settings={settings} />
-      {settings && (
-        <WorkHoursSummary
-          items={[
-            {
-              title: `${tableWeek.week}주차 근무시간`,
-              hours: hourCount.week,
-              maxHours: settings.weeklyMaxHours,
-            },
-            {
-              title: `${tableWeek.month}월 근무시간`,
-              hours: hourCount.month,
-              maxHours: settings.monthlyMaxHours,
-            },
-          ]}
-          className='grid grid-cols-2 gap-[1.2rem]'
-        />
-      )}
+      <WorkHoursSummary
+        tableWeek={tableWeek}
+        hourCount={hourCount}
+        settings={settings}
+        className='grid grid-cols-2 gap-[1.2rem]'
+      />
     </div>
   );
 }

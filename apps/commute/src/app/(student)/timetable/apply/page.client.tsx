@@ -23,8 +23,8 @@ export default function PageClient() {
   const router = useRouter();
   const { showToast, toast } = useToast();
   const applyPeriod = useApplyPeriod();
-  const { settings } = applyPeriod;
   const [data] = useState(() => getApplyTimeTable(applyPeriod));
+  const { settings } = data;
   const {
     tableWeek,
     days,
@@ -35,8 +35,11 @@ export default function PageClient() {
     shortShiftDates,
     submitApplication,
   } = useWorkApply({ data, onBlockedClick: (message) => showToast(message, 'help') });
-  const { isLeaveModalOpen, setIsLeaveModalOpen, handleBack, handleLeave } =
-    useLeaveGuard(hasChangedSlots);
+  const { handleBack, leaveModalProps } = useLeaveGuard(hasChangedSlots, {
+    title: '신청을 그만두고 나갈까요?',
+    description: '고른 근무 시간은 저장되지 않아요.',
+    stayLabel: '계속 신청',
+  });
   const [isApplyDoneModalOpen, setIsApplyDoneModalOpen] = useState(false);
 
   useEffect(() => {
@@ -46,12 +49,6 @@ export default function PageClient() {
   const handleSubmit = () => {
     submitApplication();
     setIsApplyDoneModalOpen(true);
-  };
-
-  const handleApplyDoneModalOpenChange = (open: boolean) => {
-    setIsApplyDoneModalOpen(open);
-
-    if (!open) router.replace(ROUTES.TIMETABLE);
   };
 
   return (
@@ -76,22 +73,7 @@ export default function PageClient() {
         <SlotStatusLegend items={APPLY_LEGEND_ITEMS} />
       </WorkRuleNotice>
       {/* 고른 칸을 반영한 근무시간 */}
-      {settings && (
-        <WorkHoursSummary
-          items={[
-            {
-              title: `${tableWeek.week}주차 근무시간`,
-              hours: hourCount.week,
-              maxHours: settings.weeklyMaxHours,
-            },
-            {
-              title: `${tableWeek.month}월 근무시간`,
-              hours: hourCount.month,
-              maxHours: settings.monthlyMaxHours,
-            },
-          ]}
-        />
-      )}
+      <WorkHoursSummary tableWeek={tableWeek} hourCount={hourCount} settings={settings} />
       <TimeTableSubmitButtons
         hasChangedSlots={hasChangedSlots}
         shortShiftDates={shortShiftDates}
@@ -99,19 +81,10 @@ export default function PageClient() {
         onReset={resetEdits}
         onSubmit={handleSubmit}
       />
-      <ConfirmModal
-        open={isLeaveModalOpen}
-        handleOpenChange={setIsLeaveModalOpen}
-        title='신청을 그만두고 나갈까요?'
-        description='고른 근무 시간은 저장되지 않아요.'
-        buttons={[
-          { label: '계속 신청', tone: 'subtle_2', color: 'black' },
-          { label: '나가기', color: 'red', onClick: handleLeave },
-        ]}
-      />
+      <ConfirmModal {...leaveModalProps} />
       <ResultModal
         open={isApplyDoneModalOpen}
-        handleOpenChange={handleApplyDoneModalOpenChange}
+        handleOpenChange={(open) => !open && router.replace(ROUTES.TIMETABLE)}
         type='success'
         title='근로 신청이 완료되었어요'
         description={
