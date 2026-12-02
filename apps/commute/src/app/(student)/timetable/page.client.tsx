@@ -1,20 +1,16 @@
 'use client';
 
 import { useState, useTransition } from 'react';
-import { useRouter } from 'next/navigation';
 import { IconRefresh } from '@konkuk-icteam-fe/design-system/assets';
 import { cn } from '@konkuk-icteam-fe/design-system/cn';
-import { Button, IconButton } from '@konkuk-icteam-fe/design-system/ui';
+import { IconButton } from '@konkuk-icteam-fe/design-system/ui';
 import { getThisMonthTimeTable } from '@/app/(student)/_apis/timeTable';
-import { ROUTES } from '@/shared/constants/routes';
 import { TimeTable } from '@/shared/ui';
 import { WeekTabs, WorkHoursSummary } from './_components';
 import { useTimeTableWeek } from './_hooks';
 import { createReadTimeTable } from './_utils/timeTable';
 
 export default function PageClient() {
-  const router = useRouter();
-
   const [data, setData] = useState(() => getThisMonthTimeTable());
   const { limits } = data;
   const tableWeek = useTimeTableWeek(data.baseDate);
@@ -40,7 +36,6 @@ export default function PageClient() {
       <WorkHoursSummary tableWeek={tableWeek} hourCount={hourCount} limits={limits} />
       <WeekTabs tableWeek={tableWeek} />
       <TimeTable days={days} cells={cells} />
-      <Button onClick={() => router.push(ROUTES.TIMETABLE_EDIT)}>시간표 수정 요청</Button>
     </div>
   );
 }
