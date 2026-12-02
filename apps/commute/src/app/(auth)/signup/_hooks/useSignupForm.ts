@@ -15,8 +15,8 @@ type FocusableField = keyof SignupFormValues | 'passwordConfirm' | 'verification
 
 // 칸의 name은 값 이름과 같다. 근무 부서는 입력칸이 없어 Dropdown의 버튼에 초점을 둔다
 const focusField = (field: FocusableField) =>
-  (field === 'workDepartmentId'
-    ? document.querySelector<HTMLElement>('#work-department button')
+  (field === 'organizationId'
+    ? document.querySelector<HTMLElement>('#organization button')
     : document.getElementsByName(field)[0]
   )?.focus();
 
@@ -28,7 +28,7 @@ type UseSignupFormParams = {
 const useSignupForm = ({ step, goNextStep }: UseSignupFormParams) => {
   const router = useRouter();
   const [isNavigating, startNavigation] = useTransition();
-  const { send, confirm, reset, verificationToken, ...verification } = useEmailVerification();
+  const { send, confirm, reset, ...verification } = useEmailVerification();
   const [passwordConfirm, setPasswordConfirm] = useState('');
   // 확인 칸을 벗어나거나 [다음]을 누르기 전에는 '서로 달라요'를 보이지 않는다
   const [isConfirmChecked, setIsConfirmChecked] = useState(false);
@@ -46,7 +46,7 @@ const useSignupForm = ({ step, goNextStep }: UseSignupFormParams) => {
       name: '',
       email: '',
       password: '',
-      workDepartmentId: undefined,
+      organizationId: undefined,
     },
   });
 
@@ -74,8 +74,8 @@ const useSignupForm = ({ step, goNextStep }: UseSignupFormParams) => {
     setValue('name', name, { shouldValidate: true });
   };
 
-  const updateWorkDepartment = (workDepartmentId: number) => {
-    setValue('workDepartmentId', workDepartmentId, { shouldValidate: true });
+  const updateOrganization = (organizationId: number) => {
+    setValue('organizationId', organizationId, { shouldValidate: true });
   };
 
   const sendCode = async () => {
@@ -97,24 +97,24 @@ const useSignupForm = ({ step, goNextStep }: UseSignupFormParams) => {
     else goNextStep();
   };
 
-  const submitSignup = ({ name, email, password, workDepartmentId }: SignupFormValues) => {
-    if (!verificationToken) return;
+  const submitSignup = (values: SignupFormValues) => {
+    if (!verification.isVerified) return;
 
     // TODO: 가입 API 연결 후 실패하면 오류 메시지 표시
-    const result = signup({ name, email, password, workDepartmentId, verificationToken });
+    const result = signup(values);
     if (result.isSuccess) startNavigation(() => router.push(ROUTES.PENDING_APPROVAL));
   };
 
   // Enter와 [다음]·[가입하기]는 모두 폼 제출로 들어온다. 단계마다 할 일이 다르다
   const focusFirstProfileError = (fieldErrors: FieldErrors<SignupFormValues>) => {
-    const firstErrorField = (['name', 'workDepartmentId'] as const).find(
+    const firstErrorField = (['name', 'organizationId'] as const).find(
       (field) => fieldErrors[field] !== undefined,
     );
     if (firstErrorField) focusField(firstErrorField);
   };
 
   const submitByStep: Record<SignupStep, () => void> = {
-    [SIGNUP_STEP.EMAIL]: () => (verificationToken ? goNextStep() : void sendCode()),
+    [SIGNUP_STEP.EMAIL]: () => (verification.isVerified ? goNextStep() : void sendCode()),
     [SIGNUP_STEP.PASSWORD]: () => void goToProfileStep(),
     [SIGNUP_STEP.PROFILE]: () => void handleSubmit(submitSignup, focusFirstProfileError)(),
   };
@@ -126,7 +126,7 @@ const useSignupForm = ({ step, goNextStep }: UseSignupFormParams) => {
     password: formData.password ?? '',
     passwordConfirm,
     name: formData.name ?? '',
-    workDepartmentId: formData.workDepartmentId,
+    organizationId: formData.organizationId,
   };
 
   const formErrors = {
@@ -135,7 +135,7 @@ const useSignupForm = ({ step, goNextStep }: UseSignupFormParams) => {
     passwordConfirm:
       isConfirmChecked && !isPasswordConfirmed ? PASSWORD_MISMATCH_MESSAGE : undefined,
     name: errors.name?.message,
-    workDepartmentId: errors.workDepartmentId?.message,
+    organizationId: errors.organizationId?.message,
   };
 
   const formHandlers = {
@@ -144,7 +144,7 @@ const useSignupForm = ({ step, goNextStep }: UseSignupFormParams) => {
     updatePasswordConfirm,
     checkPasswordConfirm,
     updateName,
-    updateWorkDepartment,
+    updateOrganization,
     sendCode,
     confirmCode: confirm,
   };

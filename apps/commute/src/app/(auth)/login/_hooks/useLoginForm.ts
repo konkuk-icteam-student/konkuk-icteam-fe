@@ -44,7 +44,7 @@ const useLoginForm = () => {
     const result = login(values);
 
     if (result.isSuccess) {
-      startNavigation(() => router.push(HOME_ROUTE_BY_ROLE[result.user.role]));
+      startNavigation(() => router.push(HOME_ROUTE_BY_ROLE[result.member.role]));
       return;
     }
     if (result.errorCode === 'PENDING_APPROVAL') {

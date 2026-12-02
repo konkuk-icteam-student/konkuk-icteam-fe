@@ -28,7 +28,8 @@ export default function EmailStep({
   verification,
 }: EmailStepProps) {
   const isEmailReady = schoolEmailSchema.safeParse(formValues.email).success;
-  const hasEmailError = formErrors.email !== undefined || verification.isAlreadyRegistered;
+  const emailError = formErrors.email ?? verification.sendError;
+  const hasEmailError = emailError !== undefined || verification.isAlreadyRegistered;
   const codeMessage = getCodeMessage(verification);
 
   return (
@@ -53,7 +54,7 @@ export default function EmailStep({
               display='inline'
               size='medium'
               tone={isEmailReady ? 'solid' : 'subtle_2'}
-              color={isEmailReady ? 'blue' : 'gray'}
+              color={isEmailReady ? 'black' : 'gray'}
               className='w-auto shrink-0 px-[1.6rem]'
               onClick={formHandlers.sendCode}
             >
@@ -62,7 +63,7 @@ export default function EmailStep({
           )}
         </div>
         <div id='email-message'>
-          <Message id='email-error' message={formErrors.email} variant='error' />
+          <Message id='email-error' message={emailError} variant='error' />
           {verification.isAlreadyRegistered && (
             <p role='alert' className='caption-10-md text-red mt-[0.4rem]'>
               {'이미 가입된 메일이에요. '}
@@ -93,8 +94,9 @@ export default function EmailStep({
                 autoFocus
                 readOnly={verification.isVerified}
                 autoComplete='one-time-code'
+                inputMode='numeric'
                 maxLength={6}
-                placeholder='영문·숫자 6자리'
+                placeholder='숫자 6자리'
                 className='pr-[6rem]'
                 hasError={verification.codeError !== undefined}
                 aria-invalid={verification.codeError !== undefined}
@@ -109,7 +111,7 @@ export default function EmailStep({
             <Button
               display='inline'
               size='medium'
-              color='blue'
+              color='black'
               className='w-auto shrink-0 px-[1.6rem]'
               disabled={verification.isExpired || verification.isVerified}
               onClick={formHandlers.confirmCode}
@@ -122,7 +124,7 @@ export default function EmailStep({
       )}
 
       {verification.isVerified && (
-        <Button type='submit' color='blue' autoFocus>
+        <Button type='submit' color='black' autoFocus>
           다음
         </Button>
       )}

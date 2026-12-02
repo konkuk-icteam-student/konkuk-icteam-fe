@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { ROUTES } from '@/shared/constants/routes';
-import type { WorkDepartment } from '../_apis/workDepartments';
+import type { Organization } from '../_apis/organizations';
 import EmailStep from './_components/email-step/EmailStep';
 import PasswordStep from './_components/password-step/PasswordStep';
 import ProfileStep from './_components/profile-step/ProfileStep';
@@ -14,10 +14,10 @@ import useSignupStep from './_hooks/useSignupStep';
 const SIGNUP_STEP_COUNT = Object.keys(SIGNUP_STEP).length;
 
 type SignupFormProps = {
-  workDepartments: WorkDepartment[];
+  organizations: Organization[];
 };
 
-export default function SignupForm({ workDepartments }: SignupFormProps) {
+export default function SignupForm({ organizations }: SignupFormProps) {
   const { step, stepPanelsRef, goNextStep } = useSignupStep();
   const { formValues, formErrors, formHandlers, verification, handleFormSubmit, isSubmitting } =
     useSignupForm({ step, goNextStep });
@@ -35,7 +35,7 @@ export default function SignupForm({ workDepartments }: SignupFormProps) {
           className='h-[0.4rem] w-full overflow-hidden rounded-full bg-gray-50'
         >
           <div
-            className='bg-blue h-full rounded-full transition-[width] duration-300 motion-reduce:transition-none'
+            className='h-full rounded-full bg-black transition-[width] duration-300 motion-reduce:transition-none'
             style={{ width: `${((step + 1) / SIGNUP_STEP_COUNT) * 100}%` }}
           />
         </div>
@@ -65,7 +65,7 @@ export default function SignupForm({ workDepartments }: SignupFormProps) {
             <StepPanel isActive={step === SIGNUP_STEP.PROFILE}>
               <ProfileStep
                 {...fieldProps}
-                workDepartments={workDepartments}
+                organizations={organizations}
                 isSubmitting={isSubmitting}
               />
             </StepPanel>
@@ -74,7 +74,7 @@ export default function SignupForm({ workDepartments }: SignupFormProps) {
 
         <p className='caption-12-md text-center text-gray-400'>
           {'이미 계정이 있나요? '}
-          <Link href={ROUTES.LOGIN} className='text-blue underline'>
+          <Link href={ROUTES.LOGIN} className='text-gray-600 underline'>
             로그인
           </Link>
         </p>
