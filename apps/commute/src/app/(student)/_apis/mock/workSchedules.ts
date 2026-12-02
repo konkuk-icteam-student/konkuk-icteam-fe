@@ -11,10 +11,10 @@ import type { WorkScheduleSlot } from '../workSchedules';
 import { getMyNameMock, MY_USER_ID } from './me';
 
 // 오늘 데모용으로 나를 넣어 두는 오전 근무 칸. 이미 출근한 근무중 상태로 두어 업무 체크리스트를 펼쳐 볼 수 있다
-export const DEMO_MORNING_SLOT_STARTS = ['09:00', '09:30', '10:00', '10:30'];
+export const DEMO_MORNING_SLOT_STARTS = ['13:00', '13:30', '14:00', '14:30'];
 
 /**
- * 오늘 근무 상태를 언제 열어도 볼 수 있게 데모로 나를 넣을 칸인지 확인합니다. 평일 오늘의 09~11시 칸과,
+ * 오늘 근무 상태를 언제 열어도 볼 수 있게 데모로 나를 넣을 칸인지 확인합니다. 평일 오늘의 13~15시 칸과,
  * 근무 시간 안이면 지금 시각이 속한 시의 두 칸(출근하기 버튼용)입니다. 그 달 근무 불가 시간대 칸에는 넣지 않습니다.
  * 관리자 목업 저장소는 바꾸지 않습니다. 저장소를 바꾸면 서버·브라우저의 관리자 화면이 서로 달라져 hydration 오류가 납니다.
  * @param dateKey 날짜 (YYYY-MM-DD)

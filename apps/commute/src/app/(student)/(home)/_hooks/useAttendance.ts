@@ -1,32 +1,54 @@
-import { parseISO, toISO } from '@konkuk-icteam-fe/design-system/date';
 import { useState } from 'react';
+import { parseISO, toISO } from '@konkuk-icteam-fe/design-system/date';
 import { clockIn, getMyWorkShifts, type WorkShift } from '@/app/(student)/_apis/workShifts';
 import useCurrentTime from '@/shared/hooks/useCurrentTime';
-import { checkClockInAvailable } from '../_utils/checkClockInAvailable';
-import type { WorkShiftView } from '../_types';
+import { convertTimeToMinutes } from '@/shared/utils/time';
+import { WORK_STATUS } from '@/shared/constants/workStatus';
+import type { WorkShiftView } from '../_types/workShift';
+
+// 근무 시작 앞뒤로 출근할 수 있는 시간(분)
+const CLOCK_IN_WINDOW_MINUTES = 10;
 
 // 고른 날의 내 근무와 출근 상태를 관리한다
 export const useAttendance = (selectedDate: string) => {
   const currentDate = useCurrentTime();
-  // 출근 처리로 바뀐 근무 (첫 배치 id → 근무). 다시 조회하지 않고 화면에 바로 반영한다
-  const [clockedInShifts, setClockedInShifts] = useState<Record<number, WorkShift>>({});
+  // 출근한 시각 (근무 일정 id → 출근 시각).
+  const [checkInTimes, setCheckInTimes] = useState<Record<number, Date>>({});
 
-  const { shifts: responseShifts } = getMyWorkShifts({ date: parseISO(selectedDate) });
+  const { schedules } = getMyWorkShifts({ date: parseISO(selectedDate) });
+
   const isToday = selectedDate === toISO(currentDate);
+  const nowMinutes = currentDate.getHours() * 60 + currentDate.getMinutes();
 
-  // 출근은 오늘 근무에만 할 수 있다
-  const shifts: WorkShiftView[] = responseShifts.map((responseShift) => {
-    const shift = clockedInShifts[responseShift.scheduleIds[0] ?? -1] ?? responseShift;
+  // 출근은 오늘 근무에만, 시작 10분 전부터 시작 10분 뒤까지 할 수 있다
+  const shifts: WorkShiftView[] = schedules.map((schedule) => {
+    const checkInTime = checkInTimes[schedule.scheduleId];
+    const shift: WorkShift = checkInTime
+      ? { ...schedule, checkedIn: true, checkInTime, workStatusCode: WORK_STATUS.WORKING }
+      : schedule;
+    const minutesFromStart = nowMinutes - convertTimeToMinutes(shift.start);
 
-    return { ...shift, canClockIn: isToday && checkClockInAvailable(shift, currentDate) };
+    return {
+      ...shift,
+      canClockIn:
+        isToday &&
+        !shift.checkedIn &&
+        minutesFromStart >= -CLOCK_IN_WINDOW_MINUTES &&
+        minutesFromStart < CLOCK_IN_WINDOW_MINUTES,
+    };
   });
 
   const handleClockIn = (shift: WorkShift) => {
-    const updatedShift = clockIn({ scheduleIds: shift.scheduleIds });
+    const { scheduleId, checkInTime } = clockIn({ scheduleId: shift.scheduleId });
 
-    // 출근한 근무는 checkedInAt이 생겨 출근 버튼이 바로 사라진다
-    setClockedInShifts((prev) => ({ ...prev, [shift.scheduleIds[0] ?? -1]: updatedShift }));
+    setCheckInTimes((prev) => ({ ...prev, [scheduleId]: checkInTime }));
   };
 
-  return { shifts, handleClockIn };
+  const currentShift =
+    shifts.find(
+      (shift) =>
+        shift.workStatusCode !== WORK_STATUS.DONE && shift.workStatusCode !== WORK_STATUS.ABSENT,
+    ) ?? shifts.at(-1);
+
+  return { shifts, currentShift, handleClockIn };
 };

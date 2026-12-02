@@ -1,89 +1,109 @@
 import { toISO } from '@konkuk-icteam-fe/design-system/date';
 import { getMonthDates } from '@/shared/utils/calendar';
+import { convertMinutesToTime, convertTimeToMinutes } from '@/shared/utils/time';
 import type { ApiJson } from '../common';
 import type { TodoPeriod } from '../todos';
 import { WORK_STATUS, type WorkStatusCode } from '@/shared/constants/workStatus';
 import type { WorkShift } from '../workShifts';
-import { DEMO_MORNING_SLOT_STARTS, getMyDaySlotsMock } from './workSchedules';
+import { getMyDaySlotsMock } from './workSchedules';
 
-// 출근 체크한 시각 (첫 배치 id → YYYY-MM-DDTHH:mm:ss). 새로 고침하면 처음으로 돌아간다
+// 출근 체크한 시각 (근무 일정 id → YYYY-MM-DDTHH:mm:ss). 새로 고침하면 처음으로 돌아간다
 const CHECKED_IN_AT: Record<number, string> = {};
-
-/**
- * 오늘 데모 오전 근무를 08:55에 출근한 것으로 둡니다. 근무가 끝나기 전에는 근무중이라 업무 체크리스트를 펼쳐 볼 수 있습니다.
- * @param now 기준 시각
- * @example seedDemoCheckInMock(new Date());
- */
-const seedDemoCheckInMock = (now: Date) => {
-  const todayKey = toISO(now);
-  const firstMorningSlot = getMyDaySlotsMock(todayKey).find(
-    ({ start }) => start === DEMO_MORNING_SLOT_STARTS[0],
-  );
-  if (!firstMorningSlot) return;
-
-  CHECKED_IN_AT[firstMorningSlot.scheduleId] = `${todayKey}T08:55:00`;
-};
-
-seedDemoCheckInMock(new Date());
 
 const NOON = '12:00';
 
+const SHIFT_LABEL: Record<TodoPeriod, string> = {
+  MORNING: '오전 근무',
+  AFTERNOON: '오후 근무',
+};
+
 const getNowTime = (now: Date) => now.toTimeString().slice(0, 5);
 
+// 근무 시작 후 이 시간(분)이 지나도록 출근하지 않으면 결근이다
+const ABSENT_AFTER_MINUTES = 10;
+
 /**
- * 근무 상태를 정합니다. 지난 근무는 출근했으면 완료·안 했으면 결근, 진행 중인 근무는 출근했으면 근무중입니다.
+ * 근무 상태를 정합니다 (API 명세의 workStatusCode 판단 기준).
+ * 출근했으면 끝나기 전엔 근무중·끝나면 완료, 출근하지 않았으면 시작 10분이 지나면 결근·그 전엔 예정입니다.
  * @param shift 근무 구간과 출근 시각
  * @param shift.dateKey 날짜 (YYYY-MM-DD)
+ * @param shift.start 시작 시각 (HH:mm)
  * @param shift.end 끝 시각 (HH:mm)
- * @param shift.checkedInAt 출근 시각 (없으면 null)
+ * @param shift.checkInTime 출근 시각 (없으면 null)
  * @param now 기준 시각
  * @returns 근무 상태 코드
- * @example getWorkStatusCode({ dateKey: '2026-10-20', end: '12:00', checkedInAt: null }, new Date()); // 'WK04'
+ * @example getWorkStatusCode({ dateKey: '2026-10-20', start: '09:00', end: '12:00', checkInTime: null }, new Date()); // 'WK04'
  */
 const getWorkStatusCode = (
-  { dateKey, end, checkedInAt }: { dateKey: string; end: string; checkedInAt: string | null },
+  {
+    dateKey,
+    start,
+    end,
+    checkInTime,
+  }: { dateKey: string; start: string; end: string; checkInTime: string | null },
   now: Date,
 ): WorkStatusCode => {
-  const todayKey = toISO(now);
-  const isEnded = dateKey < todayKey || (dateKey === todayKey && end <= getNowTime(now));
+  const nowKey = `${toISO(now)} ${getNowTime(now)}`;
 
-  if (isEnded) return checkedInAt ? WORK_STATUS.DONE : WORK_STATUS.ABSENT;
+  if (checkInTime) {
+    return `${dateKey} ${end}` <= nowKey ? WORK_STATUS.DONE : WORK_STATUS.WORKING;
+  }
 
-  return checkedInAt ? WORK_STATUS.WORKING : WORK_STATUS.SCHEDULED;
+  const absentTime = convertMinutesToTime(convertTimeToMinutes(start) + ABSENT_AFTER_MINUTES);
+
+  return `${dateKey} ${absentTime}` <= nowKey ? WORK_STATUS.ABSENT : WORK_STATUS.SCHEDULED;
 };
 
 /**
- * 그날 내 근무 목업을 만듭니다. 관리자 시간표에서 내가 배치된 칸을 정오 기준으로 오전·오후로 나눠 묶습니다.
- * 지난 날 근무는 시작 시각에 출근한 것으로 둡니다.
+ * 그날 내 근무 목업을 만듭니다. 서버처럼 내가 배치된 칸 중 이어진 칸끼리 근무 한 건으로 묶고,
+ * 정오를 넘어가면 오전·오후로 끊습니다. 지난 날 근무는 시작 시각에 출근한 것으로 둡니다.
  * @param dateKey 날짜 (YYYY-MM-DD)
- * @returns 근무 JSON (오전·오후 최대 1건씩)
+ * @returns 근무 JSON (시작 시각 순)
  * @example getMyWorkShiftsMock('2026-10-27');
  */
 export const getMyWorkShiftsMock = (dateKey: string): ApiJson<WorkShift>[] => {
   const now = new Date();
   const isPastDate = dateKey < toISO(now);
   const slots = getMyDaySlotsMock(dateKey);
-  const periods: { period: TodoPeriod; slots: typeof slots }[] = [
-    { period: 'MORNING', slots: slots.filter(({ start }) => start < NOON) },
-    { period: 'AFTERNOON', slots: slots.filter(({ start }) => start >= NOON) },
-  ];
+  const getPeriod = (start: string): TodoPeriod => (start < NOON ? 'MORNING' : 'AFTERNOON');
 
-  return periods.flatMap(({ period, slots: periodSlots }) => {
-    const first = periodSlots[0];
-    const last = periodSlots.at(-1);
+  // 앞 칸 끝과 이 칸 시작이 같고 같은 오전·오후면 앞 근무에 잇는다
+  const groups = slots.reduce<(typeof slots)[]>((result, slot) => {
+    const lastGroup = result.at(-1);
+    const lastSlot = lastGroup?.at(-1);
+
+    if (
+      lastGroup &&
+      lastSlot?.end === slot.start &&
+      getPeriod(lastSlot.start) === getPeriod(slot.start)
+    ) {
+      return [...result.slice(0, -1), [...lastGroup, slot]];
+    }
+
+    return [...result, [slot]];
+  }, []);
+
+  return groups.flatMap((groupSlots) => {
+    const first = groupSlots[0];
+    const last = groupSlots.at(-1);
     if (!first || !last) return [];
 
-    const checkedInAt =
+    const checkInTime =
       CHECKED_IN_AT[first.scheduleId] ?? (isPastDate ? `${dateKey}T${first.start}:00` : null);
 
     return [
       {
-        scheduleIds: periodSlots.map(({ scheduleId }) => scheduleId),
-        period,
+        // 서버는 근무마다 일정 id 하나를 준다. 목업은 첫 칸의 배치 id를 쓴다
+        scheduleId: first.scheduleId,
+        label: SHIFT_LABEL[getPeriod(first.start)],
         start: first.start,
         end: last.end,
-        workStatusCode: getWorkStatusCode({ dateKey, end: last.end, checkedInAt }, now),
-        checkedInAt,
+        workStatusCode: getWorkStatusCode(
+          { dateKey, start: first.start, end: last.end, checkInTime },
+          now,
+        ),
+        checkedIn: checkInTime !== null,
+        checkInTime,
       },
     ];
   });
@@ -101,18 +121,20 @@ export const getMyWorkDatesMock = (year: number, month: number) =>
     (dateKey) => getMyDaySlotsMock(dateKey).length > 0,
   );
 
-export const clockInMock = (scheduleIds: number[]) => {
-  const [firstScheduleId] = scheduleIds;
+/**
+ * 출근 목업. 오늘 근무 일정에 지금 시각으로 출근을 기록합니다.
+ * @param scheduleId 근무 일정 id
+ * @returns 일정 id와 출근 시각 JSON
+ * @example clockInMock(9202612020900);
+ */
+export const clockInMock = (scheduleId: number) => {
   const now = new Date();
   const todayKey = toISO(now);
-  if (firstScheduleId === undefined) throw new Error('출근할 근무가 없습니다.');
+  const shift = getMyWorkShiftsMock(todayKey).find((item) => item.scheduleId === scheduleId);
+  if (!shift) throw new Error('오늘 예정된 근무가 없습니다.');
 
-  CHECKED_IN_AT[firstScheduleId] = `${todayKey}T${now.toTimeString().slice(0, 8)}`;
+  const checkInTime = `${todayKey}T${now.toTimeString().slice(0, 8)}`;
+  CHECKED_IN_AT[scheduleId] = checkInTime;
 
-  const shift = getMyWorkShiftsMock(todayKey).find((item) =>
-    item.scheduleIds.includes(firstScheduleId),
-  );
-  if (!shift) throw new Error('오늘 근무에서 출근할 근무를 찾을 수 없습니다.');
-
-  return shift;
+  return { scheduleId, checkInTime };
 };
