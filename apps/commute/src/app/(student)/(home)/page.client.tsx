@@ -1,12 +1,12 @@
 'use client';
 
+import { useState } from 'react';
 import { toISO } from '@konkuk-icteam-fe/design-system/date';
 import { DatePicker, StateChip } from '@konkuk-icteam-fe/design-system/ui';
-import { useState } from 'react';
-import { ApplyOpenBanner, NoticeSection, TodayShiftCard } from './_components';
-import { useAttendance, useWorkCalendar } from './_hooks';
 import { WORK_STATUS_THEME } from '@/shared/constants/workStatus';
 import { getMonthDates } from '@/shared/utils/calendar';
+import { ApplyOpenBanner, NoticeSection, TodayShiftCard } from './_components';
+import { useAttendance, useWorkCalendar } from './_hooks';
 
 export default function PageClient() {
   const [today] = useState(() => new Date());

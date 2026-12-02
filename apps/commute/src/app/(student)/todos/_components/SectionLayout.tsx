@@ -1,21 +1,16 @@
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import { IconArrowUp } from '@konkuk-icteam-fe/design-system/assets';
 import { cn } from '@konkuk-icteam-fe/design-system/cn';
 
-type CollapsibleSectionProps = {
+type SectionLayoutProps = {
   title: string;
-  isOpen: boolean;
-  onToggleOpen: () => void;
   children: React.ReactNode;
 };
 
-export default function CollapsibleSection({
-  title,
-  isOpen,
-  onToggleOpen,
-  children,
-}: CollapsibleSectionProps) {
+export default function SectionLayout({ title, children }: SectionLayoutProps) {
   const contentId = useId();
+
+  const [isOpen, setIsOpen] = useState(true);
 
   return (
     <section className='rounded-[1rem] border border-gray-400/20 px-[2rem] py-[1.6rem]'>
@@ -23,7 +18,7 @@ export default function CollapsibleSection({
         type='button'
         aria-expanded={isOpen}
         aria-controls={contentId}
-        onClick={onToggleOpen}
+        onClick={() => setIsOpen((prev) => !prev)}
         className='flex w-full cursor-pointer items-center gap-[0.8rem] py-[0.4rem] text-left'
       >
         <h2 className='font-16-md text-black'>{title}</h2>
