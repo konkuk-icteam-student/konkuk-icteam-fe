@@ -1,130 +1,149 @@
 import { useState } from 'react';
 
-import { parseISO } from '@konkuk-icteam-fe/design-system/date';
+import { parseISO, toISO } from '@konkuk-icteam-fe/design-system/date';
 
+import type { TimeTableData } from '@/app/(student)/_apis/timeTable';
 import { SLOT_STATUS } from '@/shared/constants/slotStatus';
+import { MIN_WORK_HOURS_PER_SHIFT } from '@/shared/constants/workHours';
 import useCurrentTime from '@/shared/hooks/useCurrentTime';
 import { TIME_TABLE_MODE, type TimeTableCell } from '@/shared/ui';
 import { createSlotKey } from '@/shared/utils/slot';
-import { convertTimeToMinutes } from '@/shared/utils/time';
+import { convertTimeToMinutes, MINUTES_PER_HOUR } from '@/shared/utils/time';
 
-import { NEXT_SLOT_STATUS } from '../_constants/nextSlotStatus';
-import type { TimeTableData } from '@/app/(student)/_apis/timeTable';
-
-import type { SlotEdit } from '../_types/timeTable';
 import {
+  checkBlockedDate,
+  checkWorkingStatus,
   countWorkingHours,
   createTimeTableDays,
-  getChangedSlots,
-  getOccupancyCount,
-  getShortShiftDates,
+  getCellDisplay,
   getWeekSlots,
-  getWorkingSlots,
+  toRanges,
 } from '../_utils/timeTable';
 import { useTimeTableWeek } from './useTimeTableWeek';
 
 type UseTimeTableParams = {
-  // 페이지가 불러온 시간표 데이터
   data: TimeTableData;
   // 막힌 칸을 눌렀을 때 왜 막혔는지 알려 줄 함수
   onBlockedClick: (message: string) => void;
 };
 
-// 칸을 눌러 고치는 시간표 (수정 요청·신청 공통).
+// 수정 요청·신청 공통 hook
 export const useTimeTable = ({ data, onBlockedClick }: UseTimeTableParams) => {
   const tableWeek = useTimeTableWeek(data.baseDate);
-  // 사용자가 바꾼 칸 (칸 key → 바꾼 값)
-  const [editedSlots, setEditedSlots] = useState<Record<string, SlotEdit>>({});
-  // 지금보다 먼저 시작한 칸은 바꿀 수 없다 (신청은 다음 달이라 해당하는 칸이 없다)
+  // 누른 칸을 바로 바꿔 두는 칸 목록 (낙관적 업데이트)
+  const [currentSlots, setCurrentSlots] = useState(data.slots);
+  // 지금보다 먼저 시작한 칸은 바꿀 수 x
   const currentTime = useCurrentTime();
 
-  const { source, settings } = data;
-  const weeklyMaxHours = settings?.weeklyMaxHours ?? Number.POSITIVE_INFINITY;
-  const monthlyMaxHours = settings?.monthlyMaxHours ?? Number.POSITIVE_INFINITY;
+  const { limits, maxConcurrentWorkers } = data;
 
-  const weekSlots = getWeekSlots(data, editedSlots, tableWeek.dates);
-  const changedSlots = getChangedSlots(data, editedSlots);
-  const workingSlots = getWorkingSlots(source, changedSlots);
-  const hourCount = countWorkingHours(weekSlots, workingSlots, tableWeek.dates);
-  // 주·월 최대 시간을 채우면 빈 칸을 더 누를 수 없다
-  const isWeekFull = hourCount.week >= weeklyMaxHours;
-  const isMonthFull = hourCount.month >= monthlyMaxHours;
+  // 처음 상태와 비교해 바뀐 칸인지 붙인다.
+  const slots = currentSlots.map((slot, index) => {
+    const originalStatus = data.slots[index]?.status ?? slot.status;
+
+    return {
+      ...slot,
+      index,
+      key: createSlotKey(slot.date, slot.start),
+      originalStatus,
+      isEdited: slot.status !== originalStatus,
+    };
+  });
+  const changedSlots = slots.filter(({ isEdited }) => isEdited);
+  const hourCount = countWorkingHours(data, slots, tableWeek.dates);
 
   // 칸을 누를 수 없는 이유
-  const changedKeys = new Set(
-    changedSlots.map(({ date, startTime }) => createSlotKey(date, startTime)),
-  );
+  const getBlockedMessage = (slot: (typeof slots)[number], isPast: boolean) => {
+    if (isPast) return '이미 지난 시간은 바꿀 수 없어요';
 
-  const getBlockedMessage = (key: string, slot: SlotEdit, occupancyCount: number) => {
-    const { date, startTime, status } = slot;
-    const slotStart = parseISO(date);
-    slotStart.setMinutes(convertTimeToMinutes(startTime));
+    if (checkBlockedDate(data, slot.date) || slot.originalStatus === SLOT_STATUS.UNAVAILABLE)
+      return '근무할 수 없는 시간이에요';
 
-    // 이미 바꾼 칸은 지난 시간이 되어도 되돌릴 수 있다
-    if (slotStart < currentTime && !changedKeys.has(key)) {
-      return '이미 지난 시간은 바꿀 수 없어요';
-    }
+    if (
+      slot.originalStatus !== SLOT_STATUS.EMPTY &&
+      slot.originalStatus !== SLOT_STATUS.MY_SCHEDULE
+    )
+      return '승인을 기다리는 수정 요청이 있는 시간이에요';
 
-    if (NEXT_SLOT_STATUS[status] === undefined) return '근무할 수 없는 시간이에요';
+    if (slot.isEdited || slot.originalStatus !== SLOT_STATUS.EMPTY) return undefined;
 
-    if (status !== SLOT_STATUS.AVAILABLE) return undefined;
+    if (hourCount.week >= limits.weeklyMaxHours)
+      return `이번 주 최대 ${limits.weeklyMaxHours}시간을 모두 채웠어요`;
 
-    if (isWeekFull) return `이번 주 최대 ${weeklyMaxHours}시간을 모두 채웠어요`;
+    if (hourCount.month >= limits.monthlyMaxHours)
+      return `이번 달 최대 ${limits.monthlyMaxHours}시간을 모두 채웠어요`;
 
-    if (isMonthFull) return `이번 달 최대 ${monthlyMaxHours}시간을 모두 채웠어요`;
-
-    // 정원이 다 찬 빈 칸에는 추가할 수 없다 (수정 요청·신청 모두)
-    if (occupancyCount >= source.maxConcurrentWorkers) {
-      return `이 시간은 최대 인원 ${source.maxConcurrentWorkers}명이 모두 찼어요`;
-    }
+    if (slot.workers >= maxConcurrentWorkers)
+      return `이 시간은 최대 인원 ${maxConcurrentWorkers}명이 모두 찼어요`;
 
     return undefined;
   };
 
-  const handleSlotClick = (key: string, slot: SlotEdit) => {
-    const nextStatus = NEXT_SLOT_STATUS[slot.status];
+  const toggleSlot = (index: number) =>
+    setCurrentSlots((prev) =>
+      prev.map((slot, slotIndex) => {
+        if (slotIndex !== index) return slot;
 
-    if (!nextStatus) return;
+        const originalStatus = data.slots[index]?.status ?? slot.status;
+        // 바꾼 칸은 되돌리고, 아니면 빈 칸은 추가 예정·내 근무는 삭제 예정으로 바꾼다
+        const status =
+          slot.status !== originalStatus
+            ? originalStatus
+            : originalStatus === SLOT_STATUS.EMPTY
+              ? SLOT_STATUS.PENDING_ADD
+              : SLOT_STATUS.PENDING_DELETE;
 
-    setEditedSlots((prev) => ({ ...prev, [key]: { ...slot, status: nextStatus } }));
-  };
+        return { ...slot, status, workers: slot.workers + (checkWorkingStatus(status) ? 1 : -1) };
+      }),
+    );
 
-  const cells: TimeTableCell[][] = weekSlots.map((daySlots) =>
+  const cells: TimeTableCell[][] = getWeekSlots(slots, tableWeek.dates).map((daySlots) =>
     daySlots.map((slot) => {
-      const key = createSlotKey(slot.date, slot.startTime);
-      const occupancyCount = getOccupancyCount(source, slot);
-      const blockedMessage = getBlockedMessage(key, slot, occupancyCount);
+      const slotStart = parseISO(slot.date);
+      slotStart.setMinutes(convertTimeToMinutes(slot.start));
+
+      const isPast = slotStart < currentTime && !slot.isEdited;
+      const blockedMessage = getBlockedMessage(slot, isPast);
 
       return {
-        key,
+        key: slot.key,
         mode: TIME_TABLE_MODE.EDIT,
-        status: slot.status,
-        // 막힌 칸은 상태를 바꾸지 않고 막힌 이유만 알려 준다
+        ...getCellDisplay(data, slot, isPast),
         onClick: blockedMessage
           ? () => onBlockedClick(blockedMessage)
-          : () => handleSlotClick(key, slot),
+          : () => toggleSlot(slot.index),
         disabled: blockedMessage !== undefined,
-        occupancy: {
-          count: occupancyCount,
-          maxCount: source.maxConcurrentWorkers,
-        },
+        occupancy: { count: slot.workers, maxCount: maxConcurrentWorkers },
       };
     }),
   );
+
+  const changedDates = new Set(changedSlots.map(({ date }) => date));
+  const shortShiftDates = [
+    ...new Set(
+      toRanges(
+        slots.filter(({ date, status }) => changedDates.has(date) && checkWorkingStatus(status)),
+      )
+        .filter(
+          ({ start, end }) =>
+            convertTimeToMinutes(end) - convertTimeToMinutes(start) <
+            MIN_WORK_HOURS_PER_SHIFT * MINUTES_PER_HOUR,
+        )
+        .map(({ date }) => toISO(date)),
+    ),
+  ];
 
   return {
     tableWeek,
     days: createTimeTableDays(tableWeek.dates),
     cells,
-    // 바꾼 칸을 반영한, 보고 있는 주·달의 근무시간
     hourCount,
-    // 원래 상태와 달라진 칸. 요청·신청할 때 이 목록을 보낸다
-    changedSlots,
-    // 바꾼 뒤 내 근무가 되는 칸 전체.
-    workingSlots,
-    // 1회 최소 근무 시간을 못 채운 날짜 목록
-    shortShiftDates: getShortShiftDates(workingSlots, changedSlots),
+    deleteSlots: toRanges(
+      changedSlots.filter(({ status }) => status === SLOT_STATUS.PENDING_DELETE),
+    ),
+    addSlots: toRanges(changedSlots.filter(({ status }) => status === SLOT_STATUS.PENDING_ADD)),
+    shortShiftDates,
     hasChangedSlots: changedSlots.length > 0,
-    resetEdits: () => setEditedSlots({}),
+    resetEdits: () => setCurrentSlots(data.slots),
   };
 };

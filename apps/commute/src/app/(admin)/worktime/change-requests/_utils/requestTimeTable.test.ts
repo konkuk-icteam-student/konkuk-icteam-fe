@@ -39,10 +39,10 @@ describe('createSlotKeys', () => {
 describe('createRequestTimeTableCells', () => {
   it('추가하지 않는 칸은 인원이 정원을 넘어도 따로 칠하지 않는다', () => {
     expect(getStatuses(createRequestTimeTableCells([DAY], 4, null))).toEqual([
-      'AVAILABLE',
-      'AVAILABLE',
-      'AVAILABLE',
-      'AVAILABLE',
+      'EMPTY',
+      'EMPTY',
+      'EMPTY',
+      'EMPTY',
       'UNAVAILABLE',
     ]);
   });
@@ -56,10 +56,10 @@ describe('createRequestTimeTableCells', () => {
     };
 
     expect(getStatuses(createRequestTimeTableCells([DAY], 4, focus))).toEqual([
-      'AVAILABLE',
+      'EMPTY',
       'PENDING_DELETE',
       // 학생2가 있는 칸은 정원을 넘어도 신청 완료로 보인다
-      'APPLIED',
+      'MY_SCHEDULE',
       'PENDING_ADD',
       'UNAVAILABLE',
     ]);

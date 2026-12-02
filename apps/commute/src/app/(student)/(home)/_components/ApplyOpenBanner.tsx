@@ -6,12 +6,12 @@ import { IconArrowRight, IconWorkRequest } from '@konkuk-icteam-fe/design-system
 
 import { ROUTES } from '@/shared/constants/routes';
 import { useApplyPeriod } from '@/shared/hooks/useApplyPeriod';
-import { formatMonthDayTime } from '@/shared/utils/formatDate';
+import { formatMonthDay } from '@/shared/utils/formatDate';
 
 export default function ApplyOpenBanner() {
-  const { month, isApplyOpen, settings } = useApplyPeriod();
+  const { month, isApplyOpen, applyEndDate } = useApplyPeriod();
 
-  if (!isApplyOpen || !settings) return null;
+  if (!isApplyOpen || !applyEndDate) return null;
 
   return (
     <Link
@@ -21,7 +21,7 @@ export default function ApplyOpenBanner() {
       <IconWorkRequest aria-hidden className='text-blue h-[2rem] w-[2rem] shrink-0' />
       <p className='caption-14-md min-w-0 flex-1 text-black'>
         {`${month}월 근로 신청`}
-        <span className='caption-12-md text-gray-500'>{` · ${formatMonthDayTime(settings.applyEndDate)}까지`}</span>
+        <span className='caption-12-md text-gray-500'>{` · ${formatMonthDay(applyEndDate)}까지`}</span>
       </p>
       <IconArrowRight aria-hidden className='text-blue h-[2rem] w-[2rem] shrink-0' />
     </Link>

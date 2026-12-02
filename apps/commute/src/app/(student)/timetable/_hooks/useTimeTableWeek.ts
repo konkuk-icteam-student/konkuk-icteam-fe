@@ -3,49 +3,36 @@ import { useState } from 'react';
 import {
   addDays,
   DAYS_PER_WEEK,
+  getFirstWeekMonday,
   getMondayOfWeek,
   getMonthWeekInfo,
   getWeekdayDates,
+  MAX_WEEKS_PER_MONTH,
 } from '@/shared/utils/week';
 
 export type TableWeek = ReturnType<typeof useTimeTableWeek>;
 
-// 기준 날짜가 속한 달의 주차 안에서만 오간다.
 export const useTimeTableWeek = (baseDate: Date) => {
   // 지금 보고 있는 주의 월요일
   const [monday, setMonday] = useState(() => getMondayOfWeek(baseDate));
   const { year, month, week } = getMonthWeekInfo(monday);
   const baseMonth = getMonthWeekInfo(baseDate);
+  const firstMonday = getFirstWeekMonday(baseMonth.year, baseMonth.month);
 
-  const checkInBaseMonth = (targetMonday: Date) => {
-    const target = getMonthWeekInfo(targetMonday);
+  const weekCount = Array.from({ length: MAX_WEEKS_PER_MONTH }, (_, index) =>
+    getMonthWeekInfo(addDays(firstMonday, index * DAYS_PER_WEEK)),
+  ).filter((target) => target.year === baseMonth.year && target.month === baseMonth.month).length;
 
-    return target.year === baseMonth.year && target.month === baseMonth.month;
-  };
-
-  const isPrevWeekDisabled = !checkInBaseMonth(addDays(monday, -DAYS_PER_WEEK));
-  const isNextWeekDisabled = !checkInBaseMonth(addDays(monday, DAYS_PER_WEEK));
-
-  const handlePrevWeek = () => {
-    if (isPrevWeekDisabled) return;
-
-    setMonday((currentMonday) => addDays(currentMonday, -DAYS_PER_WEEK));
-  };
-
-  const handleNextWeek = () => {
-    if (isNextWeekDisabled) return;
-
-    setMonday((currentMonday) => addDays(currentMonday, DAYS_PER_WEEK));
+  const handleSelectWeek = (targetWeek: number) => {
+    setMonday(addDays(firstMonday, (targetWeek - 1) * DAYS_PER_WEEK));
   };
 
   return {
     year,
     month,
     week,
+    weekCount,
     dates: getWeekdayDates(monday),
-    isPrevWeekDisabled,
-    isNextWeekDisabled,
-    handlePrevWeek,
-    handleNextWeek,
+    handleSelectWeek,
   };
 };

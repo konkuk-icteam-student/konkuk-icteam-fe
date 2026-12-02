@@ -63,3 +63,19 @@ export const toApiDateTime = (date: Date) => `${toISO(date)}T${convertDateToTime
  * @example parseApiDateTime('2026-10-22T10:12:00').getHours(); // 10
  */
 export const parseApiDateTime = (value: string) => new Date(value);
+
+/**
+ * 시각을 요청에 실을 문자열로 바꿉니다. 새 출근부 API는 시각을 초까지 주고받습니다.
+ * @param time HH:mm
+ * @returns HH:mm:00
+ * @example toApiTime('09:30'); // '09:30:00'
+ */
+export const toApiTime = (time: TimeString) => `${time}:00`;
+
+/**
+ * 응답의 시각 문자열을 화면에서 쓰는 HH:mm으로 바꿉니다.
+ * @param value HH:mm:ss
+ * @returns HH:mm
+ * @example parseApiTime('09:30:00'); // '09:30'
+ */
+export const parseApiTime = (value: string): TimeString => value.slice(0, 5);

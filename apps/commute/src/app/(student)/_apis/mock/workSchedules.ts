@@ -1,4 +1,4 @@
-import { toISO } from '@konkuk-icteam-fe/design-system/date';
+import { parseISO, toISO } from '@konkuk-icteam-fe/design-system/date';
 import {
   getDaySlotsMock,
   getMaxConcurrentWorkersMock,
@@ -12,6 +12,9 @@ import { getMyNameMock, MY_USER_ID } from './me';
 
 // 오늘 데모용으로 나를 넣어 두는 오전 근무 칸. 이미 출근한 근무중 상태로 두어 업무 체크리스트를 펼쳐 볼 수 있다
 export const DEMO_MORNING_SLOT_STARTS = ['13:00', '13:30', '14:00', '14:30'];
+
+// 관리자 목업 그대로면 내 근무가 주·월 최대 시간을 채워 칸을 더할 수 없다. 금요일 근무를 빼 여유를 둔다
+const MY_DAY_OFF = 5;
 
 /**
  * 오늘 근무 상태를 언제 열어도 볼 수 있게 데모로 나를 넣을 칸인지 확인합니다. 평일 오늘의 13~15시 칸과,
@@ -47,7 +50,7 @@ const createDemoScheduleId = (dateKey: string, start: string) =>
   Number(`9${dateKey.replaceAll('-', '')}${start.replace(':', '')}`);
 
 /**
- * 그날 팀 근무 칸 목업을 얻습니다. 관리자 근무 시간표 목업에 오늘 데모 칸의 나를 덧붙입니다.
+ * 그날 팀 근무 칸 목업을 얻습니다. 관리자 근무 시간표 목업에서 금요일의 나를 빼고, 오늘 데모 칸의 나를 덧붙입니다.
  * @param dateKey 날짜 (YYYY-MM-DD)
  * @returns 30분 단위 근무 칸 JSON
  * @example getTeamDaySlotsMock('2026-10-27')[0]?.users;
@@ -55,7 +58,12 @@ const createDemoScheduleId = (dateKey: string, start: string) =>
 export const getTeamDaySlotsMock = (dateKey: string): ApiJson<WorkScheduleSlot>[] => {
   const now = new Date();
 
-  return getDaySlotsMock(dateKey).map((slot) => {
+  const isMyDayOff = parseISO(dateKey).getDay() === MY_DAY_OFF;
+
+  return getDaySlotsMock(dateKey).map((teamSlot) => {
+    const slot = isMyDayOff
+      ? { ...teamSlot, users: teamSlot.users.filter(({ userId }) => userId !== MY_USER_ID) }
+      : teamSlot;
     const isAlreadyMine = slot.users.some(({ userId }) => userId === MY_USER_ID);
     if (isAlreadyMine || !checkDemoSlot(dateKey, slot.start, now)) return slot;
 

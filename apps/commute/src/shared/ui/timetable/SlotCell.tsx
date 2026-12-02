@@ -3,10 +3,10 @@ import { cn } from '@konkuk-icteam-fe/design-system/cn';
 import { SLOT_STATUS } from '@/shared/constants/slotStatus';
 
 import { SLOT_STATUS_CLASS_NAME, TIME_TABLE_MODE } from './constants';
-import type { SlotCellData } from './types';
+import type { TimeTableCell } from './types';
 
 type SlotCellProps = {
-  cell: SlotCellData;
+  cell: TimeTableCell;
 };
 
 export default function SlotCell({ cell }: SlotCellProps) {
@@ -18,6 +18,7 @@ export default function SlotCell({ cell }: SlotCellProps) {
       className={cn(
         'flex h-[2.8rem] w-full items-center justify-center rounded-[0.4rem]',
         SLOT_STATUS_CLASS_NAME[cell.status],
+        cell.isRequested && 'border-dashed',
       )}
       disabled={!isClickable}
       aria-disabled={isClickable ? cell.disabled : undefined}
@@ -29,9 +30,9 @@ export default function SlotCell({ cell }: SlotCellProps) {
         <span
           className={cn(
             'caption-12-rg',
-            cell.status === SLOT_STATUS.APPLIED && 'text-black-1',
+            cell.status === SLOT_STATUS.MY_SCHEDULE && 'text-black-1',
             cell.status === SLOT_STATUS.OVER_CAPACITY && 'text-red',
-            cell.status !== SLOT_STATUS.APPLIED &&
+            cell.status !== SLOT_STATUS.MY_SCHEDULE &&
               cell.status !== SLOT_STATUS.OVER_CAPACITY &&
               'text-gray-400',
           )}

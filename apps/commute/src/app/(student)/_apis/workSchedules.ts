@@ -1,12 +1,27 @@
 import { addDays } from '@/shared/utils/week';
-import { parseApiDate, toApiDate, type TimeString } from './common';
+import {
+  parseApiDate,
+  parseApiTime,
+  toApiDate,
+  toApiTime,
+  type TimeString,
+  type WorkTimeRange,
+} from './common';
+import {
+  applyWorkSchedulesMock,
+  editWorkSchedulesMock,
+  getApplyPeriodMock,
+  getMonthlyLimitMock,
+  getWorkHoursSummaryMock,
+  getWorkScheduleTableMock,
+} from './mock/myWorkSchedules';
 import {
   getMyDaySlotsMock,
   getTeamDaySlotsMock,
   getTeamMaxConcurrentWorkersMock,
 } from './mock/workSchedules';
 
-// 관리자 근무 시간표(GET /admin/work-schedules)와 같은 모양이다
+// 아래 /me 두 API는 관리자 근무 시간표(GET /admin/work-schedules)와 같은 모양이다. 업무 화면이 아직 쓴다
 
 // 한 칸에 배치된 근로학생. scheduleId는 이 사람의 이 칸 배치 한 건이다
 export type WorkScheduleUser = {
@@ -113,3 +128,197 @@ export const getMyWorkSchedules = ({
     slots: getMyDaySlotsMock(dateKey),
   })),
 });
+
+// ---- 새 출근부 API (/api/v1/work-schedules). 근로학생 시간표 조회·신청·수정 요청 화면이 쓴다 ----
+
+// 칸 상태. PENDING_*는 보낸 수정 요청이 승인을 기다리는 칸이다
+export type WorkSlotStatus =
+  'MY_SCHEDULE' | 'PENDING_DELETE' | 'PENDING_ADD' | 'UNAVAILABLE' | 'EMPTY';
+
+// 상태와 인원이 같은 이어진 칸을 서버가 한 구간으로 묶어 보낸다
+export type WorkScheduleTableSlot = {
+  start: TimeString;
+  end: TimeString;
+  currentWorkers: number;
+  status: WorkSlotStatus;
+};
+
+export type GetWorkScheduleTableRequest = GetWorkSchedulesRequest;
+
+export type GetWorkScheduleTableResponse = {
+  startDate: Date;
+  endDate: Date;
+  // 설정이 없으면 서버가 4를 보낸다
+  maxConcurrentWorkers: number;
+  totalLimitHours: number;
+  usedHours: number;
+  days: { date: Date; slots: WorkScheduleTableSlot[] }[];
+};
+
+// 신청·수정 요청에 싣는 근무 구간 (30분 단위)
+export type WorkSlotRequest = WorkTimeRange;
+
+export type ApplyWorkSchedulesRequest = {
+  addSlots: WorkSlotRequest[];
+  deleteSlots: WorkSlotRequest[];
+};
+
+// 일부 칸만 성공할 수 있다
+export type ApplyWorkSchedulesResponse = {
+  success: { start: Date; end: Date }[];
+  failure: { start: Date; end: Date }[];
+};
+
+export type EditWorkSchedulesRequest = ApplyWorkSchedulesRequest & {
+  reason: string;
+};
+
+export type EditWorkSchedulesResponse = {
+  requestId: number;
+  status: 'PENDING';
+};
+
+export type GetMonthlyLimitRequest = {
+  year: number;
+  // 1~12
+  month: number;
+};
+
+export type GetMonthlyLimitResponse = GetMonthlyLimitRequest & {
+  maxConcurrentWorkers: number;
+};
+
+// 주·달 근로시간. workedHours는 이미 근무한 시간, appliedHours는 신청한 시간이다
+export type WorkHoursSummaryItem = {
+  label: string;
+  workedHours: number;
+  appliedHours: number;
+  minHours: number;
+  maxHours: number;
+};
+
+export type GetWorkHoursSummaryRequest = GetWorkSchedulesRequest;
+
+export type GetWorkHoursSummaryResponse = {
+  startDate: Date;
+  endDate: Date;
+  minWorkUnitHours: number;
+  week: WorkHoursSummaryItem;
+  month: WorkHoursSummaryItem;
+};
+
+export type GetApplyPeriodRequest = GetMonthlyLimitRequest;
+
+export type GetApplyPeriodResponse = {
+  // 신청 기간 시작·끝 날짜. 관리자가 신청을 열지 않은 달은 null이다
+  applyStartDate: Date | null;
+  applyEndDate: Date | null;
+  // 지금 근로 신청을 할 수 있는지
+  isApplyAvailable: boolean;
+  // 지금 수정 요청을 할 수 있는지 (신청 기간에는 수정할 수 없다)
+  isEditAvailable: boolean;
+};
+
+const toSlotJson = ({ date, start, end }: WorkSlotRequest) => ({
+  date: toApiDate(date),
+  start: toApiTime(start),
+  end: toApiTime(end),
+});
+
+/**
+ * GET /api/v1/work-schedules?startDate=&endDate=
+ * 기간 안 날짜별 시간표. 칸마다 상태와 지금 근무 인원이 온다
+ */
+export const getWorkScheduleTable = ({
+  startDate,
+  endDate,
+}: GetWorkScheduleTableRequest): GetWorkScheduleTableResponse => {
+  const json = getWorkScheduleTableMock(toApiDate(startDate), toApiDate(endDate));
+
+  return {
+    ...json,
+    startDate: parseApiDate(json.startDate),
+    endDate: parseApiDate(json.endDate),
+    days: json.days.map(({ date, slots }) => ({
+      date: parseApiDate(date),
+      slots: slots.map((slot) => ({
+        ...slot,
+        start: parseApiTime(slot.start),
+        end: parseApiTime(slot.end),
+      })),
+    })),
+  };
+};
+
+/**
+ * POST /api/v1/work-schedules/apply
+ * body: { addSlots, deleteSlots }. 신청 기간에 처음 신청하거나 신청한 칸을 더하고 뺀다
+ */
+export const applyWorkSchedules = ({
+  addSlots,
+  deleteSlots,
+}: ApplyWorkSchedulesRequest): ApplyWorkSchedulesResponse => {
+  const json = applyWorkSchedulesMock({
+    addSlots: addSlots.map(toSlotJson),
+    deleteSlots: deleteSlots.map(toSlotJson),
+  });
+  const toRange = ({ start, end }: { start: string; end: string }) => ({
+    start: parseApiDate(start),
+    end: parseApiDate(end),
+  });
+
+  return { success: json.success.map(toRange), failure: json.failure.map(toRange) };
+};
+
+/**
+ * POST /api/v1/work-schedules/edit
+ * body: { deleteSlots, addSlots, reason }. 관리자가 승인하면 시간표에 반영된다
+ */
+export const editWorkSchedules = ({
+  deleteSlots,
+  addSlots,
+  reason,
+}: EditWorkSchedulesRequest): EditWorkSchedulesResponse =>
+  editWorkSchedulesMock({
+    deleteSlots: deleteSlots.map(toSlotJson),
+    addSlots: addSlots.map(toSlotJson),
+    reason,
+  });
+
+/**
+ * GET /api/v1/work-schedules/monthly-limit/{year}/{month}
+ * 그 달 한 칸에 함께 근무할 수 있는 최대 인원
+ */
+export const getMonthlyLimit = ({ year, month }: GetMonthlyLimitRequest): GetMonthlyLimitResponse =>
+  getMonthlyLimitMock(year, month);
+
+/**
+ * GET /api/v1/work-schedules/summary?startDate=&endDate=
+ * 기간(주)과 그 달의 근로시간과 최소·최대 시간
+ */
+export const getWorkHoursSummary = ({
+  startDate,
+  endDate,
+}: GetWorkHoursSummaryRequest): GetWorkHoursSummaryResponse => {
+  const json = getWorkHoursSummaryMock(toApiDate(startDate), toApiDate(endDate));
+
+  return {
+    ...json,
+    startDate: parseApiDate(json.startDate),
+    endDate: parseApiDate(json.endDate),
+  };
+};
+
+/**
+ * GET /api/v1/work-schedules/apply-period/{year}/{month}
+ * 그 달 신청 기간과 지금 신청·수정 요청을 할 수 있는지
+ */
+export const getApplyPeriod = ({ year, month }: GetApplyPeriodRequest): GetApplyPeriodResponse => {
+  const json = getApplyPeriodMock(year, month);
+
+  return {
+    ...json,
+    applyStartDate: json.applyStartDate ? parseApiDate(json.applyStartDate) : null,
+    applyEndDate: json.applyEndDate ? parseApiDate(json.applyEndDate) : null,
+  };
+};

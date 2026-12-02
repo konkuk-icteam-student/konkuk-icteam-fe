@@ -30,7 +30,8 @@ export type SlotCellData =
     };
 
 // 표가 그릴 셀 하나. 렌더링용 key만 덧붙인다.
-export type TimeTableCell = SlotCellData & { key: string };
+// isRequested: 이미 보낸 수정 요청이 승인을 기다리는 칸. 테두리를 점선으로 그려 지금 바꾼 칸과 구분한다
+export type TimeTableCell = SlotCellData & { key: string; isRequested?: boolean };
 
 // 상태 범례 한 줄. 표 칸과 같은 모양을 작게 보여 준다
-export type SlotStatusLegendItem = { status: SlotStatus; label: string };
+export type SlotStatusLegendItem = { status: SlotStatus; label: string; isRequested?: boolean };

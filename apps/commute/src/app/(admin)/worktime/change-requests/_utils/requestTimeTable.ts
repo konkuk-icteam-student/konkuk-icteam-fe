@@ -58,7 +58,7 @@ const getWorkersAfterApproval = (
  * @param maxCount 동시 근무 최대 인원
  * @param focus 보고 있는 학생과 예정 칸. 없으면 인원만 보여 준다
  * @returns 요일별 칸 목록
- * @example createRequestTimeTableCells(days, 4, null)[0][0].status; // SLOT_STATUS.AVAILABLE
+ * @example createRequestTimeTableCells(days, 4, null)[0][0].status; // SLOT_STATUS.EMPTY
  */
 export const createRequestTimeTableCells = (
   days: RequestTimeTableDay[],
@@ -75,8 +75,8 @@ export const createRequestTimeTableCells = (
         }
         if (focus?.deleteSlotKeys.has(key)) return SLOT_STATUS.PENDING_DELETE;
         if (focus && users.some(({ userId }) => userId === focus.userId))
-          return SLOT_STATUS.APPLIED;
-        if (!focus?.addSlotKeys.has(key)) return SLOT_STATUS.AVAILABLE;
+          return SLOT_STATUS.MY_SCHEDULE;
+        if (!focus?.addSlotKeys.has(key)) return SLOT_STATUS.EMPTY;
 
         return workers.length > maxCount ? SLOT_STATUS.OVER_CAPACITY : SLOT_STATUS.PENDING_ADD;
       };

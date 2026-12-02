@@ -1,16 +1,6 @@
-import {
-  parseApiDate,
-  parseApiDateTime,
-  toApiDate,
-  type ApiJson,
-  type WorkTimeRange,
-} from './common';
+import { parseApiDate, parseApiDateTime, type ApiJson } from './common';
 import type { TimeRange } from '@/shared/utils/time';
-import {
-  getMyWorkApplicationMock,
-  getWorkApplicationSettingsMock,
-  saveMyWorkApplicationMock,
-} from './mock/workApplications';
+import { getWorkApplicationSettingsMock } from './mock/workApplications';
 
 // 한 달 근로신청 기준. 관리자가 정한다 (관리자 WorkApplicationSettings와 같은 모양). 시간은 모두 시간 단위다
 export type WorkApplicationSettings = {
@@ -43,30 +33,11 @@ export type GetWorkApplicationSettingsResponse = {
   settings: WorkApplicationSettings | null;
 };
 
-export type GetMyWorkApplicationRequest = GetWorkApplicationSettingsRequest;
-
-export type GetMyWorkApplicationResponse = {
-  year: number;
-  month: number;
-  // 내가 신청한 근무. 30분 칸이 이어지면 한 구간으로 온다
-  schedules: WorkTimeRange[];
-};
-
-// 그 달 신청을 통째로 바꾼다. 신청 기간 안에서만 할 수 있다
-export type SaveMyWorkApplicationRequest = GetMyWorkApplicationResponse;
-
-export type SaveMyWorkApplicationResponse = GetMyWorkApplicationResponse;
-
 const toSettings = (json: ApiJson<WorkApplicationSettings>): WorkApplicationSettings => ({
   ...json,
   applyStartDate: parseApiDateTime(json.applyStartDate),
   applyEndDate: parseApiDateTime(json.applyEndDate),
   unavailableDates: json.unavailableDates.map(parseApiDate),
-});
-
-const toWorkTimeRange = (json: ApiJson<WorkTimeRange>): WorkTimeRange => ({
-  ...json,
-  date: parseApiDate(json.date),
 });
 
 /**
@@ -87,35 +58,4 @@ export const getWorkApplicationSettings = ({
         settings: toSettings(saved.settings),
       }
     : { year, month, isOpened: false, settings: null };
-};
-
-/**
- * GET /me/work-applications?year=&month=
- * 그 달 내가 신청한 근무
- */
-export const getMyWorkApplication = ({
-  year,
-  month,
-}: GetMyWorkApplicationRequest): GetMyWorkApplicationResponse => ({
-  year,
-  month,
-  schedules: getMyWorkApplicationMock(year, month).map(toWorkTimeRange),
-});
-
-/**
- * PUT /me/work-applications
- * body: { year, month, schedules }
- */
-export const saveMyWorkApplication = ({
-  year,
-  month,
-  schedules,
-}: SaveMyWorkApplicationRequest): SaveMyWorkApplicationResponse => {
-  saveMyWorkApplicationMock(
-    year,
-    month,
-    schedules.map((schedule) => ({ ...schedule, date: toApiDate(schedule.date) })),
-  );
-
-  return getMyWorkApplication({ year, month });
 };
