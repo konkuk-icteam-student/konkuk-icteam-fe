@@ -1,5 +1,3 @@
-import ClientOnly from '@/shared/ui/client-only/ClientOnly';
-
 import AdminBrand from './_components/AdminBrand';
 import AdminNav from './_components/AdminNav';
 
@@ -14,9 +12,7 @@ export default function AdminLayout({ children }: LayoutProps<'/'>) {
       <AdminNav />
       <div className={`flex min-h-screen flex-col pt-[2.4rem] pr-[2.4rem] ${NAV_SPACE_CLASS_NAME}`}>
         <AdminBrand />
-        <main className='flex-1'>
-          <ClientOnly>{children}</ClientOnly>
-        </main>
+        <main className='flex-1'>{children}</main>
       </div>
     </div>
   );
