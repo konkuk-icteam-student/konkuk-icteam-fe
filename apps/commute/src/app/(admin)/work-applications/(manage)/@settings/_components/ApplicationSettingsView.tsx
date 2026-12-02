@@ -1,29 +1,32 @@
 'use client';
 
 import { useState } from 'react';
+import { MINUTES_PER_HOUR } from '@/shared/utils/time';
 import { Button } from '@konkuk-icteam-fe/design-system/ui';
 import { formatMonthDay, formatMonthDayTime } from '@/shared/utils/formatDate';
 import { useWorkApplication } from '../../_components/WorkApplicationProvider';
 
+const toHours = (minutes: number) => minutes / MINUTES_PER_HOUR;
+
 // 연 근로신청 기준을 글로 보여 준다. 신청 마감 전에는 '수정'으로 입력 폼으로 바꿀 수 있다
 export default function ApplicationSettingsView() {
   const {
-    application: { settings },
+    application: { settings, canEditSettings },
     startEditing,
   } = useWorkApplication();
   // 마감은 처음 그릴 때 기준으로 본다
-  const [isClosed] = useState(() => settings !== null && settings.applyEndDate < new Date());
+  const [isClosed] = useState(() => settings !== null && !canEditSettings);
 
   if (!settings) return null;
 
   const rows = [
     {
       title: '신청 기간',
-      value: `${formatMonthDayTime(settings.applyStartDate)} - ${formatMonthDayTime(settings.applyEndDate)}`,
+      value: `${formatMonthDayTime(settings.applyStartAt)} - ${formatMonthDayTime(settings.applyEndAt)}`,
     },
     {
       title: '근로시간 기준',
-      value: `주간 ${settings.weeklyMinHours} - ${settings.weeklyMaxHours}시간 · 월간 ${settings.monthlyMinHours} - ${settings.monthlyMaxHours}시간`,
+      value: `주간 ${toHours(settings.weeklyMinMinutes)} - ${toHours(settings.weeklyMaxMinutes)}시간 · 월간 ${toHours(settings.monthlyMinMinutes)} - ${toHours(settings.monthlyMaxMinutes)}시간`,
     },
     { title: '동시 근무 최대 인원', value: `${settings.maxConcurrentWorkers}명` },
     {

@@ -18,13 +18,14 @@ type TaskState = TaskAssignment['compatibleState'];
 type TaskHandlers = TaskAssignment['compatibleHandlers'];
 
 type TaskRowProps = {
+  dateKey: string;
   todo: Todo;
   workers: OnDutyWorker[];
   state: TaskState;
   handlers: TaskHandlers;
 };
 
-const TaskRow = ({ todo, workers, state, handlers }: TaskRowProps) => {
+const TaskRow = ({ dateKey, todo, workers, state, handlers }: TaskRowProps) => {
   const { todoId: id, title } = todo;
   const assignment = state.assignments[id];
   // 날짜나 업무 시간대가 바뀌어 저장한 시각에 아무도 근무하지 않으면 시작 시각을 다시 고르게 한다
@@ -73,6 +74,7 @@ const TaskRow = ({ todo, workers, state, handlers }: TaskRowProps) => {
         </div>
         <AssigneePicker
           todoId={id}
+          dateKey={dateKey}
           title={title}
           workers={workers}
           start={start}
@@ -91,6 +93,7 @@ const TaskRow = ({ todo, workers, state, handlers }: TaskRowProps) => {
 };
 
 type PeriodSectionProps = {
+  dateKey: string;
   period: TodoPeriod;
   label: string;
   workers: OnDutyWorker[];
@@ -98,7 +101,14 @@ type PeriodSectionProps = {
   handlers: TaskHandlers;
 };
 
-const PeriodSection = ({ period, label, workers, state, handlers }: PeriodSectionProps) => (
+const PeriodSection = ({
+  dateKey,
+  period,
+  label,
+  workers,
+  state,
+  handlers,
+}: PeriodSectionProps) => (
   <section aria-label={`${label} 업무`}>
     <div className='flex items-center justify-between border-b border-gray-50 px-[0.4rem] pb-[0.8rem]'>
       <h4 className='font-14-bd text-black'>{label}</h4>
@@ -112,6 +122,7 @@ const PeriodSection = ({ period, label, workers, state, handlers }: PeriodSectio
         .map((todo) => (
           <TaskRow
             key={todo.todoId}
+            dateKey={dateKey}
             todo={todo}
             workers={workers}
             state={state}
@@ -161,6 +172,7 @@ export default function AssignTaskList({
       {PERIODS.map(({ period, label }) => (
         <PeriodSection
           key={period}
+          dateKey={dateKey}
           period={period}
           label={label}
           workers={workersByPeriod[period]}

@@ -15,7 +15,7 @@ import {
 import { SLOT_STATUS } from '@/shared/constants/slotStatus';
 import { checkHoliday } from '@/shared/utils/calendar';
 import { getWorkApplication } from '../../../_apis/workApplications';
-import type { Worker } from '../../../_apis/workers';
+import type { Member } from '../../../_apis/members';
 import { getWorkSchedules } from '../../../_apis/workSchedules';
 import WorkerSearch from '../../../_components/week-schedule/WorkerSearch';
 import { formatWeekRange, getWeekDays } from '../../../_components/week-schedule/utils/weekKey';
@@ -42,7 +42,7 @@ type RequestTimeTablePanelProps = {
   pendingChanges: { addSchedules: WorkTimeRange[]; deleteSchedules: WorkTimeRange[] };
   weekStartKey: string;
   onWeekMove: (delta: number) => void;
-  onWorkerSelect: (worker: Worker) => void;
+  onWorkerSelect: (member: Member) => void;
   onReset: () => void;
 };
 

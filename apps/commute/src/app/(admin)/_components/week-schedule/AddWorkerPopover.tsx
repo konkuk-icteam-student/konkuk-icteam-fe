@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { cn } from '@konkuk-icteam-fe/design-system/cn';
 import { SearchBar, useComposingEnter } from '@konkuk-icteam-fe/design-system/ui';
-import { getWorkers, type Worker } from '../../_apis/workers';
+import { searchMembers, type Member } from '../../_apis/members';
 import { formatWorkerDetail } from './utils/workerLabel';
 
 type AddWorkerPopoverProps = {
@@ -11,21 +11,11 @@ type AddWorkerPopoverProps = {
   excludedUserIds: number[];
   // 오른쪽 열에서는 시간표 밖으로 넘치지 않게 오른쪽 끝에 맞춰 연다
   alignRight?: boolean;
-  onSelect: (worker: Worker) => void;
+  onSelect: (member: Member) => void;
   onClose: () => void;
 };
 
-/**
- * 검색어가 근로학생의 이름·학과·학번 중 하나에 들어가는지 확인합니다.
- * @param worker 근로학생
- * @param keyword 검색어 (앞뒤 공백 제외). 비어 있으면 늘 true
- * @returns 검색어에 맞으면 true
- * @example checkKeywordMatch(worker, '컴퓨터'); // true (컴퓨터공학부)
- */
-const checkKeywordMatch = ({ name, department, studentId }: Worker, keyword: string) =>
-  [name, department, studentId].some((value) => value?.includes(keyword));
-
-// 근무 칸에 넣을 근로학생을 찾아 고르는 작은 카드. 방향키로 옮기고 Enter로 고르며, Esc로 닫는다
+// 근무 칸에 넣을 근로학생을 이름으로 찾아 고르는 작은 카드 (학생 검색 API). 방향키로 옮기고 Enter로 고르며, Esc로 닫는다
 export default function AddWorkerPopover({
   excludedUserIds,
   alignRight = false,
@@ -35,11 +25,13 @@ export default function AddWorkerPopover({
   const [keyword, setKeyword] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
 
+  // 검색어는 1자 이상이어야 해서 비어 있으면 부르지 않는다
   const getCandidates = (searchKeyword: string) =>
-    getWorkers().workers.filter(
-      (worker) =>
-        !excludedUserIds.includes(worker.userId) && checkKeywordMatch(worker, searchKeyword.trim()),
-    );
+    searchKeyword.trim()
+      ? searchMembers({ keyword: searchKeyword }).members.filter(
+          ({ memberId }) => !excludedUserIds.includes(memberId),
+        )
+      : [];
   const candidates = getCandidates(keyword);
   const activeWorker = candidates[Math.min(activeIndex, candidates.length - 1)];
 
@@ -82,7 +74,7 @@ export default function AddWorkerPopover({
       <SearchBar
         autoFocus
         aria-label='근로학생 검색'
-        placeholder='이름·학과·학번'
+        placeholder='이름'
         value={keyword}
         onChange={(event) => {
           setKeyword(event.target.value);
@@ -95,16 +87,16 @@ export default function AddWorkerPopover({
       />
       {candidates.length === 0 ? (
         <p className='caption-12-md py-[1.2rem] text-center text-gray-400'>
-          넣을 수 있는 근로학생이 없어요.
+          {keyword.trim() ? '넣을 수 있는 근로학생이 없어요.' : '이름으로 근로학생을 찾아요.'}
         </p>
       ) : (
         <ul className='flex max-h-[24rem] flex-col overflow-y-auto'>
           {candidates.map((worker) => {
-            const isActive = worker.userId === activeWorker?.userId;
+            const isActive = worker.memberId === activeWorker?.memberId;
             const detail = formatWorkerDetail(worker);
 
             return (
-              <li key={worker.userId}>
+              <li key={worker.memberId}>
                 <button
                   type='button'
                   className={cn(

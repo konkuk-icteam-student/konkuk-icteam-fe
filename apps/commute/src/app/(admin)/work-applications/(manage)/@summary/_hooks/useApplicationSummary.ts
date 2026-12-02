@@ -1,10 +1,8 @@
 import { useState } from 'react';
-import { getWorkApplicationSubmissions } from '../../../../_apis/workApplications';
+import { getWorkApplicationSummary } from '../../../../_apis/workApplications';
 import { useWorkApplication } from '../../_components/WorkApplicationProvider';
 import {
-  checkMonthlyHoursMet,
   createSortedSubmissions,
-  getSubmissionCounts,
   SUBMISSION_SORT_LABELS,
   type SubmissionSortKey,
 } from '../_utils/submission';
@@ -19,15 +17,17 @@ export default function useApplicationSummary() {
     yearMonth,
     application: { settings },
   } = useWorkApplication();
-  const { submissions } = getWorkApplicationSubmissions(yearMonth);
+  const { submittedUserCount, unmetUserCount, members } = getWorkApplicationSummary(yearMonth);
 
-  const counts = settings ? getSubmissionCounts(submissions, settings) : null;
-  const sortedSubmissions = settings
-    ? createSortedSubmissions(submissions, sortKey, settings).map((submission) => ({
-        ...submission,
-        isMet: checkMonthlyHoursMet(submission.submittedMinutes, settings),
-      }))
-    : [];
+  // 충족은 제출한 학생 중 미충족이 아닌 학생이다
+  const counts = settings
+    ? {
+        submittedCount: submittedUserCount,
+        metCount: submittedUserCount - unmetUserCount,
+        unmetCount: unmetUserCount,
+      }
+    : null;
+  const sortedSubmissions = settings ? createSortedSubmissions(members, sortKey) : [];
 
   const handleSortChange = (label: string) => {
     const nextKey = SORT_KEYS.find((key) => SUBMISSION_SORT_LABELS[key] === label);

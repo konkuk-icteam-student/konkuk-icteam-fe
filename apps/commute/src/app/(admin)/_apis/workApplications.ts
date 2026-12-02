@@ -4,30 +4,33 @@ import {
   toApiDate,
   toApiDateTime,
   type ApiJson,
+  type TimeString,
 } from '@/app/(student)/_apis/common';
 import type { TimeRange } from '@/shared/utils/time';
 import {
-  getWorkApplicationMock,
-  getWorkApplicationSubmissionsMock,
-  saveWorkApplicationMock,
+  getWorkApplicationSummaryMock,
+  getWorkScheduleSettingsMock,
+  saveWorkScheduleSettingsMock,
 } from './mock/workApplications';
 import { getMonthlyScheduledMinutesMock } from './mock/workSchedules';
 
-// 한 달 근로신청 기준. 시간은 모두 시간 단위다
+// 그 달 근로신청 상태. 설정 저장 전 · 신청 시작 전 · 신청 받는 중 · 신청 마감 후
+export type ApplicationStatus = 'NOT_CONFIGURED' | 'BEFORE' | 'OPEN' | 'CLOSED';
+
+// 한 달 근로신청 설정. 근로시간은 모두 분 단위다
 export type WorkApplicationSettings = {
-  // 근로학생이 근무 시간을 신청할 수 있는 기간 (보통 전달). 날짜와 시각을 함께 정한다
-  // JSON으로는 'YYYY-MM-DDTHH:mm:ss'로 주고받는다
-  applyStartDate: Date;
-  applyEndDate: Date;
+  // 근로학생이 근무 시간을 신청할 수 있는 기간 (대상 달의 전달). JSON으로는 'YYYY-MM-DDTHH:mm:ss'
+  applyStartAt: Date;
+  applyEndAt: Date;
   // 한 칸(30분)에 함께 근무할 수 있는 최대 인원
   maxConcurrentWorkers: number;
-  weeklyMinHours: number;
-  weeklyMaxHours: number;
-  monthlyMinHours: number;
-  monthlyMaxHours: number;
-  // 근무할 수 없는 날. 주말·공휴일은 원래 근무가 없어서 넣지 않는다
+  weeklyMinMinutes: number;
+  weeklyMaxMinutes: number;
+  monthlyMinMinutes: number;
+  monthlyMaxMinutes: number;
+  // 근무할 수 없는 날. 대상 달 안의 날짜다
   unavailableDates: Date[];
-  // 매일 근무할 수 없는 시간대 (예: 점심시간 11:30 - 13:00). 30분 단위이고 서로 겹치지 않는다
+  // 매일 근무할 수 없는 시간대 (예: 점심시간 11:30 - 13:00). 09:00~18:00 안, 30분 단위
   unavailableTimeRanges: TimeRange[];
 };
 
@@ -40,105 +43,142 @@ export type YearMonth = {
 
 export type GetWorkApplicationRequest = YearMonth;
 
-export type GetWorkApplicationResponse = {
-  year: number;
-  month: number;
-  // 관리자가 그 달 신청을 열었는지. 열지 않은 달은 settings가 null이다
-  isOpened: boolean;
+// 서버는 설정 값을 펼쳐서 보내고 설정 전이면 null로 보낸다. 화면에서 쓰기 쉽게 settings로 묶는다
+export type GetWorkApplicationResponse = YearMonth & {
+  isConfigured: boolean;
+  applicationStatus: ApplicationStatus;
+  // 설정을 고칠 수 있는지 (마감 전)
+  canEditSettings: boolean;
+  // 관리자가 시간표에 직접 배치할 수 있는지 (마감 후)
+  canDirectAssign: boolean;
+  operatingStartTime: TimeString;
+  operatingEndTime: TimeString;
+  slotMinutes: number;
+  // 설정 전이면 null
   settings: WorkApplicationSettings | null;
 };
 
-// 처음 저장하면 그 달 신청이 열린다. 모든 근로장학생이 신청할 수 있다.
-// 신청 마감 전까지는 기준을 고쳐 다시 저장할 수 있고, 지금까지 들어온 근로신청은 그대로 남는다
-export type SaveWorkApplicationRequest = {
-  year: number;
-  month: number;
+// 처음 저장하면 그 달 신청 일정이 잡힌다. 신청 받는 중에 고치면 들어온 신청이 모두 초기화된다
+export type SaveWorkApplicationRequest = YearMonth & {
   settings: WorkApplicationSettings;
 };
 
-export type SaveWorkApplicationResponse = GetWorkApplicationResponse;
+export type SaveWorkApplicationResponse = YearMonth & {
+  applicationStatus: ApplicationStatus;
+  // 신청 받는 중에 고쳐서 초기화된 신청 칸 수와 사람 수. 그 밖에는 0
+  resetScheduleCount: number;
+  resetUserCount: number;
+};
 
-// 근로장학생 한 명의 그 달 제출. 신청 기간 안에 여러 번 고칠 수 있고, 마지막으로 낸 신청 기준이다
+// 근로장학생 한 명의 신청 상태. 신청하지 않음 · 근로시간 기준 미충족 · 충족
+export type SubmissionStatus = 'NOT_SUBMITTED' | 'UNMET' | 'MET';
+
 export type WorkApplicationSubmission = {
-  userId: number;
+  memberId: number;
   name: string;
-  studentId: string | null;
   department: string | null;
+  studentId: string | null;
   grade: number | null;
-  // 마지막 제출에 담긴 근무 시간의 합 (분). 미제출이면 0
+  // 신청한 근무 시간의 합 (분). 미제출이면 0
   submittedMinutes: number;
-  // 마지막으로 제출한 시각. 미제출이면 null
-  lastSubmittedAt: Date | null;
+  status: SubmissionStatus;
+  // 마지막으로 신청한 시각. 미제출이면 null
+  lastAppliedAt: Date | null;
 };
 
-export type GetWorkApplicationSubmissionsRequest = GetWorkApplicationRequest;
+export type GetWorkApplicationSummaryRequest = YearMonth;
 
-export type GetWorkApplicationSubmissionsResponse = {
-  year: number;
-  month: number;
-  // 신청할 수 있는 모든 근로장학생. 열지 않은 달은 빈 배열
-  submissions: WorkApplicationSubmission[];
+export type GetWorkApplicationSummaryResponse = {
+  submittedUserCount: number;
+  totalUserCount: number;
+  unmetUserCount: number;
+  // 신청 전에는 빈 배열
+  members: WorkApplicationSubmission[];
 };
-
-const toSettings = (json: ApiJson<WorkApplicationSettings>): WorkApplicationSettings => ({
-  ...json,
-  applyStartDate: parseApiDateTime(json.applyStartDate),
-  applyEndDate: parseApiDateTime(json.applyEndDate),
-  unavailableDates: json.unavailableDates.map(parseApiDate),
-});
-
-const toSettingsJson = (settings: WorkApplicationSettings): ApiJson<WorkApplicationSettings> => ({
-  ...settings,
-  applyStartDate: toApiDateTime(settings.applyStartDate),
-  applyEndDate: toApiDateTime(settings.applyEndDate),
-  unavailableDates: settings.unavailableDates.map(toApiDate),
-});
 
 /**
- * GET /admin/work-applications?year=&month=
- * 그 달 근로신청 기준
+ * GET /api/v1/admin/work-schedule-settings/{year}/{month}
+ * 그 달 근로신청 설정과 신청 상태
  */
 export const getWorkApplication = ({
   year,
   month,
 }: GetWorkApplicationRequest): GetWorkApplicationResponse => {
-  const saved = getWorkApplicationMock(year, month);
+  const {
+    applyStartAt,
+    applyEndAt,
+    maxConcurrentWorkers,
+    weeklyMinMinutes,
+    weeklyMaxMinutes,
+    monthlyMinMinutes,
+    monthlyMaxMinutes,
+    unavailableDates,
+    unavailableTimeRanges,
+    ...json
+  } = getWorkScheduleSettingsMock(year, month);
+  const isFilled =
+    applyStartAt !== null &&
+    applyEndAt !== null &&
+    maxConcurrentWorkers !== null &&
+    weeklyMinMinutes !== null &&
+    weeklyMaxMinutes !== null &&
+    monthlyMinMinutes !== null &&
+    monthlyMaxMinutes !== null;
 
-  return saved
-    ? { year, month, isOpened: true, settings: toSettings(saved.settings) }
-    : { year, month, isOpened: false, settings: null };
+  return {
+    ...json,
+    settings:
+      json.isConfigured && isFilled
+        ? {
+            applyStartAt: parseApiDateTime(applyStartAt),
+            applyEndAt: parseApiDateTime(applyEndAt),
+            maxConcurrentWorkers,
+            weeklyMinMinutes,
+            weeklyMaxMinutes,
+            monthlyMinMinutes,
+            monthlyMaxMinutes,
+            unavailableDates: unavailableDates.map(parseApiDate),
+            unavailableTimeRanges,
+          }
+        : null,
+  };
 };
 
 /**
- * PUT /admin/work-applications
- * 그 달 신청을 열거나 기준을 바꾼다
+ * PUT /api/v1/admin/work-schedule-settings/{year}/{month}
+ * body: 설정 값. 그 달 신청 설정을 저장하거나 고친다 (마감 후에는 고칠 수 없다)
  */
 export const saveWorkApplication = ({
   year,
   month,
   settings,
-}: SaveWorkApplicationRequest): SaveWorkApplicationResponse => {
-  saveWorkApplicationMock(year, month, { settings: toSettingsJson(settings) });
-
-  return getWorkApplication({ year, month });
-};
+}: SaveWorkApplicationRequest): SaveWorkApplicationResponse =>
+  saveWorkScheduleSettingsMock(year, month, {
+    ...settings,
+    applyStartAt: toApiDateTime(settings.applyStartAt),
+    applyEndAt: toApiDateTime(settings.applyEndAt),
+    unavailableDates: settings.unavailableDates.map(toApiDate),
+  });
 
 /**
- * GET /admin/work-applications/submissions?year=&month=
- * 그 달 근로장학생별 제출 현황 (근로신청 요약)
+ * GET /api/v1/admin/work-schedule-settings/{year}/{month}/summary
+ * 그 달 근로장학생별 신청 현황
  */
-export const getWorkApplicationSubmissions = ({
+export const getWorkApplicationSummary = ({
   year,
   month,
-}: GetWorkApplicationSubmissionsRequest): GetWorkApplicationSubmissionsResponse => ({
-  year,
-  month,
-  submissions: getWorkApplicationSubmissionsMock(
+}: GetWorkApplicationSummaryRequest): GetWorkApplicationSummaryResponse => {
+  const json = getWorkApplicationSummaryMock(
     year,
     month,
     getMonthlyScheduledMinutesMock(year, month),
-  ).map((json) => ({
+  );
+
+  return {
     ...json,
-    lastSubmittedAt: json.lastSubmittedAt ? parseApiDateTime(json.lastSubmittedAt) : null,
-  })),
-});
+    members: json.members.map((member: ApiJson<WorkApplicationSubmission>) => ({
+      ...member,
+      lastAppliedAt: member.lastAppliedAt ? parseApiDateTime(member.lastAppliedAt) : null,
+    })),
+  };
+};

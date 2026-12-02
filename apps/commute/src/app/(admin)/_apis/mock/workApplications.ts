@@ -1,7 +1,17 @@
 import { formatNumber } from '@konkuk-icteam-fe/design-system/date';
 import { parseApiDateTime, toApiDateTime, type ApiJson } from '@/app/(student)/_apis/common';
-import type { WorkApplicationSettings, WorkApplicationSubmission } from '../workApplications';
-import { DEFAULT_UNAVAILABLE_TIME_RANGES } from '@/shared/constants/slot';
+// 목업 저장소는 근로학생 목업들과 함께 읽으려고 근로학생 API의 기준 모양(시간 단위)으로 둔다
+import type { WorkApplicationSettings } from '@/app/(student)/_apis/workApplications';
+import type {
+  ApplicationStatus,
+  GetWorkApplicationSummaryResponse,
+  SaveWorkApplicationResponse,
+  SubmissionStatus,
+  WorkApplicationSettings as AdminSettings,
+  YearMonth,
+} from '../workApplications';
+import { DEFAULT_UNAVAILABLE_TIME_RANGES, SLOT_MINUTES } from '@/shared/constants/slot';
+import { MINUTES_PER_HOUR, type TimeRange } from '@/shared/utils/time';
 import { WORKERS_MOCK } from './workers';
 
 type SavedApplication = {
@@ -9,7 +19,30 @@ type SavedApplication = {
 };
 
 // 근로장학생 한 명의 제출. 제출한 근무 칸은 그 달 근무 시간표(workSchedules 목업)에 들어 있다
-type SavedSubmission = Pick<ApiJson<WorkApplicationSubmission>, 'lastSubmittedAt'>;
+type SavedSubmission = { lastSubmittedAt: string };
+
+// GET /api/v1/admin/work-schedule-settings/{year}/{month} 응답 JSON. 설정 전이면 값은 null, 목록은 빈 배열이다
+export type WorkScheduleSettingsJson = YearMonth & {
+  isConfigured: boolean;
+  applicationStatus: ApplicationStatus;
+  canEditSettings: boolean;
+  canDirectAssign: boolean;
+  applyStartAt: string | null;
+  applyEndAt: string | null;
+  maxConcurrentWorkers: number | null;
+  weeklyMinMinutes: number | null;
+  weeklyMaxMinutes: number | null;
+  monthlyMinMinutes: number | null;
+  monthlyMaxMinutes: number | null;
+  unavailableDates: string[];
+  unavailableTimeRanges: TimeRange[];
+  operatingStartTime: string;
+  operatingEndTime: string;
+  slotMinutes: number;
+};
+
+const OPERATING_START_TIME = '09:00';
+const OPERATING_END_TIME = '18:00';
 
 const createMonthKey = (year: number, month: number) => `${year}-${formatNumber(month)}`;
 
@@ -180,35 +213,156 @@ export const saveWorkApplicationMock = (
 };
 
 /**
- * 그 달 제출 현황 목업을 얻습니다. 신청을 연 달은 신청할 수 있는 모든 근로장학생이 나오고, 미제출이면 0분입니다.
- * 신청은 그대로 그 달 근무 시간표가 되므로, 총 제출시간은 시간표에 든 그 사람의 칸으로 셉니다.
- * 근무 시간표 목업이 이 파일을 쓰므로 서로 부르지 않도록 칸 시간은 받아서 씁니다.
+ * 저장한 기준으로 그 달 신청 상태를 정합니다.
+ * @param settings 저장한 기준 JSON. 없으면 설정 전
+ * @param now 기준 시각
+ * @returns 신청 상태
+ * @example getApplicationStatus(settings, new Date()); // 'OPEN'
+ */
+const getApplicationStatus = (
+  settings: ApiJson<WorkApplicationSettings> | undefined,
+  now: Date,
+): ApplicationStatus => {
+  if (!settings) return 'NOT_CONFIGURED';
+  if (now < parseApiDateTime(settings.applyStartDate)) return 'BEFORE';
+
+  return now <= parseApiDateTime(settings.applyEndDate) ? 'OPEN' : 'CLOSED';
+};
+
+const toMinutes = (hours: number) => hours * MINUTES_PER_HOUR;
+
+/**
+ * GET /api/v1/admin/work-schedule-settings/{year}/{month} 목업
+ * @param year 연도
+ * @param month 월 (1~12)
+ * @returns 근로신청 설정 JSON
+ * @example getWorkScheduleSettingsMock(2026, 12).applicationStatus; // 'OPEN'
+ */
+export const getWorkScheduleSettingsMock = (
+  year: number,
+  month: number,
+): WorkScheduleSettingsJson => {
+  const settings = getWorkApplicationMock(year, month)?.settings;
+  const applicationStatus = getApplicationStatus(settings, new Date());
+
+  return {
+    year,
+    month,
+    isConfigured: settings !== undefined,
+    applicationStatus,
+    canEditSettings: applicationStatus !== 'CLOSED',
+    canDirectAssign: applicationStatus === 'CLOSED',
+    applyStartAt: settings?.applyStartDate ?? null,
+    applyEndAt: settings?.applyEndDate ?? null,
+    maxConcurrentWorkers: settings?.maxConcurrentWorkers ?? null,
+    weeklyMinMinutes: settings ? toMinutes(settings.weeklyMinHours) : null,
+    weeklyMaxMinutes: settings ? toMinutes(settings.weeklyMaxHours) : null,
+    monthlyMinMinutes: settings ? toMinutes(settings.monthlyMinHours) : null,
+    monthlyMaxMinutes: settings ? toMinutes(settings.monthlyMaxHours) : null,
+    unavailableDates: settings?.unavailableDates ?? [],
+    unavailableTimeRanges: settings?.unavailableTimeRanges ?? [],
+    operatingStartTime: OPERATING_START_TIME,
+    operatingEndTime: OPERATING_END_TIME,
+    slotMinutes: SLOT_MINUTES,
+  };
+};
+
+/**
+ * PUT /api/v1/admin/work-schedule-settings/{year}/{month} 목업. 마감된 달은 고칠 수 없습니다.
+ * 신청 받는 중에 고치면 서버는 들어온 신청을 초기화하지만, 목업은 화면 확인용 신청을 그대로 둡니다.
+ * @param year 연도
+ * @param month 월 (1~12)
+ * @param body 요청 JSON (근로시간은 분 단위)
+ * @returns 저장 결과 JSON
+ * @example saveWorkScheduleSettingsMock(2026, 12, body).applicationStatus; // 'OPEN'
+ */
+export const saveWorkScheduleSettingsMock = (
+  year: number,
+  month: number,
+  body: ApiJson<AdminSettings>,
+): SaveWorkApplicationResponse => {
+  if (
+    getApplicationStatus(getWorkApplicationMock(year, month)?.settings, new Date()) === 'CLOSED'
+  ) {
+    throw new Error('신청이 마감된 달은 설정을 고칠 수 없습니다.');
+  }
+
+  saveWorkApplicationMock(year, month, {
+    settings: {
+      applyStartDate: body.applyStartAt,
+      applyEndDate: body.applyEndAt,
+      maxConcurrentWorkers: body.maxConcurrentWorkers,
+      weeklyMinHours: body.weeklyMinMinutes / MINUTES_PER_HOUR,
+      weeklyMaxHours: body.weeklyMaxMinutes / MINUTES_PER_HOUR,
+      monthlyMinHours: body.monthlyMinMinutes / MINUTES_PER_HOUR,
+      monthlyMaxHours: body.monthlyMaxMinutes / MINUTES_PER_HOUR,
+      unavailableDates: body.unavailableDates,
+      unavailableTimeRanges: body.unavailableTimeRanges,
+    },
+  });
+
+  return {
+    year,
+    month,
+    applicationStatus: getApplicationStatus(
+      getWorkApplicationMock(year, month)?.settings,
+      new Date(),
+    ),
+    resetScheduleCount: 0,
+    resetUserCount: 0,
+  };
+};
+
+/**
+ * GET /api/v1/admin/work-schedule-settings/{year}/{month}/summary 목업. 신청은 그대로 그 달 근무 시간표가 되므로,
+ * 신청 시간은 시간표에 든 그 사람의 칸으로 셉니다. 근무 시간표 목업이 이 파일을 쓰므로 서로 부르지 않도록 칸 시간은 받아서 씁니다.
+ * 목업은 월 최소·최대 시간만 보고 충족 여부를 정합니다.
  * @param year 연도
  * @param month 월 (1~12)
  * @param scheduledMinutesByUser 그 달 시간표에 든 근로장학생별 근무 시간 (분)
- * @returns 제출 JSON 목록. 열지 않은 달은 빈 배열
- * @example getWorkApplicationSubmissionsMock(2026, 12, { 1: 2400 })[0]?.submittedMinutes; // 2400
+ * @returns 신청 현황 JSON. 설정 전인 달은 학생 목록이 비어 있다
+ * @example getWorkApplicationSummaryMock(2026, 12, { 1: 2400 }).members[0]?.submittedMinutes; // 2400
  */
-export const getWorkApplicationSubmissionsMock = (
+export const getWorkApplicationSummaryMock = (
   year: number,
   month: number,
   scheduledMinutesByUser: Record<number, number>,
-): ApiJson<WorkApplicationSubmission>[] => {
-  if (!getWorkApplicationMock(year, month)) return [];
+): ApiJson<GetWorkApplicationSummaryResponse> => {
+  const settings = getWorkApplicationMock(year, month)?.settings;
+  if (!settings) {
+    return { submittedUserCount: 0, totalUserCount: 0, unmetUserCount: 0, members: [] };
+  }
 
   const submissions = SAVED_SUBMISSIONS[createMonthKey(year, month)] ?? {};
+  const members = getEligibleWorkersMock(year, month).map(
+    ({ userId, name, studentId, department, grade }) => {
+      const submittedMinutes = scheduledMinutesByUser[userId] ?? 0;
+      const lastAppliedAt = submissions[userId]?.lastSubmittedAt ?? null;
+      const isMet =
+        submittedMinutes >= toMinutes(settings.monthlyMinHours) &&
+        submittedMinutes <= toMinutes(settings.monthlyMaxHours);
+      const status: SubmissionStatus =
+        lastAppliedAt === null ? 'NOT_SUBMITTED' : isMet ? 'MET' : 'UNMET';
 
-  return getEligibleWorkersMock(year, month).map(
-    ({ userId, name, studentId, department, grade }) => ({
-      userId,
-      name,
-      studentId,
-      department,
-      grade,
-      submittedMinutes: scheduledMinutesByUser[userId] ?? 0,
-      lastSubmittedAt: submissions[userId]?.lastSubmittedAt ?? null,
-    }),
+      return {
+        memberId: userId,
+        name,
+        department,
+        studentId,
+        grade,
+        submittedMinutes,
+        status,
+        lastAppliedAt,
+      };
+    },
   );
+
+  return {
+    submittedUserCount: members.filter(({ status }) => status !== 'NOT_SUBMITTED').length,
+    totalUserCount: members.length,
+    unmetUserCount: members.filter(({ status }) => status === 'UNMET').length,
+    members,
+  };
 };
 
 /**

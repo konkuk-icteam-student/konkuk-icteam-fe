@@ -20,7 +20,7 @@ export default function PageClient() {
   const [currentMonthKey] = useState(getCurrentMonthKey);
   const isApplicationOpened = getWorkApplication(
     parseMonthKey(shiftMonthKey(currentMonthKey, 1)),
-  ).isOpened;
+  ).isConfigured;
 
   return (
     <WeekSchedule

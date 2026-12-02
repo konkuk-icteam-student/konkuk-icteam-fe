@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
-import { saveWorkApplication } from '../../../../_apis/workApplications';
+import { getWorkApplication, saveWorkApplication } from '../../../../_apis/workApplications';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   workApplicationSchema,
@@ -19,7 +19,7 @@ export default function useWorkApplicationForm() {
   // 이미 연 달은 저장된 기준을 채워 둔다. 고쳐 저장해도 들어온 근로신청은 그대로 남는다
   const {
     yearMonth,
-    application: { isOpened, settings },
+    application: { isConfigured: isOpened, settings },
     finishEditing,
     showToast,
   } = useWorkApplication();
@@ -97,12 +97,10 @@ export default function useWorkApplicationForm() {
   // 확인하면 저장하고 기준 보기로 돌아간다. 저장된 근로신청을 넘겨 요약 슬롯도 새 기준을 읽게 한다
   const handleConfirmSubmit = handleSubmit((data) => {
     try {
-      const saved = saveWorkApplication({
-        ...yearMonth,
-        settings: toWorkApplicationSettings(data),
-      });
+      saveWorkApplication({ ...yearMonth, settings: toWorkApplicationSettings(data) });
       setIsConfirmOpen(false);
-      finishEditing(saved);
+      // 저장 응답에는 설정 값이 없어서 다시 불러온다
+      finishEditing(getWorkApplication(yearMonth));
       showToast(copy.successMessage(yearMonth.month));
     } catch {
       showToast(copy.failureMessage, 'error');

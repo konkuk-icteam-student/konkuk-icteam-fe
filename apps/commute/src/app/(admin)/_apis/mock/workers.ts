@@ -84,3 +84,26 @@ export const WORKERS_MOCK: ApiJson<Worker>[] = [
     workStartDate: '2025-09-01',
   },
 ];
+
+/**
+ * GET /api/v1/admin/members/search?keyword= 목업. 이름 부분 일치이고, 빈 검색어는 아무도 찾지 않습니다.
+ * @param keyword 이름 일부
+ * @returns 찾은 근로학생 JSON
+ * @example searchMembersMock('길').members[0]; // { memberId: 1, name: '홍길동', department: '컴퓨터공학부', studentId: '202312345' }
+ */
+export const searchMembersMock = (keyword: string) => {
+  const trimmedKeyword = keyword.trim();
+
+  return {
+    members: trimmedKeyword
+      ? WORKERS_MOCK.filter(({ name }) => name.includes(trimmedKeyword)).map(
+          ({ userId, name, department, studentId }) => ({
+            memberId: userId,
+            name,
+            department,
+            studentId,
+          }),
+        )
+      : [],
+  };
+};

@@ -1,19 +1,24 @@
 import { useReducer, useState } from 'react';
 import { parseISO } from '@konkuk-icteam-fe/design-system/date';
+import type { TimeString } from '@/app/(student)/_apis/common';
 import {
+  assignTodo,
   createTodo,
   deleteTodo,
-  getTodoAssignments,
-  getTodoProgress,
   getTodos,
-  saveTodoAssignments,
   updateTodo,
   type Todo,
-  type TodoAssignment,
   type TodoPeriod,
 } from '../../_apis/todos';
 import type { OnDutyWorker } from '../_utils/getWorkersByPeriod';
 import { getWorkersAt } from '../_utils/taskTime';
+
+// 업무 하나의 시작 시각과 맡은 근로학생 id
+type TodoAssignment = {
+  todoId: number;
+  start: TimeString;
+  userIds: number[];
+};
 
 export default function useTaskAssignment(dateKey: string, onNotify: (message: string) => void) {
   const [renamingTaskId, setRenamingTaskId] = useState<number | null>(null);
@@ -24,18 +29,28 @@ export default function useTaskAssignment(dateKey: string, onNotify: (message: s
   const [, refresh] = useReducer((count: number) => count + 1, 0);
 
   const date = parseISO(dateKey);
-  const { todos } = getTodos();
+  const { morningTodos, afternoonTodos } = getTodos({ date });
+  const todos = [...morningTodos, ...afternoonTodos];
   // 그날 근로학생이 완료한 업무. 이름에 취소선을 긋는다
-  const { completedTodoIds } = getTodoProgress({ date });
-  // 업무 id → 시작 시각과 맡은 근로학생
+  const completedTodoIds = todos
+    .filter(({ isCompleted }) => isCompleted)
+    .map(({ todoId }) => todoId);
+  // 업무 id → 시작 시각과 맡은 근로학생. 시작 시각을 정하지 않은 업무는 빠진다
   const assignments: Record<number, TodoAssignment> = Object.fromEntries(
-    getTodoAssignments({ date }).assignments.map((assignment) => [assignment.todoId, assignment]),
+    todos.flatMap(({ todoId, startTime, assignees }) =>
+      startTime
+        ? [
+            [
+              todoId,
+              { todoId, start: startTime, userIds: assignees.map(({ memberId }) => memberId) },
+            ],
+          ]
+        : [],
+    ),
   );
 
-  const saveAssignment = (todoId: number, start: string, userIds: number[]) => {
-    const nextAssignments = { ...assignments, [todoId]: { todoId, start, userIds } };
-
-    saveTodoAssignments({ date, assignments: Object.values(nextAssignments) });
+  const saveAssignment = (todoId: number, start: TimeString, userIds: number[]) => {
+    assignTodo({ todoId, date, startTime: start, memberIds: userIds });
     refresh();
   };
 

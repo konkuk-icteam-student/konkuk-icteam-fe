@@ -1,17 +1,20 @@
 'use client';
 
 import { useId } from 'react';
+import { parseISO } from '@konkuk-icteam-fe/design-system/date';
 import { IconAdd } from '@konkuk-icteam-fe/design-system/assets';
 import { cn } from '@konkuk-icteam-fe/design-system/cn';
 import { Button, Dropdown, TagChip } from '@konkuk-icteam-fe/design-system/ui';
 import type { TimeString } from '@/app/(student)/_apis/common';
-import { getTodoAssigneeCounts } from '../../../../_apis/todos';
+import { getTodoCandidates } from '../../../../_apis/todos';
 import usePopover from '../../../_hooks/usePopover';
 import type { OnDutyWorker } from '../../../_utils/getWorkersByPeriod';
-import { getTaskStartOptions, getWorkersAt } from '../../../_utils/taskTime';
+import { getTaskStartOptions } from '../../../_utils/taskTime';
 
 type AssigneePickerProps = {
   todoId: number;
+  // 지정할 날짜 (YYYY-MM-DD)
+  dateKey: string;
   title: string;
   workers: OnDutyWorker[];
   // 고른 업무 시작 시각
@@ -24,6 +27,7 @@ type AssigneePickerProps = {
 // 업무 줄의 지정 버튼. 누르면 아래에 팝오버가 열려 시작 시각을 고르고, 그 시각에 근무하는 사람을 눌러 맡기거나 뺀다
 export default function AssigneePicker({
   todoId,
+  dateKey,
   title,
   workers,
   start,
@@ -33,13 +37,11 @@ export default function AssigneePicker({
 }: AssigneePickerProps) {
   const panelId = useId();
   const { isOpen, areaRef, triggerRef, panelRef, handleToggle } = usePopover<HTMLDivElement>();
-  const availableWorkers = start ? getWorkersAt(workers, start) : [];
-  // 근로학생 id → 이 업무를 지금까지 한 횟수
-  const countByUserId: Record<number, number> = isOpen
-    ? Object.fromEntries(
-        getTodoAssigneeCounts({ todoId }).counts.map(({ userId, count }) => [userId, count]),
-      )
-    : {};
+  // 그 시각에 근무하는 사람과 지금까지 이 업무를 맡은 횟수. 팝오버를 열고 시각을 골랐을 때만 부른다
+  const candidates =
+    isOpen && start
+      ? getTodoCandidates({ todoId, date: parseISO(dateKey), startTime: start }).candidates
+      : [];
 
   return (
     <div ref={areaRef} className='relative shrink-0'>
@@ -92,13 +94,13 @@ export default function AssigneePicker({
                 이름 옆 숫자는 지금까지 이 업무를 맡은 횟수예요.
               </p>
               <div className='flex flex-wrap gap-[0.6rem]'>
-                {availableWorkers.map(({ userId, userName }) => (
+                {candidates.map(({ memberId, name, assignedCount }) => (
                   <TagChip
-                    key={userId}
-                    label={`${userName} · ${countByUserId[userId] ?? 0}회`}
+                    key={memberId}
+                    label={`${name} · ${assignedCount}회`}
                     tone='blue'
-                    isSelected={userIds.includes(userId)}
-                    onClick={() => onToggle(userId)}
+                    isSelected={userIds.includes(memberId)}
+                    onClick={() => onToggle(memberId)}
                   />
                 ))}
               </div>

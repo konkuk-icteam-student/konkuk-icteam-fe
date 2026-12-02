@@ -72,8 +72,8 @@ export default function EditableScheduleCell({
             <AddWorkerPopover
               excludedUserIds={cell.users.map(({ userId }) => userId)}
               alignRight={opensSearchToLeft}
-              onSelect={({ userId, name }) => {
-                onAdd(cell, { userId, userName: name });
+              onSelect={({ memberId, name }) => {
+                onAdd(cell, { userId: memberId, userName: name });
                 setIsSearchOpen(false);
               }}
               onClose={() => setIsSearchOpen(false)}

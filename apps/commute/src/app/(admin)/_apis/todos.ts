@@ -1,13 +1,20 @@
-import { parseApiDate, toApiDate, type TimeString } from '@/app/(student)/_apis/common';
+import {
+  parseApiDate,
+  parseApiTime,
+  toApiDate,
+  toApiTime,
+  type ApiJson,
+  type TimeString,
+} from '@/app/(student)/_apis/common';
 import type { TodoPeriod } from '@/app/(student)/_apis/todos';
 import { getDailyTodosMock } from '@/app/(student)/_apis/mock/todos';
+import { getDailyAttendancesMock } from './mock/attendances';
 import {
+  assignTodoMock,
   createTodoMock,
   deleteTodoMock,
-  getTodoAssigneeCountsMock,
-  getTodoAssignmentsMock,
-  getTodosMock,
-  saveTodoAssignmentsMock,
+  getAdminTodosMock,
+  getTodoCandidatesMock,
   updateTodoMock,
 } from './mock/todos';
 
@@ -21,11 +28,33 @@ export type Todo = {
   period: TodoPeriod;
 };
 
-export type GetTodosResponse = {
-  todos: Todo[];
+// 업무를 맡은 근로학생
+export type TodoAssignee = {
+  memberId: number;
+  name: string;
 };
 
-// 추가한 업무는 다음 날부터 매일 반복된다
+// 그날 업무 하나의 지정 현황
+export type AdminTodo = Todo & {
+  // 업무 시작 시각. 아직 정하지 않았으면 null
+  startTime: TimeString | null;
+  assignees: TodoAssignee[];
+  isCompleted: boolean;
+};
+
+export type GetTodosRequest = {
+  date: Date;
+};
+
+export type GetTodosResponse = {
+  date: Date;
+  morningWorkerCount: number;
+  afternoonWorkerCount: number;
+  morningTodos: AdminTodo[];
+  afternoonTodos: AdminTodo[];
+};
+
+// 추가한 업무는 날마다 반복된다
 export type CreateTodoRequest = {
   title: string;
   period: TodoPeriod;
@@ -33,86 +62,102 @@ export type CreateTodoRequest = {
 
 export type CreateTodoResponse = Todo;
 
-// 업무 이름과 시간대를 바꾼다. 시간대를 바꾸면 그 업무에 맡긴 근로학생이 그 시간대에 근무하지 않을 수 있어 지정은 그대로 둔다
-export type UpdateTodoRequest = Todo;
+// 바꿀 필드만 보낸다
+export type UpdateTodoRequest = Pick<Todo, 'todoId'> & Partial<Omit<Todo, 'todoId'>>;
 
 export type UpdateTodoResponse = Todo;
 
-// 지운 업무는 모든 날짜의 업무 지정에서도 빠진다
 export type DeleteTodoRequest = {
   todoId: number;
 };
 
-// 업무 하나를 맡은 근로학생과 업무 시작 시각. 그 시각에 근무하는 사람에게만 맡길 수 있다
-export type TodoAssignment = {
+// 그날 업무 하나에 시작 시각과 근로학생을 정한다. memberIds가 빈 배열이면 시각만 정하고 사람은 비워 둔다
+export type AssignTodoRequest = {
   todoId: number;
-  start: TimeString;
-  userIds: number[];
-};
-
-export type GetTodoAssignmentsRequest = {
   date: Date;
+  startTime: TimeString;
+  memberIds: number[];
 };
 
-export type GetTodoAssignmentsResponse = {
-  date: Date;
-  // 시작 시각을 정하지 않은 업무는 빠진다. 시작 시각만 정하고 아무도 맡기지 않았으면 userIds가 빈 배열이다
-  assignments: TodoAssignment[];
-};
-
-// 그날 업무 지정을 통째로 바꾼다. 빠진 업무는 지정이 풀린다
-export type SaveTodoAssignmentsRequest = {
-  date: Date;
-  assignments: TodoAssignment[];
-};
-
-export type SaveTodoAssignmentsResponse = GetTodoAssignmentsResponse;
-
-export type GetTodoAssigneeCountsRequest = {
+export type AssignTodoResponse = {
   todoId: number;
+  date: Date;
+  startTime: TimeString;
+  assignees: TodoAssignee[];
 };
 
-// 근로학생마다 이 업무를 지금까지(월 단위 아님) 몇 번 했는지. 한 번도 안 한 사람은 빠진다
-export type GetTodoAssigneeCountsResponse = {
+export type GetTodoCandidatesRequest = {
   todoId: number;
-  counts: { userId: number; count: number }[];
+  date: Date;
+  startTime: TimeString;
 };
 
-export type GetTodoProgressRequest = {
-  date: Date;
+// 그 시각에 근무하는 근로학생. assignedCount는 지금까지 이 업무를 맡은 횟수
+export type TodoCandidate = TodoAssignee & {
+  assignedCount: number;
+  isAssigned: boolean;
 };
 
-// 그날 업무를 근로학생이 얼마나 끝냈는지
-export type GetTodoProgressResponse = {
+export type GetTodoCandidatesResponse = {
+  todoId: number;
   date: Date;
-  totalCount: number;
-  completedCount: number;
-  // 근로학생이 완료한 업무
-  completedTodoIds: number[];
+  startTime: TimeString;
+  candidates: TodoCandidate[];
 };
+
+const toAdminTodo = (json: ApiJson<AdminTodo>): AdminTodo => ({
+  ...json,
+  startTime: json.startTime ? parseApiTime(json.startTime) : null,
+});
 
 /**
- * GET /admin/todos
- * 날마다 반복하는 업무 목록
+ * GET /api/v1/admin/todos?date=
+ * 그날 오전·오후 업무와 업무마다 시작 시각·맡은 사람·완료 여부
  */
-export const getTodos = (): GetTodosResponse => ({ todos: getTodosMock() });
+export const getTodos = ({ date }: GetTodosRequest): GetTodosResponse => {
+  const dateKey = toApiDate(date);
+  // 근무자 수는 서버가 세어 준다. 목업은 근무 시간표 목업의 오전·오후 칸에서 센다
+  const { schedules, morning, afternoon } = getDailyAttendancesMock(dateKey);
+  const countWorkers = (slots: typeof morning) =>
+    new Set(
+      schedules
+        .filter(({ workScheduleId }) =>
+          slots.some(({ workScheduleIds }) => workScheduleIds.includes(workScheduleId)),
+        )
+        .map(({ memberId }) => memberId),
+    ).size;
+  const completedTodoIds = getDailyTodosMock(dateKey)
+    .filter(({ isCompleted }) => isCompleted)
+    .map(({ todoId }) => todoId);
+  const json = getAdminTodosMock(dateKey, completedTodoIds, {
+    morningWorkerCount: countWorkers(morning),
+    afternoonWorkerCount: countWorkers(afternoon),
+  });
+
+  return {
+    ...json,
+    date: parseApiDate(json.date),
+    morningTodos: json.morningTodos.map(toAdminTodo),
+    afternoonTodos: json.afternoonTodos.map(toAdminTodo),
+  };
+};
 
 /**
- * POST /admin/todos
- * 반복 업무를 추가한다
+ * POST /api/v1/admin/todos
+ * body: { title, period }. 반복 업무를 추가한다
  */
 export const createTodo = (request: CreateTodoRequest): CreateTodoResponse =>
   createTodoMock(request);
 
 /**
- * PUT /admin/todos/{todoId}
- * 반복 업무의 이름·시간대를 바꾼다
+ * PATCH /api/v1/admin/todos/{todoId}
+ * body: { title?, period? }. 반복 업무의 이름·시간대를 바꾼다
  */
 export const updateTodo = (request: UpdateTodoRequest): UpdateTodoResponse =>
   updateTodoMock(request);
 
 /**
- * DELETE /admin/todos/{todoId}
+ * DELETE /api/v1/admin/todos/{todoId}
  * 반복 업무를 지운다
  */
 export const deleteTodo = ({ todoId }: DeleteTodoRequest) => {
@@ -120,56 +165,34 @@ export const deleteTodo = ({ todoId }: DeleteTodoRequest) => {
 };
 
 /**
- * GET /admin/todo-assignments?date=
- * 그날 업무마다 맡은 근로학생
+ * PUT /api/v1/admin/todos/{todoId}/assignment
+ * body: { date, startTime, memberIds }. 그날 업무 하나의 시작 시각과 맡을 사람을 통째로 바꾼다
  */
-export const getTodoAssignments = ({
-  date,
-}: GetTodoAssignmentsRequest): GetTodoAssignmentsResponse => {
-  const dateKey = toApiDate(date);
-
-  return { date: parseApiDate(dateKey), assignments: getTodoAssignmentsMock(dateKey) };
-};
-
-/**
- * PUT /admin/todo-assignments
- * body: { date, assignments }
- */
-export const saveTodoAssignments = ({
-  date,
-  assignments,
-}: SaveTodoAssignmentsRequest): SaveTodoAssignmentsResponse => {
-  saveTodoAssignmentsMock(toApiDate(date), assignments);
-
-  return getTodoAssignments({ date });
-};
-
-/**
- * GET /admin/todo-progress?date=
- * 그날 업무 수와 근로학생이 완료한 업무. 대시보드 오늘 근로 현황과 업무 지정 목록의 취소선에 쓴다
- */
-export const getTodoProgress = ({ date }: GetTodoProgressRequest): GetTodoProgressResponse => {
-  const dateKey = toApiDate(date);
-  const dailyTodos = getDailyTodosMock(dateKey);
-  const completedTodoIds = dailyTodos
-    .filter(({ isCompleted }) => isCompleted)
-    .map(({ todoId }) => todoId);
-
-  return {
-    date: parseApiDate(dateKey),
-    totalCount: dailyTodos.length,
-    completedCount: completedTodoIds.length,
-    completedTodoIds,
-  };
-};
-
-/**
- * GET /admin/todos/{todoId}/assignee-counts
- * 근로학생마다 이 업무를 지금까지 몇 번 했는지. 업무 지정에서 이름 옆에 보여 준다
- */
-export const getTodoAssigneeCounts = ({
+export const assignTodo = ({
   todoId,
-}: GetTodoAssigneeCountsRequest): GetTodoAssigneeCountsResponse => ({
+  date,
+  startTime,
+  memberIds,
+}: AssignTodoRequest): AssignTodoResponse => {
+  const json = assignTodoMock(todoId, {
+    date: toApiDate(date),
+    startTime: toApiTime(startTime),
+    memberIds,
+  });
+
+  return { ...json, date: parseApiDate(json.date), startTime: parseApiTime(json.startTime) };
+};
+
+/**
+ * GET /api/v1/admin/todos/{todoId}/candidates?date=&startTime=
+ * 그 시각에 근무하는 근로학생과 지금까지 이 업무를 맡은 횟수
+ */
+export const getTodoCandidates = ({
   todoId,
-  counts: getTodoAssigneeCountsMock(todoId, toApiDate(new Date())),
-});
+  date,
+  startTime,
+}: GetTodoCandidatesRequest): GetTodoCandidatesResponse => {
+  const json = getTodoCandidatesMock(todoId, toApiDate(date), toApiTime(startTime));
+
+  return { ...json, date: parseApiDate(json.date), startTime: parseApiTime(json.startTime) };
+};

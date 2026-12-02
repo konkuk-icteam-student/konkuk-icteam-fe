@@ -1,20 +1,17 @@
 'use client';
 
-import { toISO } from '@konkuk-icteam-fe/design-system/date';
-import { getAttendances } from '../../../_apis/attendances';
-import { getTodoProgress } from '../../../_apis/todos';
+import { getAttendanceSummary, type AttendanceMember } from '../../../_apis/attendances';
 import useCurrentTime from '@/shared/hooks/useCurrentTime';
-import { getTodayAttendanceSummary, type AttendanceUser } from '../../_utils/attendanceStatus';
 import RequestNoticeCard from './RequestNoticeCard';
 
 /**
  * 카드 아래에 보여 줄 이름 목록을 만듭니다.
  * @param users 사람 목록
  * @returns '홍길동 · 김민지'. 아무도 없으면 '없음'
- * @example createUserNames([{ userId: 1, userName: '홍길동' }]); // '홍길동'
+ * @example createUserNames([{ memberId: 1, name: '홍길동' }]); // '홍길동'
  */
-const createUserNames = (users: AttendanceUser[]) =>
-  users.length > 0 ? users.map(({ userName }) => userName).join(' · ') : '없음';
+const createUserNames = (users: AttendanceMember[]) =>
+  users.length > 0 ? users.map(({ name }) => name).join(' · ') : '없음';
 
 type TodayStatusCardProps = {
   label: string;
@@ -37,14 +34,16 @@ const TodayStatusCard = ({ label, value, detail }: TodayStatusCardProps) => {
 // 오늘 근로 현황 줄. 날짜 카드에서 다른 날을 골라도 늘 오늘을 보여 준다
 export default function TodayStatusBar() {
   const currentTime = useCurrentTime();
-  const todayKey = toISO(currentTime);
-  const { shifts } = getAttendances({ date: currentTime });
-  const { workingUsers, upcomingUsers, lateOrAbsentUsers } = getTodayAttendanceSummary(
-    todayKey,
-    shifts,
-    currentTime,
-  );
-  const { totalCount, completedCount } = getTodoProgress({ date: currentTime });
+  const {
+    currentWorkingCount,
+    currentWorkingUsers,
+    expectedWorkingCount,
+    expectedWorkingUsers,
+    lateOrAbsentCount,
+    lateOrAbsentUsers,
+    taskProgress: { totalCount, completedCount },
+    pendingChangeRequestCount,
+  } = getAttendanceSummary({ date: currentTime });
 
   return (
     <section
@@ -53,17 +52,17 @@ export default function TodayStatusBar() {
     >
       <TodayStatusCard
         label='근무 중'
-        value={`${workingUsers.length}명`}
-        detail={createUserNames(workingUsers)}
+        value={`${currentWorkingCount}명`}
+        detail={createUserNames(currentWorkingUsers)}
       />
       <TodayStatusCard
         label='출근 예정'
-        value={`${upcomingUsers.length}명`}
-        detail={createUserNames(upcomingUsers)}
+        value={`${expectedWorkingCount}명`}
+        detail={createUserNames(expectedWorkingUsers)}
       />
       <TodayStatusCard
         label='지각 / 결근'
-        value={`${lateOrAbsentUsers.length}명`}
+        value={`${lateOrAbsentCount}명`}
         detail={createUserNames(lateOrAbsentUsers)}
       />
       <TodayStatusCard
@@ -73,7 +72,7 @@ export default function TodayStatusBar() {
           totalCount === completedCount ? '모두 완료' : `남은 업무 ${totalCount - completedCount}건`
         }
       />
-      <RequestNoticeCard />
+      <RequestNoticeCard count={pendingChangeRequestCount} />
     </section>
   );
 }

@@ -1,9 +1,10 @@
 import { parseISO, toISO } from '@konkuk-icteam-fe/design-system/date';
-import type { ApiJson } from '@/app/(student)/_apis/common';
+import type { ApiJson, TimeString } from '@/app/(student)/_apis/common';
 import { SLOT_MINUTES, SLOT_TIMES } from '@/shared/constants/slot';
 import { MIN_WORK_HOURS_PER_SHIFT } from '@/shared/constants/workHours';
 import { checkWeekend, getMonthDates } from '@/shared/utils/calendar';
 import { checkUnavailableSlot } from '@/shared/utils/slot';
+import { addDays } from '@/shared/utils/week';
 import {
   convertMinutesToTime,
   convertTimeToMinutes,
@@ -11,7 +12,14 @@ import {
   type TimeRange,
 } from '@/shared/utils/time';
 import type { MonthlyWorkRecord } from '../workers';
-import type { CreateWorkScheduleResponse, WorkScheduleSlot } from '../workSchedules';
+import type {
+  CreateWorkScheduleResponse,
+  DayOfWeek,
+  DeleteWorkScheduleResponse,
+  GetMemberWeekScheduleResponse,
+  GetWeeklyTimetableResponse,
+  WorkScheduleSlot,
+} from '../workSchedules';
 import {
   getMonthlyUserIdsMock,
   getUnavailableTimeRangesMock,
@@ -32,7 +40,16 @@ const MIN_DAILY_SLOT_COUNT = 6;
 const DAILY_SLOT_COUNT_VARIANTS = 3;
 
 // 관리자가 넣은 배치와 뺀 배치. 새로 고침하면 처음으로 돌아간다
-const ADDED_SCHEDULES: ApiJson<CreateWorkScheduleResponse>[] = [];
+type AddedSchedule = {
+  scheduleId: number;
+  userId: number;
+  userName: string;
+  date: string;
+  start: TimeString;
+  end: TimeString;
+};
+
+const ADDED_SCHEDULES: AddedSchedule[] = [];
 const DELETED_SCHEDULE_IDS = new Set<number>();
 
 /**
@@ -189,7 +206,7 @@ export const createWorkScheduleMock = ({
   date,
   start,
   end,
-}: Pick<ApiJson<CreateWorkScheduleResponse>, 'userId' | 'date' | 'start' | 'end'>) => {
+}: Pick<AddedSchedule, 'userId' | 'date' | 'start' | 'end'>) => {
   const { year, month } = { year: Number(date.slice(0, 4)), month: Number(date.slice(5, 7)) };
   if (checkUnavailableSlot(start, getUnavailableTimeRangesMock(year, month))) {
     throw new Error('근무 불가 시간대 칸에는 근무를 넣을 수 없습니다.');
@@ -318,3 +335,175 @@ export const replaceUserMonthSchedulesMock = (
 
   applyWorkChangeMock(userId, { deleteSchedules: [], addSchedules: ranges });
 };
+
+const DAYS_OF_WEEK: DayOfWeek[] = ['MON', 'TUE', 'WED', 'THU', 'FRI'];
+const WEEKDAY_COUNT = DAYS_OF_WEEK.length;
+
+/**
+ * 시작 날짜부터 끝 날짜까지 평일 날짜와 요일을 얻습니다.
+ * @param startDate 시작 날짜 (YYYY-MM-DD)
+ * @param endDate 끝 날짜 (YYYY-MM-DD)
+ * @returns 평일 날짜·요일 목록
+ * @example getWeekdays('2026-11-30', '2026-12-04')[0]; // { date: '2026-11-30', dayOfWeek: 'MON' }
+ */
+const getWeekdays = (startDate: string, endDate: string) => {
+  const weekdays: { date: string; dayOfWeek: DayOfWeek }[] = [];
+  for (const date = parseISO(startDate); toISO(date) <= endDate; date.setDate(date.getDate() + 1)) {
+    const dayOfWeek = DAYS_OF_WEEK[date.getDay() - 1];
+    if (dayOfWeek) weekdays.push({ date: toISO(date), dayOfWeek });
+  }
+
+  return weekdays;
+};
+
+const getYearMonth = (dateKey: string) => ({
+  year: Number(dateKey.slice(0, 4)),
+  month: Number(dateKey.slice(5, 7)),
+});
+
+/**
+ * 칸에 배치를 넣고 뺀 뒤 그 칸 인원과 그 달 최대 인원을 얻습니다.
+ * @param dateKey 날짜 (YYYY-MM-DD)
+ * @param start 칸 시작 시각 (HH:mm)
+ * @returns 지금 인원과 최대 인원
+ * @example getSlotCount('2026-12-04', '09:00'); // { currentCount: 3, maxConcurrentWorkers: 4 }
+ */
+const getSlotCount = (dateKey: string, start: string) => {
+  const { year, month } = getYearMonth(dateKey);
+
+  return {
+    currentCount: getDaySlotsMock(dateKey).find((slot) => slot.start === start)?.users.length ?? 0,
+    maxConcurrentWorkers: getMaxConcurrentWorkersMock(year, month),
+  };
+};
+
+/**
+ * POST /api/v1/admin/work-schedules 목업. 같은 사람을 같은 칸에 두 번 넣을 수 없습니다.
+ * @param body 요청 JSON
+ * @returns 넣은 배치와 그 칸 인원 JSON
+ * @example assignWorkScheduleMock({ memberId: 1, date: '2026-12-04', startTime: '09:00', endTime: '09:30' });
+ */
+export const assignWorkScheduleMock = ({
+  memberId,
+  date,
+  startTime,
+  endTime,
+}: {
+  memberId: number;
+  date: string;
+  startTime: string;
+  endTime: string;
+}): ApiJson<CreateWorkScheduleResponse> => {
+  const isAssigned = getDaySlotsMock(date).some(
+    ({ start, users }) => start === startTime && users.some(({ userId }) => userId === memberId),
+  );
+  if (isAssigned) throw new Error('이미 그 시간에 배치된 근로학생입니다.');
+
+  const { scheduleId, userName } = createWorkScheduleMock({
+    userId: memberId,
+    date,
+    start: startTime,
+    end: endTime,
+  });
+
+  return {
+    scheduleId,
+    memberId,
+    name: userName,
+    date,
+    startTime,
+    endTime,
+    ...getSlotCount(date, startTime),
+  };
+};
+
+/**
+ * DELETE /api/v1/admin/work-schedules/{scheduleId} 목업. 배치 id 앞 12자리가 날짜·시작 시각입니다 (createScheduleId).
+ * @param scheduleId 배치 id
+ * @returns 뺀 배치와 그 칸 인원 JSON
+ * @example unassignWorkScheduleMock(202612040900001).currentCount; // 2
+ */
+export const unassignWorkScheduleMock = (
+  scheduleId: number,
+): ApiJson<DeleteWorkScheduleResponse> => {
+  const id = String(scheduleId);
+  const date = `${id.slice(0, 4)}-${id.slice(4, 6)}-${id.slice(6, 8)}`;
+  const startTime = `${id.slice(8, 10)}:${id.slice(10, 12)}`;
+  deleteWorkScheduleMock(scheduleId);
+
+  return {
+    scheduleId,
+    date,
+    startTime,
+    endTime: convertMinutesToTime(convertTimeToMinutes(startTime) + SLOT_MINUTES),
+    ...getSlotCount(date, startTime),
+  };
+};
+
+/**
+ * GET /api/v1/admin/work-schedules/timetable?startDate= 목업. 그 달 근무 불가 날짜·시간대 칸은 막힘으로 둡니다.
+ * @param startDate 주의 월요일 (YYYY-MM-DD)
+ * @returns 주간 시간표 JSON
+ * @example getWeeklyTimetableMock('2026-11-30').days[0]?.slots[0]?.currentCount; // 2
+ */
+export const getWeeklyTimetableMock = (startDate: string): ApiJson<GetWeeklyTimetableResponse> => {
+  const endDate = toISO(addDays(parseISO(startDate), WEEKDAY_COUNT - 1));
+  const { year, month } = getYearMonth(startDate);
+
+  return {
+    weekStartDate: startDate,
+    weekEndDate: endDate,
+    maxConcurrentWorkers: getMaxConcurrentWorkersMock(year, month),
+    operatingStartTime: SLOT_TIMES[0]?.start ?? '09:00',
+    operatingEndTime: SLOT_TIMES.at(-1)?.end ?? '18:00',
+    slotMinutes: SLOT_MINUTES,
+    days: getWeekdays(startDate, endDate).map(({ date, dayOfWeek }) => {
+      const settings = getWorkApplicationMock(
+        getYearMonth(date).year,
+        getYearMonth(date).month,
+      )?.settings;
+      const isUnavailableDate = settings?.unavailableDates.includes(date) ?? false;
+
+      return {
+        date,
+        dayOfWeek,
+        slots: getDaySlotsMock(date).map(({ start, end, users }) => ({
+          startTime: start,
+          endTime: end,
+          isUnavailable:
+            isUnavailableDate || checkUnavailableSlot(start, settings?.unavailableTimeRanges ?? []),
+          currentCount: users.length,
+          members: users.map(({ userId, userName }) => ({ memberId: userId, name: userName })),
+        })),
+      };
+    }),
+  };
+};
+
+/**
+ * GET /api/v1/admin/work-schedules/quick-search?memberId=&startDate=&endDate= 목업
+ * @param memberId 근로학생 id
+ * @param startDate 시작 날짜 (YYYY-MM-DD)
+ * @param endDate 끝 날짜 (YYYY-MM-DD)
+ * @returns 이어진 칸을 묶은 근무 구간 JSON. 근무가 없는 날은 빠진다
+ * @example getMemberWeekScheduleMock(1, '2026-11-30', '2026-12-04').days[0]?.slots; // [{ start: '09:30', end: '11:30' }]
+ */
+export const getMemberWeekScheduleMock = (
+  memberId: number,
+  startDate: string,
+  endDate: string,
+): ApiJson<GetMemberWeekScheduleResponse> => ({
+  memberId,
+  name: WORKERS_MOCK.find(({ userId }) => userId === memberId)?.name ?? '',
+  days: getWeekdays(startDate, endDate)
+    .map(({ date, dayOfWeek }) => ({
+      date,
+      dayOfWeek,
+      slots: mergeContinuousSlots(
+        getDaySlotsMock(date).filter(({ users }) =>
+          users.some(({ userId }) => userId === memberId),
+        ),
+      ).map(({ start, end }) => ({ start, end })),
+    }))
+    .filter(({ slots }) => slots.length > 0),
+});

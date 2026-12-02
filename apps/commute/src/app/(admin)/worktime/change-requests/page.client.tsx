@@ -10,7 +10,7 @@ import {
 } from '@/shared/constants/workChangeRequestStatus';
 import { ArrowButton } from '@/shared/ui';
 import type { WorkChangeRequest } from '../../_apis/workChangeRequests';
-import type { Worker } from '../../_apis/workers';
+import type { Member } from '../../_apis/members';
 import { getWeekStartKey, shiftWeek } from '../../_components/week-schedule/utils/weekKey';
 import { getCurrentMonthKey, parseMonthKey, shiftMonthKey } from '../../_utils/monthKey';
 import RejectModal from './_components/RejectModal';
@@ -70,7 +70,7 @@ export default function PageClient({ statusFilter }: PageClientProps) {
   // 오른쪽 시간표에서 보고 있는 요청. 처음에는 아무것도 고르지 않는다
   const [selectedRequestId, setSelectedRequestId] = useState<number | null>(null);
   // 이름으로 찾은 학생. 고른 요청보다 먼저 보여 준다
-  const [searchedWorker, setSearchedWorker] = useState<Worker | null>(null);
+  const [searchedWorker, setSearchedWorker] = useState<Member | null>(null);
   const [weekStartKey, setWeekStartKey] = useState(() => getWeekStartKey(new Date()));
   const { showToast, toast } = useToast();
 
@@ -87,13 +87,13 @@ export default function PageClient({ statusFilter }: PageClientProps) {
   const activeRequest = requests.find(({ requestId }) => requestId === selectedRequestId) ?? null;
 
   const focusedUser = searchedWorker
-    ? { userId: searchedWorker.userId, name: searchedWorker.name }
+    ? { userId: searchedWorker.memberId, name: searchedWorker.name }
     : activeRequest
       ? { userId: activeRequest.userId, name: activeRequest.userName }
       : null;
   // 이름으로 찾았으면 그 학생의 승인 대기 요청을 모두, 요청을 골랐으면 그 요청만 예정으로 보여 준다
   const pendingChanges = searchedWorker
-    ? createPendingChanges(requests.filter(({ userId }) => userId === searchedWorker.userId))
+    ? createPendingChanges(requests.filter(({ userId }) => userId === searchedWorker.memberId))
     : activeRequest
       ? createPendingChanges([activeRequest])
       : NO_CHANGES;

@@ -1,10 +1,11 @@
 import { Dropdown } from '@konkuk-icteam-fe/design-system/ui';
-import type { SubmissionCounts, SubmissionWithStatus } from '../_utils/submission';
+import type { WorkApplicationSubmission } from '../../../../_apis/workApplications';
+import type { SubmissionCounts } from '../_utils/submission';
 import SubmissionCard from './SubmissionCard';
 
 type SubmissionListProps = {
   counts: SubmissionCounts;
-  submissions: SubmissionWithStatus[];
+  submissions: WorkApplicationSubmission[];
   sortOptions: string[];
   sortLabel: string;
   onSortChange: (label: string) => void;
@@ -40,8 +41,8 @@ export default function SubmissionList({
         </p>
       ) : (
         <ul className='flex min-h-0 flex-1 flex-col gap-[1rem] overflow-y-auto'>
-          {submissions.map(({ userId, ...submission }) => (
-            <SubmissionCard key={userId} {...submission} />
+          {submissions.map(({ memberId, ...submission }) => (
+            <SubmissionCard key={memberId} {...submission} />
           ))}
         </ul>
       )}

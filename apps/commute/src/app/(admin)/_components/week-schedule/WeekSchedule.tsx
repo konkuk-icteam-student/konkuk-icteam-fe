@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Button, ConfirmModal } from '@konkuk-icteam-fe/design-system/ui';
 import { useToast } from '@/shared/hooks/useToast';
-import type { Worker } from '../../_apis/workers';
+import type { Member } from '../../_apis/members';
 import type { WorkScheduleUser } from '../../_apis/workSchedules';
 import EditableScheduleCell from './EditableScheduleCell';
 import PendingRequestsPanel from './PendingRequestsPanel';
@@ -46,7 +46,7 @@ export default function WeekSchedule({ initialWeekStartKey, renderHeader }: Week
   const [currentMonthKey] = useState(getCurrentMonthKey);
   const isApplicationOpened = getWorkApplication(
     parseMonthKey(shiftMonthKey(currentMonthKey, 1)),
-  ).isOpened;
+  ).isConfigured;
   // 지난 주로는 막지 않고, 다음 주로는 이번 달(다음 달 신청을 열었으면 그 달)까지 넘긴다
   const lastWeekStartKey = getLastViewableWeekStartKey(currentMonthKey, isApplicationOpened);
   const [weekStartKey, setWeekStartKey] = useState(
@@ -59,7 +59,7 @@ export default function WeekSchedule({ initialWeekStartKey, renderHeader }: Week
     isApplicationOpened,
   );
   const [isEditMode, setIsEditMode] = useState(false);
-  const [filteredWorker, setFilteredWorker] = useState<Worker | null>(null);
+  const [filteredWorker, setFilteredWorker] = useState<Member | null>(null);
   const [removeTarget, setRemoveTarget] = useState<RemoveTarget | null>(null);
   const { showToast, toast } = useToast();
   const schedule = useWeekSchedule(
@@ -112,12 +112,12 @@ export default function WeekSchedule({ initialWeekStartKey, renderHeader }: Week
         <WeekScheduleGrid
           days={schedule.days}
           maxConcurrentWorkers={schedule.maxConcurrentWorkers}
-          focusedUserId={filteredWorker?.userId ?? null}
+          focusedUserId={filteredWorker?.memberId ?? null}
           renderCell={(cell, columnIndex) => (
             <EditableScheduleCell
               cell={cell}
               isEditMode={isEditMode}
-              focusedUserId={filteredWorker?.userId ?? null}
+              focusedUserId={filteredWorker?.memberId ?? null}
               // 목·금 열은 검색창을 왼쪽으로 연다
               opensSearchToLeft={columnIndex >= SEARCH_TO_LEFT_FROM_COLUMN}
               onAdd={handleAdd}
@@ -132,8 +132,8 @@ export default function WeekSchedule({ initialWeekStartKey, renderHeader }: Week
         <QuickSearchPanel onSelectedWorkerChange={setFilteredWorker} />
         {filteredWorker ? (
           <WorkerTimePanel
-            worker={filteredWorker}
-            days={schedule.days}
+            member={filteredWorker}
+            weekStartKey={weekStartKey}
             onClose={() => setFilteredWorker(null)}
           />
         ) : null}

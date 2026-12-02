@@ -9,10 +9,13 @@ import {
   STATUS_FILTER_ALL,
 } from '../../../worktime/change-requests/_utils/statusFilter';
 
+type RequestNoticeCardProps = {
+  // 처리 대기 중인 근로시간 수정 요청 수 (근로현황 요약 API)
+  count: number;
+};
+
 // 승인 대기 요청 수를 알리고 근로시간 수정요청 화면으로 보내는 카드
-export default function RequestNoticeCard() {
-  // TODO: 근로시간 수정요청 API에서 승인 대기 요청 수를 가져와서 넣어야 함
-  const count = 0;
+export default function RequestNoticeCard({ count }: RequestNoticeCardProps) {
   const hasRequests = count > 0;
   const href = createStatusFilterHref(
     hasRequests ? WORK_CHANGE_REQUEST_STATUS.PENDING : STATUS_FILTER_ALL,

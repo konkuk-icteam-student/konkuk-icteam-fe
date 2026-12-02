@@ -1,12 +1,12 @@
 'use client';
 
 import { IconFilter } from '@konkuk-icteam-fe/design-system/assets';
-import type { Worker } from '../../_apis/workers';
+import type { Member } from '../../_apis/members';
 import WorkerSearch from './WorkerSearch';
 
 type QuickSearchPanelProps = {
   // 고른 근무자를 알린다. 시간표는 이 사람이 있는 칸과 라벨을 파랗게 강조한다
-  onSelectedWorkerChange: (worker: Worker | null) => void;
+  onSelectedWorkerChange: (member: Member | null) => void;
 };
 
 // 이름으로 근무자를 찾는다. 고르면 시간표에서 그 사람이 근무하는 칸이 파랗게 강조된다

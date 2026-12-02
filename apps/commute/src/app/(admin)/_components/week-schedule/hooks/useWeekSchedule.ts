@@ -67,7 +67,12 @@ export const useWeekSchedule = (weekStartKey: string, lastViewableMonthKey: stri
     )
       return false;
 
-    createWorkSchedule({ userId, date: parseISO(cell.dateKey), start: cell.start, end: cell.end });
+    createWorkSchedule({
+      memberId: userId,
+      date: parseISO(cell.dateKey),
+      startTime: cell.start,
+      endTime: cell.end,
+    });
     refresh();
     return true;
   };

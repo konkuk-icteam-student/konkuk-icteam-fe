@@ -1,5 +1,27 @@
+import {
+  parseApiTime,
+  toApiTime,
+  type ApiJson,
+  type TimeString,
+} from '@/app/(student)/_apis/common';
 import { WORKERS_MOCK } from './workers';
-import type { CreateTodoRequest, Todo, TodoAssignment } from '../todos';
+import { getDaySlotsMock } from './workSchedules';
+import type {
+  AdminTodo,
+  AssignTodoResponse,
+  CreateTodoRequest,
+  GetTodoCandidatesResponse,
+  GetTodosResponse,
+  Todo,
+  UpdateTodoRequest,
+} from '../todos';
+
+// 그날 업무 하나를 맡은 근로학생과 업무 시작 시각 (HH:mm). 근로학생 업무 목업도 이 지정을 읽는다
+export type TodoAssignment = {
+  todoId: number;
+  start: TimeString;
+  userIds: number[];
+};
 
 // 날마다 반복하는 업무. 추가한 업무는 여기에 붙는다
 const TODOS: Todo[] = [
@@ -27,11 +49,15 @@ export const createTodoMock = ({ title, period }: CreateTodoRequest): Todo => {
   return todo;
 };
 
-export const updateTodoMock = (todo: Todo): Todo => {
-  const index = TODOS.findIndex(({ todoId }) => todoId === todo.todoId);
-  if (index >= 0) TODOS[index] = todo;
+export const updateTodoMock = ({ todoId, ...changes }: UpdateTodoRequest): Todo => {
+  const index = TODOS.findIndex((todo) => todo.todoId === todoId);
+  const current = TODOS[index];
+  if (!current) throw new Error('업무사항을 찾을 수 없습니다.');
 
-  return todo;
+  const updated = { ...current, ...changes };
+  TODOS[index] = updated;
+
+  return updated;
 };
 
 export const deleteTodoMock = (todoId: number) => {
@@ -45,9 +71,69 @@ export const deleteTodoMock = (todoId: number) => {
 
 export const getTodoAssignmentsMock = (dateKey: string) => ASSIGNMENTS_BY_DATE[dateKey] ?? [];
 
-// 시작 시각만 정하고 아직 아무도 맡기지 않은 업무도 시작 시각을 기억해 둔다
-export const saveTodoAssignmentsMock = (dateKey: string, assignments: TodoAssignment[]) => {
-  ASSIGNMENTS_BY_DATE[dateKey] = assignments;
+const toAssignees = (userIds: number[]) =>
+  WORKERS_MOCK.filter(({ userId }) => userIds.includes(userId)).map(({ userId, name }) => ({
+    memberId: userId,
+    name,
+  }));
+
+/**
+ * GET /api/v1/admin/todos?date= 목업. 근무자 수와 완료한 업무는 다른 목업에서 받아 씁니다.
+ * @param dateKey 날짜 (YYYY-MM-DD)
+ * @param completedTodoIds 그날 근로학생이 완료한 업무 id
+ * @param workerCounts 오전·오후 근무자 수
+ * @returns 업무 지정 현황 JSON
+ * @example getAdminTodosMock('2026-11-06', [1], { morningWorkerCount: 2, afternoonWorkerCount: 5 });
+ */
+export const getAdminTodosMock = (
+  dateKey: string,
+  completedTodoIds: number[],
+  workerCounts: Pick<GetTodosResponse, 'morningWorkerCount' | 'afternoonWorkerCount'>,
+): ApiJson<GetTodosResponse> => {
+  const assignments = getTodoAssignmentsMock(dateKey);
+  const toAdminTodo = (todo: Todo): ApiJson<AdminTodo> => {
+    const assignment = assignments.find(({ todoId }) => todoId === todo.todoId);
+
+    return {
+      ...todo,
+      startTime: assignment ? toApiTime(assignment.start) : null,
+      assignees: toAssignees(assignment?.userIds ?? []),
+      isCompleted: completedTodoIds.includes(todo.todoId),
+    };
+  };
+
+  return {
+    date: dateKey,
+    ...workerCounts,
+    morningTodos: TODOS.filter(({ period }) => period === 'MORNING').map(toAdminTodo),
+    afternoonTodos: TODOS.filter(({ period }) => period === 'AFTERNOON').map(toAdminTodo),
+  };
+};
+
+/**
+ * PUT /api/v1/admin/todos/{todoId}/assignment 목업. 시작 시각만 정하고 아무도 맡기지 않은 업무도 시작 시각을 기억해 둔다
+ * @param todoId 업무 id
+ * @param body 요청 JSON
+ * @param body.date 날짜 (YYYY-MM-DD)
+ * @param body.startTime 시작 시각 (HH:mm:ss)
+ * @param body.memberIds 맡길 근로학생 id
+ * @returns 저장한 지정 JSON
+ * @example assignTodoMock(8, { date: '2026-11-06', startTime: '14:00:00', memberIds: [6, 5] });
+ */
+export const assignTodoMock = (
+  todoId: number,
+  { date, startTime, memberIds }: { date: string; startTime: string; memberIds: number[] },
+): ApiJson<AssignTodoResponse> => {
+  if (!TODOS.some((todo) => todo.todoId === todoId)) {
+    throw new Error('업무사항을 찾을 수 없습니다.');
+  }
+
+  ASSIGNMENTS_BY_DATE[date] = [
+    ...getTodoAssignmentsMock(date).filter((assignment) => assignment.todoId !== todoId),
+    { todoId, start: parseApiTime(startTime), userIds: memberIds },
+  ];
+
+  return { todoId, date, startTime, assignees: toAssignees(memberIds) };
 };
 
 /**
@@ -71,3 +157,36 @@ export const getTodoAssigneeCountsMock = (todoId: number, todayKey: string) =>
 
     return { userId, count: baseCount + savedCount };
   }).filter(({ count }) => count > 0);
+
+/**
+ * GET /api/v1/admin/todos/{todoId}/candidates?date=&startTime= 목업. 그 칸에 근무하는 사람이 후보입니다.
+ * @param todoId 업무 id
+ * @param dateKey 날짜 (YYYY-MM-DD)
+ * @param startTime 시작 시각 (HH:mm:ss)
+ * @returns 근무자 후보 JSON
+ * @example getTodoCandidatesMock(8, '2026-11-06', '14:00:00').candidates[0]; // { memberId: 6, name: '이서준', assignedCount: 5, isAssigned: true }
+ */
+export const getTodoCandidatesMock = (
+  todoId: number,
+  dateKey: string,
+  startTime: string,
+): ApiJson<GetTodoCandidatesResponse> => {
+  const start = parseApiTime(startTime);
+  const counts = getTodoAssigneeCountsMock(todoId, dateKey);
+  const assignment = getTodoAssignmentsMock(dateKey).find(
+    (dayAssignment) => dayAssignment.todoId === todoId && dayAssignment.start === start,
+  );
+  const users = getDaySlotsMock(dateKey).find((slot) => slot.start === start)?.users ?? [];
+
+  return {
+    todoId,
+    date: dateKey,
+    startTime,
+    candidates: users.map(({ userId, userName }) => ({
+      memberId: userId,
+      name: userName,
+      assignedCount: counts.find((count) => count.userId === userId)?.count ?? 0,
+      isAssigned: assignment?.userIds.includes(userId) ?? false,
+    })),
+  };
+};

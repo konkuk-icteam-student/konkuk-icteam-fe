@@ -29,7 +29,7 @@ export function WorkApplicationProvider({ children }: { children: React.ReactNod
   const [yearMonth] = useState(getNextYearMonth);
   const [application, setApplication] = useState(() => getWorkApplication(yearMonth));
   // 아직 열지 않은 달은 바로 입력 폼을 보여 준다
-  const [isEditing, setIsEditing] = useState(!application.isOpened);
+  const [isEditing, setIsEditing] = useState(!application.isConfigured);
   const { showToast, toast } = useToast();
 
   const finishEditing = (saved?: GetWorkApplicationResponse) => {
