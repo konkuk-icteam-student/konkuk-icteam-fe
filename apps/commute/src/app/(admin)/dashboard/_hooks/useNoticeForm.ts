@@ -12,7 +12,11 @@ import {
 const SET_VALUE_OPTIONS = { shouldDirty: true, shouldValidate: true };
 
 // TODO: react-query 도입 후 등록 성공 시 공지 목록 쿼리키 무효화
-export default function useNoticeForm(onNotify: (message: string) => void) {
+// onRegistered: 등록을 마친 뒤 할 일 (쓰는 칸 닫기 등)
+export default function useNoticeForm(
+  onNotify: (message: string) => void,
+  onRegistered?: () => void,
+) {
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const {
     formState: { errors, isValid },
@@ -48,6 +52,7 @@ export default function useNoticeForm(onNotify: (message: string) => void) {
     setIsConfirmOpen(false);
     onNotify('공지사항을 등록했어요.');
     reset();
+    onRegistered?.();
   });
 
   const compatibleState = {

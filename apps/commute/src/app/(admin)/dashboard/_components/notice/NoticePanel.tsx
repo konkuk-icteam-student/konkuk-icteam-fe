@@ -1,9 +1,11 @@
 'use client';
 
-import { getNotices } from '../../../_apis/notices';
-import AdminPanel from '../../../_layouts/AdminPanel';
+import { useId, useState } from 'react';
+import { IconAdd } from '@konkuk-icteam-fe/design-system/assets';
+import { IconButton, Modal } from '@konkuk-icteam-fe/design-system/ui';
 import NoticeForm from './NoticeForm';
 import NoticeList from './NoticeList';
+import { getNotices } from '../../../_apis/notices';
 
 type NoticePanelProps = {
   onNotify: (message: string) => void;
@@ -11,22 +13,33 @@ type NoticePanelProps = {
 
 export default function NoticePanel({ onNotify }: NoticePanelProps) {
   const { notices } = getNotices();
+  const [isWriting, setIsWriting] = useState(false);
+  const headingId = useId();
 
   return (
-    <AdminPanel title='공지사항'>
-      <div className='mx-[2.1rem] mb-[2rem] grid grid-cols-2 items-start gap-[2.4rem]'>
-        <section className='bg-black-1 flex flex-col gap-[1.6rem] rounded-[1.2rem] border border-gray-50 p-[1.6rem]'>
-          <h3 className='font-16-bd text-black'>공지 등록</h3>
-          <NoticeForm onNotify={onNotify} />
-        </section>
-        <section className='bg-black-1 flex flex-col gap-[0.8rem] rounded-[1.2rem] border border-gray-50 p-[1.6rem]'>
-          <div className='flex items-baseline justify-between'>
-            <h3 className='font-16-bd text-black'>근로학생에게 보이는 공지</h3>
-            <span className='caption-12-md text-gray-400'>{`${notices.length}건`}</span>
-          </div>
-          <NoticeList notices={notices} onNotify={onNotify} />
-        </section>
+    <section aria-labelledby={headingId} className='flex w-[76rem] flex-col gap-[1.2rem]'>
+      <div className='flex items-center justify-between'>
+        <h2 id={headingId} className='title-24-md text-black'>
+          공지사항 <span className='font-16-md text-gray-400'>{notices.length}</span>
+        </h2>
+        <IconButton
+          aria-haspopup='dialog'
+          onClick={() => setIsWriting(true)}
+          aria-label='공지사항 추가'
+        >
+          <IconAdd aria-hidden />
+        </IconButton>
       </div>
-    </AdminPanel>
+      <Modal
+        open={isWriting}
+        handleOpenChange={setIsWriting}
+        showCloseButton={false}
+        className='flex min-w-[50rem] flex-col gap-[2rem] rounded-[1.6rem] border-0 p-[2.4rem]'
+      >
+        <Modal.Title className='font-18-bd text-center text-black'>공지 쓰기</Modal.Title>
+        <NoticeForm onNotify={onNotify} onClose={() => setIsWriting(false)} />
+      </Modal>
+      <NoticeList notices={notices} onNotify={onNotify} />
+    </section>
   );
 }

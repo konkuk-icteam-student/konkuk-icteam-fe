@@ -51,7 +51,9 @@ export default function NoticeList({ notices, onNotify }: NoticeListProps) {
                   tone={isPosted ? 'green' : 'blue'}
                 />
                 <p className='font-14-bd min-w-0 flex-1 truncate text-black'>{title}</p>
-
+                <p className='caption-12-md shrink-0 text-gray-500'>
+                  {formatDateRange(startDate, endDate)}
+                </p>
                 <IconButton
                   aria-label={`${title} 삭제`}
                   className='group'
@@ -63,10 +65,7 @@ export default function NoticeList({ notices, onNotify }: NoticeListProps) {
                   />
                 </IconButton>
               </div>
-              <p className='caption-12-md text-gray-500'>{formatDateRange(startDate, endDate)}</p>
-              <p className='caption-14-rg line-clamp-2 whitespace-pre-line text-gray-700'>
-                {content}
-              </p>
+              <p className='caption-14-rg truncate text-gray-500'>{content}</p>
             </li>
           );
         })}
