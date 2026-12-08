@@ -1,11 +1,9 @@
 import { cn } from '@konkuk-icteam-fe/design-system/cn';
-import { toISO } from '@konkuk-icteam-fe/design-system/date';
-import useCurrentTime from '@/shared/hooks/useCurrentTime';
 import {
   SLOT_ATTENDANCE_STATUS_THEME,
   type SlotAttendanceStatus,
 } from '@/shared/constants/workStatus';
-import { convertDateToTime, convertTimeToMinutes } from '@/shared/utils/time';
+import { convertTimeToMinutes } from '@/shared/utils/time';
 import type useWorkSchedule from '../../_hooks/useWorkSchedule';
 import {
   TIMELINE_RANGE,

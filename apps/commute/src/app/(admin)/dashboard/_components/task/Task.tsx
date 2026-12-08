@@ -17,7 +17,7 @@ export default function Task({ selectedDateKey, onNotify }: TaskProps) {
   const headingId = useId();
 
   return (
-    <section aria-labelledby={headingId} className='flex flex-col gap-[1.6rem]'>
+    <section aria-labelledby={headingId} className='flex min-w-0 flex-1 flex-col gap-[1.6rem]'>
       <h2 id={headingId} className='title-24-md'>
         업무 할당
       </h2>
