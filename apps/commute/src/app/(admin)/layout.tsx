@@ -6,7 +6,7 @@ const NAV_SPACE_CLASS_NAME = 'pl-[12rem]';
 
 // 데스크톱 전용: 창이 128rem보다 좁으면 줄어들지 않고 페이지 전체가 가로로 스크롤된다.
 // 최소 너비를 바깥 상자에 걸어야 배경도 내용과 같이 넓어진다
-export default function AdminLayout({ children }: LayoutProps<'/'>) {
+export default function Layout({ children }: LayoutProps<'/'>) {
   return (
     <div className='bg-black-1 min-h-screen min-w-[128rem]'>
       <AdminNav />

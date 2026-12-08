@@ -8,7 +8,7 @@ export default function BackToLoginButton() {
   const router = useRouter();
 
   return (
-    <Button color='blue' onClick={() => router.push(ROUTES.LOGIN)}>
+    <Button color='black' onClick={() => router.push(ROUTES.LOGIN)}>
       로그인 화면으로
     </Button>
   );
