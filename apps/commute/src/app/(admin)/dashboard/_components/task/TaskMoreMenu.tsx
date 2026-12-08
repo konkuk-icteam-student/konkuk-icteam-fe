@@ -4,7 +4,7 @@ import { useId, type KeyboardEvent } from 'react';
 import { IconMore } from '@konkuk-icteam-fe/design-system/assets';
 import { cn } from '@konkuk-icteam-fe/design-system/cn';
 import { IconButton } from '@konkuk-icteam-fe/design-system/ui';
-import usePopover from '../../../_hooks/usePopover';
+import usePopover from '../../_hooks/usePopover';
 
 type TaskMoreMenuProps = {
   title: string;
@@ -12,8 +12,8 @@ type TaskMoreMenuProps = {
   onDelete: () => void;
 };
 
-// 업무 줄 끝의 ⋯ 버튼. 누르면 수정·삭제 메뉴가 열린다
-export default function TaskMoreMenu({ title, onEdit, onDelete }: TaskMoreMenuProps) {
+// 업무 줄 끝의 ⋯ 버튼. 수정·삭제 메뉴
+export default function TaskMoreButton({ title, onEdit, onDelete }: TaskMoreMenuProps) {
   const menuId = useId();
   const { isOpen, areaRef, triggerRef, panelRef, handleToggle, handleClose } =
     usePopover<HTMLDivElement>();
@@ -23,7 +23,6 @@ export default function TaskMoreMenu({ title, onEdit, onDelete }: TaskMoreMenuPr
     action();
   };
 
-  // 위아래 화살표로 항목을 옮겨 다니고 끝에서는 반대쪽으로 돈다. Home·End는 처음·끝 항목
   const handleMenuKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const items = Array.from(
       event.currentTarget.querySelectorAll<HTMLElement>('[role="menuitem"]'),
@@ -56,12 +55,12 @@ export default function TaskMoreMenu({ title, onEdit, onDelete }: TaskMoreMenuPr
         aria-expanded={isOpen}
         aria-controls={menuId}
         className={cn(
-          'flex h-[2.8rem] w-[2.8rem] items-center justify-center rounded-[0.6rem] text-gray-400 transition-colors hover:bg-gray-50 hover:text-black',
+          'flex h-[2.5rem] w-[2.5rem] items-center justify-center rounded-[0.6rem] text-gray-400 transition-colors hover:bg-gray-50 hover:text-black',
           isOpen && 'bg-gray-50 text-black',
         )}
         onClick={handleToggle}
       >
-        <IconMore aria-hidden className='h-[2rem] w-[2rem]' />
+        <IconMore />
       </IconButton>
       {isOpen && (
         <div

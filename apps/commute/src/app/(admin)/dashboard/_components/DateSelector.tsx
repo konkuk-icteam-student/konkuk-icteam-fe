@@ -1,22 +1,19 @@
 'use client';
 
 import { useId } from 'react';
-import { IconArrowDown } from '@konkuk-icteam-fe/design-system/assets';
-import { cn } from '@konkuk-icteam-fe/design-system/cn';
+import { IconCalendar } from '@konkuk-icteam-fe/design-system/assets';
 import { parseISO } from '@konkuk-icteam-fe/design-system/date';
 import { DatePicker } from '@konkuk-icteam-fe/design-system/ui';
 import { formatMonthDayWithWeekday } from '@/shared/utils/formatDate';
-import usePopover from '../../_hooks/usePopover';
+import usePopover from '../_hooks/usePopover';
 
 type DateSelectorProps = {
   selectedDateKey: string;
-  // 날짜 제목에 붙일 id. 카드 전체의 이름으로 쓴다
-  headingId: string;
   onSelect: (dateKey: string) => void;
 };
 
 // 누르면 달력이 열리는 날짜 제목
-export default function DateSelector({ selectedDateKey, headingId, onSelect }: DateSelectorProps) {
+export default function DateSelector({ selectedDateKey, onSelect }: DateSelectorProps) {
   const calendarId = useId();
   const { isOpen, areaRef, triggerRef, panelRef, handleToggle, handleClose } =
     usePopover<HTMLDivElement>();
@@ -34,19 +31,11 @@ export default function DateSelector({ selectedDateKey, headingId, onSelect }: D
         aria-expanded={isOpen}
         aria-controls={calendarId}
         aria-haspopup='dialog'
-        className='hover:text-blue flex min-w-[24rem] cursor-pointer items-center justify-center gap-[0.4rem] text-black'
+        className='flex items-center justify-center gap-[0.4rem]'
         onClick={handleToggle}
       >
-        <h2 id={headingId} className='title-20-bd'>
-          {formatMonthDayWithWeekday(selectedDateKey)}
-        </h2>
-        <IconArrowDown
-          aria-hidden
-          className={cn(
-            'h-[2rem] w-[2rem] text-gray-500 transition-transform duration-300',
-            isOpen && 'rotate-180',
-          )}
-        />
+        <IconCalendar />
+        <h2 className='title-20-bd'>{formatMonthDayWithWeekday(selectedDateKey)}</h2>
       </button>
       {isOpen && (
         <div
@@ -58,11 +47,9 @@ export default function DateSelector({ selectedDateKey, headingId, onSelect }: D
         >
           <DatePicker
             selectedDate={selectedDateKey}
-            // 다시 열 때 이번 달이 아니라 고른 날짜의 달을 보여 준다
             defaultViewDateMonth={parseISO(selectedDateKey)}
-            // 지난 날의 근태를 돌아보는 화면이라, 기본으로 막혀 있는 지난 날짜를 연다
             disablePastDates={false}
-            color='blue'
+            color='black'
             handleDateChangeAction={handleDateSelect}
           />
         </div>

@@ -13,3 +13,8 @@ export const PERIODS: {
   { period: 'MORNING', label: '오전', includesStart: (start) => start < NOON },
   { period: 'AFTERNOON', label: '오후', includesStart: (start) => start >= NOON },
 ];
+
+// 시간대 → 화면에 쓰는 글자 (오전·오후)
+export const PERIOD_LABEL = Object.fromEntries(
+  PERIODS.map(({ period, label }) => [period, label]),
+) as Record<TodoPeriod, string>;
