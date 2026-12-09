@@ -1,0 +1,78 @@
+import { Fragment } from 'react';
+import type { ScheduleCell, ScheduleCellWorker, ScheduleDay } from '../../_types/schedule';
+import Cell from './Cell';
+import { cn } from '@konkuk-icteam-fe/design-system/cn';
+import { CELL_CLASS_NAME } from './style';
+
+type GridProps = {
+  days: ScheduleDay[];
+  maxConcurrentWorkers: number;
+  // 찾은 학생
+  focusedUserId: number | null;
+  isEditMode: boolean;
+  onWorkerAdd: (cell: ScheduleCell, worker: ScheduleCellWorker) => void;
+  onWorkerRemove: (scheduleId: number) => void;
+};
+
+export default function Grid({
+  days,
+  maxConcurrentWorkers,
+  focusedUserId,
+  isEditMode,
+  onWorkerAdd,
+  onWorkerRemove,
+}: GridProps) {
+  const times = days[0]?.cells.map(({ start }) => start) ?? [];
+
+  return (
+    <div className='grid grid-cols-[4.8rem_repeat(5,minmax(0,1fr))] gap-[0.8rem]'>
+      <span aria-hidden />
+      {days.map(({ dateKey, weekday, dateLabel }) => (
+        <div key={dateKey} className='flex flex-col items-center gap-[0.2rem] pb-[0.4rem]'>
+          <span className='title-20-bd text-black'>{weekday}</span>
+          <span className='font-14-bd text-gray-400'>{dateLabel}</span>
+        </div>
+      ))}
+
+      {days.map(
+        ({ dateKey, isBlocked }, columnIndex) =>
+          isBlocked && (
+            <div
+              key={`blocked-${dateKey}`}
+              className={cn(
+                'rounded-[1.2rem]',
+                CELL_CLASS_NAME.DEFAULT,
+                CELL_CLASS_NAME.UNAVAILABLE,
+              )}
+              style={{ gridColumn: columnIndex + 2, gridRow: `2 / span ${times.length}` }}
+            />
+          ),
+      )}
+
+      {times.map((time, timeIndex) => (
+        <Fragment key={time}>
+          <span className='caption-12-md pt-[1rem] text-gray-400'>{time}</span>
+          {days.map(({ dateKey, cells, isBlocked, isEditable }) => {
+            const cell = cells[timeIndex];
+
+            // 막힌 날은 위에서 열 전체를 덮었으니 칸을 또 그리지 않는다 (그리면 칸이 옆 열로 밀린다)
+            if (isBlocked) return null;
+            if (!cell) return <div key={`${dateKey}-${time}`} />;
+
+            return (
+              <Cell
+                key={`${dateKey}-${time}`}
+                cell={cell}
+                maxConcurrentWorkers={maxConcurrentWorkers}
+                isEditMode={isEditMode && isEditable}
+                focusedUserId={focusedUserId}
+                onAdd={onWorkerAdd}
+                onRemove={onWorkerRemove}
+              />
+            );
+          })}
+        </Fragment>
+      ))}
+    </div>
+  );
+}

@@ -1,12 +1,13 @@
 import { parseISO } from '@konkuk-icteam-fe/design-system/date';
 import { IconClose } from '@konkuk-icteam-fe/design-system/assets';
 import { IconButton } from '@konkuk-icteam-fe/design-system/ui';
+
 import { toApiDate } from '@/app/(student)/_apis/common';
-import type { Member } from '../../_apis/members';
-import { getMemberWeekSchedule } from '../../_apis/workSchedules';
 import { convertTimeToMinutes, formatWorkDuration } from '@/shared/utils/time';
 import { formatMonthDayWithWeekday } from '@/shared/utils/formatDate';
-import { getWeekDays } from './utils/weekKey';
+import { getWeekDays } from '@/app/(admin)/_utils/weekKey';
+import { getMemberWeekSchedule } from '@/app/(admin)/_apis/workSchedules';
+import { Member } from '@/app/(admin)/_apis/members';
 
 type WorkerTimePanelProps = {
   member: Member;
@@ -15,8 +16,6 @@ type WorkerTimePanelProps = {
   onClose: () => void;
 };
 
-// 이름으로 찾은 근로학생의 이번 주 근무 시간 (특정 학생 시간표 빠른 조회 API). 날짜마다 이어진 근무와 길이,
-// 맨 위에 주 합계를 보여 준다. X를 누르면 찾기를 풀고 시간표 강조도 사라진다
 export default function WorkerTimePanel({ member, weekStartKey, onClose }: WorkerTimePanelProps) {
   const weekDays = getWeekDays(weekStartKey);
   const { days } = getMemberWeekSchedule({

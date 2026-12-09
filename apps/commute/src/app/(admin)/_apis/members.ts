@@ -23,3 +23,6 @@ export type SearchMembersResponse = {
  */
 export const searchMembers = ({ keyword }: SearchMembersRequest): SearchMembersResponse =>
   searchMembersMock(keyword);
+
+// 검색창(WorkerSearch)에 넘길 검색 함수. 검색어로 찾은 근로학생 목록만 돌려준다
+export const searchWorkers = (keyword: string) => searchMembers({ keyword }).members;

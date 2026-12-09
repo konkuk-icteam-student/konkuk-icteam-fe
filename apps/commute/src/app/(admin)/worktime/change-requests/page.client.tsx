@@ -11,7 +11,7 @@ import {
 import { ArrowButton } from '@/shared/ui';
 import type { WorkChangeRequest } from '../../_apis/workChangeRequests';
 import type { Member } from '../../_apis/members';
-import { getWeekStartKey, shiftWeek } from '../../_components/week-schedule/utils/weekKey';
+import { getWeekStartKey, shiftWeek } from '../../_utils/weekKey';
 import { getCurrentMonthKey, parseMonthKey, shiftMonthKey } from '../../_utils/monthKey';
 import RejectModal from './_components/RejectModal';
 import RequestTimeTablePanel from './_components/RequestTimeTablePanel';

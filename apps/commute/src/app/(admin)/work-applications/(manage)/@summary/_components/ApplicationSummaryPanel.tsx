@@ -1,7 +1,5 @@
 'use client';
 
-import Link from 'next/link';
-import { ROUTES } from '@/shared/constants/routes';
 import AdminPanel from '../../../../_layouts/AdminPanel';
 import useApplicationSummary from '../_hooks/useApplicationSummary';
 import SubmissionList from './SubmissionList';
@@ -13,19 +11,7 @@ export default function ApplicationSummaryPanel() {
 
   return (
     // 오른쪽 칸 높이는 왼쪽 열기 폼에 맞춘다. 학생이 많으면 목록 안에서 스크롤한다
-    <AdminPanel
-      title={`${month}월 근로신청 요약`}
-      className='flex h-full flex-col'
-      action={
-        // 화면 이동이라 링크로 두고, 모양만 디자인 시스템 Button(small·solid·blue)에 맞춘다
-        <Link
-          href={ROUTES.ADMIN_WORK_APPLICATIONS_TIMETABLE}
-          className='bg-blue text-black-1 caption-12-md inline-flex items-center justify-center rounded-[0.4rem] px-[1.2rem] py-[0.6rem]'
-        >
-          시간표 자세히보기
-        </Link>
-      }
-    >
+    <AdminPanel title={`${month}월 근로신청 요약`} className='flex h-full flex-col'>
       <div className='mx-[2.1rem] mb-[2rem] flex min-h-0 flex-1 flex-col gap-[1.2rem]'>
         {counts ? (
           <SubmissionList

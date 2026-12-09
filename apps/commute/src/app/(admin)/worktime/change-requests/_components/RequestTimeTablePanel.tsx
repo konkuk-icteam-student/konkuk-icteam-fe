@@ -11,14 +11,14 @@ import {
   TimeTable,
   type ChipTone,
   type SlotStatusLegendItem,
+  WorkerSearch,
 } from '@/shared/ui';
 import { SLOT_STATUS } from '@/shared/constants/slotStatus';
 import { checkHoliday } from '@/shared/utils/calendar';
 import { getWorkApplication } from '../../../_apis/workApplications';
-import type { Member } from '../../../_apis/members';
+import { searchWorkers, type Member } from '../../../_apis/members';
 import { getWorkSchedules } from '../../../_apis/workSchedules';
-import WorkerSearch from '../../../_components/week-schedule/WorkerSearch';
-import { formatWeekRange, getWeekDays } from '../../../_components/week-schedule/utils/weekKey';
+import { formatWeekRange, getWeekDays } from '../../../_utils/weekKey';
 import { formatMonthDayWithWeekday } from '@/shared/utils/formatDate';
 import { createSlotKeys } from '@/shared/utils/slot';
 import {
@@ -100,6 +100,7 @@ export default function RequestTimeTablePanel({
           <IconSearch aria-hidden className='h-[2.4rem] w-[2.4rem] shrink-0 text-gray-700' />
           <WorkerSearch
             placeholder='이름을 검색하세요.'
+            search={searchWorkers}
             onSelect={onWorkerSelect}
             className='flex-1'
             isTransparent
