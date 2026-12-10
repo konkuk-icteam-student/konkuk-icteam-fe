@@ -7,10 +7,10 @@ import type { AdminTodo } from '@/app/(admin)/_apis/todos';
 import { getWorkerChipTone } from '@/shared/utils/getWorkerChipTone';
 import type { TodoHandlers } from '../../_hooks/useTodos';
 import AssigneePicker from './AssigneePicker';
-import TaskMoreMenu from './TaskMoreMenu';
-import Edit from './Edit';
+import TodoMoreMenu from './TodoMoreMenu';
+import TodoTitleEditor from './TodoTitleEditor';
 
-type ToDoProps = {
+type TodoItemProps = {
   todo: AdminTodo;
   isDragging: boolean;
   onDragStart: () => void;
@@ -18,14 +18,20 @@ type ToDoProps = {
   handlers: TodoHandlers;
 };
 
-export default function ToDo({ todo, isDragging, onDragStart, onDragEnd, handlers }: ToDoProps) {
+export default function TodoItem({
+  todo,
+  isDragging,
+  onDragStart,
+  onDragEnd,
+  handlers,
+}: TodoItemProps) {
   const { todoId, title, isCompleted, startTime, assignees } = todo;
   const [mode, setMode] = useState<'view' | 'rename' | 'delete'>('view');
 
   if (mode === 'rename') {
     return (
       <li className='border-b border-gray-50 py-[0.5rem] last:border-b-0'>
-        <Edit
+        <TodoTitleEditor
           initialTitle={title}
           onSubmit={(nextTitle) => {
             handlers.handleRename(todoId, nextTitle);
@@ -78,7 +84,7 @@ export default function ToDo({ todo, isDragging, onDragStart, onDragEnd, handler
           )}
         </div>
         <AssigneePicker todo={todo} handlers={handlers} />
-        <TaskMoreMenu
+        <TodoMoreMenu
           title={title}
           onEdit={() => setMode('rename')}
           onDelete={() => setMode('delete')}

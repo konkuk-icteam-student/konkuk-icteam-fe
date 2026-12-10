@@ -12,6 +12,7 @@ type NoticePanelProps = {
 };
 
 export default function NoticePanel({ onNotify }: NoticePanelProps) {
+  //TODOS: GET notice API
   const { notices } = getNotices();
   const [isWriting, setIsWriting] = useState(false);
   const headingId = useId();

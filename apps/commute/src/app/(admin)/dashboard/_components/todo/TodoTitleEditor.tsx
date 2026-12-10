@@ -3,14 +3,18 @@
 import { useState } from 'react';
 import { Button, Input } from '@konkuk-icteam-fe/design-system/ui';
 
-type EditTaskProps = {
+type TodoTitleEditorProps = {
   initialTitle: string;
   onSubmit: (title: string) => void;
   onCancel: () => void;
 };
 
 // 업무 이름 수정
-export default function Edit({ initialTitle, onSubmit, onCancel }: EditTaskProps) {
+export default function TodoTitleEditor({
+  initialTitle,
+  onSubmit,
+  onCancel,
+}: TodoTitleEditorProps) {
   const [title, setTitle] = useState(initialTitle);
   const trimmedTitle = title.trim();
 

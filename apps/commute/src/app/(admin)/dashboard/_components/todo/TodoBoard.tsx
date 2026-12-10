@@ -1,17 +1,17 @@
 'use client';
 
 import { useId, useState } from 'react';
-import { PERIODS } from '@/app/(admin)/_constants/period';
+import { PERIODS } from '../../_constants/period';
 import useTodos from '../../_hooks/useTodos';
-import DragArea, { type DraggingTodo } from './DragArea';
+import TodoPeriodArea, { type DraggingTodo } from './TodoPeriodArea';
 
-type TaskProps = {
-  selectedDateKey: string;
+type TodoBoardProps = {
+  selectedDate: Date;
   onNotify: (message: string) => void;
 };
 
-export default function Task({ selectedDateKey, onNotify }: TaskProps) {
-  const { todosByPeriod, handlers } = useTodos(selectedDateKey, onNotify);
+export default function TodoBoard({ selectedDate, onNotify }: TodoBoardProps) {
+  const { todosByPeriod, handlers } = useTodos(selectedDate, onNotify);
 
   const [dragging, setDragging] = useState<DraggingTodo | null>(null);
   const headingId = useId();
@@ -22,7 +22,7 @@ export default function Task({ selectedDateKey, onNotify }: TaskProps) {
         업무 할당
       </h2>
       {PERIODS.map(({ period }) => (
-        <DragArea
+        <TodoPeriodArea
           key={period}
           period={period}
           todos={todosByPeriod[period]}

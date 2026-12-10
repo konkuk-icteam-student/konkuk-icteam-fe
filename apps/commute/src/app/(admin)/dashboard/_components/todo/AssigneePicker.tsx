@@ -1,11 +1,10 @@
 'use client';
 
-import { Button, Dropdown, IconButton } from '@konkuk-icteam-fe/design-system/ui';
+import { Dropdown, IconButton } from '@konkuk-icteam-fe/design-system/ui';
 import { IconAdd } from '@konkuk-icteam-fe/design-system/assets';
 import { cn } from '@konkuk-icteam-fe/design-system/cn';
-import type { TimeString } from '@/app/(student)/_apis/common';
 import type { AdminTodo } from '@/app/(admin)/_apis/todos';
-import type { TodoHandlers } from '../../_hooks/useTodos';
+import type { TodoAssignment, TodoHandlers } from '../../_hooks/useTodos';
 import usePopover from '../../_hooks/usePopover';
 
 type AssigneePickerProps = {
@@ -20,29 +19,31 @@ export default function AssigneePicker({ todo, handlers }: AssigneePickerProps) 
 
   const { getStartTimes, getCandidates, handleAssign } = handlers;
   // 고른 시작 시각에 근무하는 사람만 맡길 수 있다
-  const candidates = isOpen && startTime ? getCandidates(todoId, startTime) : [];
+  const candidates = isOpen && startTime ? getCandidates({ todoId, startTime }) : [];
   const startTimes = getStartTimes(period);
 
   // 시작 시각을 바꾸면 새 시각에 근무하지 않는 사람은 뺀다
-  const handleStartChange = (nextStartTime: TimeString) => {
-    const availableIds = getCandidates(todoId, nextStartTime).map(({ memberId }) => memberId);
-    handleAssign(
-      todoId,
-      nextStartTime,
-      memberIds.filter((memberId) => availableIds.includes(memberId)),
+  const handleStartChange = (nextStartTime: TodoAssignment['startTime']) => {
+    const availableIds = getCandidates({ todoId, startTime: nextStartTime }).map(
+      ({ memberId }) => memberId,
     );
+    handleAssign({
+      todoId,
+      startTime: nextStartTime,
+      memberIds: memberIds.filter((memberId) => availableIds.includes(memberId)),
+    });
   };
 
   const handleMemberToggle = (memberId: number) => {
     if (!startTime) return;
 
-    handleAssign(
+    handleAssign({
       todoId,
       startTime,
-      memberIds.includes(memberId)
+      memberIds: memberIds.includes(memberId)
         ? memberIds.filter((id) => id !== memberId)
         : [...memberIds, memberId],
-    );
+    });
   };
 
   return (

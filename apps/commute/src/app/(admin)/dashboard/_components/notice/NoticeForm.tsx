@@ -1,6 +1,5 @@
 'use client';
 
-import { useId } from 'react';
 import { Button, ConfirmModal, Input, Message, Textarea } from '@konkuk-icteam-fe/design-system/ui';
 import DateRangeField from '../../../_components/DateRangeField';
 import useNoticeForm from '../../_hooks/useNoticeForm';
@@ -11,9 +10,8 @@ type NoticeFormProps = {
 };
 
 export default function NoticeForm({ onNotify, onClose }: NoticeFormProps) {
-  const errorIdPrefix = useId();
-  const { compatibleState, compatibleHandlers } = useNoticeForm(onNotify, onClose);
-  const { values, errors, isValid, isConfirmOpen } = compatibleState;
+  const { formState, handlers } = useNoticeForm(onNotify, onClose);
+  const { values, errors, isValid, isConfirmOpen } = formState;
   const {
     handleTitleChange,
     handlePeriodChange,
@@ -21,7 +19,7 @@ export default function NoticeForm({ onNotify, onClose }: NoticeFormProps) {
     handleNoticeSubmit,
     handleConfirmOpenChange,
     handleRegisterConfirm,
-  } = compatibleHandlers;
+  } = handlers;
 
   return (
     <form
@@ -36,11 +34,10 @@ export default function NoticeForm({ onNotify, onClose }: NoticeFormProps) {
           autoFocus
           hasError={errors.title !== undefined}
           aria-invalid={errors.title !== undefined}
-          aria-describedby={`${errorIdPrefix}-title`}
           onChange={handleTitleChange}
           value={values.title}
         />
-        <Message id={`${errorIdPrefix}-title`} message={errors.title} variant='error' />
+        <Message id='notice-title-error' message={errors.title} variant='error' />
       </label>
       <div className='flex flex-col gap-[0.6rem]'>
         <span className='font-14-bd text-black'>게시 기간</span>
@@ -51,7 +48,7 @@ export default function NoticeForm({ onNotify, onClose }: NoticeFormProps) {
           disablePastDates
           onChange={handlePeriodChange}
         />
-        <Message id={`${errorIdPrefix}-period`} message={errors.period} variant='error' />
+        <Message id='notice-period-error' message={errors.period} variant='error' />
       </div>
       <label className='flex flex-col gap-[0.6rem]'>
         <span className='font-14-bd text-black'>내용</span>
@@ -61,11 +58,10 @@ export default function NoticeForm({ onNotify, onClose }: NoticeFormProps) {
           className='resize-none'
           hasError={errors.content !== undefined}
           aria-invalid={errors.content !== undefined}
-          aria-describedby={`${errorIdPrefix}-content`}
           onChange={handleContentChange}
           value={values.content}
         />
-        <Message id={`${errorIdPrefix}-content`} message={errors.content} variant='error' />
+        <Message id='notice-content-error' message={errors.content} variant='error' />
       </label>
       <div className='flex gap-[0.6rem]'>
         <Button type='button' size='medium' tone='subtle_2' color='gray' onClick={onClose}>

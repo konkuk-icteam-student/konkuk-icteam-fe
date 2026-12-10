@@ -1,32 +1,29 @@
 'use client';
 
-import { useToast } from '@/shared/hooks/useToast';
-import DateBoard from './_components/schedule/Schedule';
-import NoticePanel from './_components/notice/NoticePanel';
-import { getAttendanceSummary } from '../_apis/attendances';
-import useCurrentTime from '@/shared/hooks/useCurrentTime';
-import RequestNoticeCard from './_components/RequestNoticeCard';
 import { useState } from 'react';
-import { toISO } from '@konkuk-icteam-fe/design-system/date';
-import DateSelector from './_components/DateSelector';
-import Task from './_components/task/Task';
+import { parseISO, toISO } from '@konkuk-icteam-fe/design-system/date';
+import useCurrentTime from '@/shared/hooks/useCurrentTime';
+import { useToast } from '@/shared/hooks/useToast';
+import { getAttendanceSummary } from '../_apis/attendances';
+import { DateSelector, NoticePanel, RequestNoticeCard, Schedule, TodoBoard } from './_components';
 
 // 관리자 메인 대시보드
 export default function PageClient() {
   const { showToast, toast } = useToast();
   const currentTime = useCurrentTime();
   const { pendingChangeRequestCount } = getAttendanceSummary({ date: currentTime });
-  const [selectedDateKey, setSelectedDateKey] = useState(() => toISO(new Date()));
+  // 오늘 0시
+  const [selectedDate, setSelectedDate] = useState(() => parseISO(toISO(new Date())));
 
   return (
     <div className='flex w-full flex-col gap-[2.4rem]'>
       <header className='flex w-full justify-between'>
-        <DateSelector selectedDateKey={selectedDateKey} onSelect={setSelectedDateKey} />
+        <DateSelector selectedDate={selectedDate} onSelect={setSelectedDate} />
         <RequestNoticeCard count={pendingChangeRequestCount} />
       </header>
       <div className='flex w-full gap-[1.6rem]'>
-        <DateBoard selectedDateKey={selectedDateKey} />
-        <Task selectedDateKey={selectedDateKey} onNotify={showToast} />
+        <Schedule selectedDate={selectedDate} />
+        <TodoBoard selectedDate={selectedDate} onNotify={showToast} />
       </div>
 
       <NoticePanel onNotify={showToast} />

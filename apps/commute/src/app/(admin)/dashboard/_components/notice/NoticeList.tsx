@@ -3,8 +3,8 @@
 import { useState } from 'react';
 import { IconTrash } from '@konkuk-icteam-fe/design-system/assets';
 import { ConfirmModal, IconButton, StateChip } from '@konkuk-icteam-fe/design-system/ui';
-import { deleteNotice, type Notice } from '../../../_apis/notices';
 import { formatDateRange } from '@/shared/utils/formatDate';
+import { type Notice } from '../../../_apis/notices';
 
 type NoticeListProps = {
   notices: Notice[];
@@ -20,7 +20,7 @@ export default function NoticeList({ notices, onNotify }: NoticeListProps) {
 
   const handleDeleteConfirm = () => {
     if (!deletingNotice) return;
-    deleteNotice({ noticeId: deletingNotice.noticeId });
+    //TODOS: notice API
     setDeletingNotice(null);
     onNotify('공지사항을 삭제했어요.');
   };

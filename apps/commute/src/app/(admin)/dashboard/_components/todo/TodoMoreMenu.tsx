@@ -6,14 +6,14 @@ import { cn } from '@konkuk-icteam-fe/design-system/cn';
 import { IconButton } from '@konkuk-icteam-fe/design-system/ui';
 import usePopover from '../../_hooks/usePopover';
 
-type TaskMoreMenuProps = {
+type TodoMoreMenuProps = {
   title: string;
   onEdit: () => void;
   onDelete: () => void;
 };
 
 // 업무 줄 끝의 ⋯ 버튼. 수정·삭제 메뉴
-export default function TaskMoreButton({ title, onEdit, onDelete }: TaskMoreMenuProps) {
+export default function TodoMoreMenu({ title, onEdit, onDelete }: TodoMoreMenuProps) {
   const menuId = useId();
   const { isOpen, areaRef, triggerRef, panelRef, handleToggle, handleClose } =
     usePopover<HTMLDivElement>();

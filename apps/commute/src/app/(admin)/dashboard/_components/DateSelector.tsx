@@ -2,24 +2,25 @@
 
 import { useId } from 'react';
 import { IconCalendar } from '@konkuk-icteam-fe/design-system/assets';
-import { parseISO } from '@konkuk-icteam-fe/design-system/date';
+import { parseISO, toISO } from '@konkuk-icteam-fe/design-system/date';
 import { DatePicker } from '@konkuk-icteam-fe/design-system/ui';
 import { formatMonthDayWithWeekday } from '@/shared/utils/formatDate';
 import usePopover from '../_hooks/usePopover';
 
 type DateSelectorProps = {
-  selectedDateKey: string;
-  onSelect: (dateKey: string) => void;
+  selectedDate: Date;
+  onSelect: (date: Date) => void;
 };
 
 // 누르면 달력이 열리는 날짜 제목
-export default function DateSelector({ selectedDateKey, onSelect }: DateSelectorProps) {
+export default function DateSelector({ selectedDate, onSelect }: DateSelectorProps) {
   const calendarId = useId();
   const { isOpen, areaRef, triggerRef, panelRef, handleToggle, handleClose } =
     usePopover<HTMLDivElement>();
 
+  // DatePicker와는 yyyy-MM-dd 글자로 주고받는다
   const handleDateSelect = (dateKey: string) => {
-    onSelect(dateKey);
+    onSelect(parseISO(dateKey));
     handleClose();
   };
 
@@ -35,7 +36,7 @@ export default function DateSelector({ selectedDateKey, onSelect }: DateSelector
         onClick={handleToggle}
       >
         <IconCalendar />
-        <h2 className='title-20-bd'>{formatMonthDayWithWeekday(selectedDateKey)}</h2>
+        <h2 className='title-20-bd'>{formatMonthDayWithWeekday(selectedDate)}</h2>
       </button>
       {isOpen && (
         <div
@@ -46,8 +47,8 @@ export default function DateSelector({ selectedDateKey, onSelect }: DateSelector
           className='bg-black-1 animate-nav-rise absolute top-[calc(100%+1.2rem)] left-1/2 z-30 w-[36rem] -translate-x-1/2 rounded-[1.2rem] p-[1.2rem] shadow-[0_0_12px_0_rgba(69,66,90,0.14)] motion-reduce:animate-none'
         >
           <DatePicker
-            selectedDate={selectedDateKey}
-            defaultViewDateMonth={parseISO(selectedDateKey)}
+            selectedDate={toISO(selectedDate)}
+            defaultViewDateMonth={selectedDate}
             disablePastDates={false}
             color='black'
             handleDateChangeAction={handleDateSelect}

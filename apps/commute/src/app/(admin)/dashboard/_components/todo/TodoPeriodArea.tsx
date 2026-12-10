@@ -2,14 +2,13 @@
 
 import { cn } from '@konkuk-icteam-fe/design-system/cn';
 import type { AdminTodo, TodoPeriod } from '@/app/(admin)/_apis/todos';
-import { PERIOD_LABEL } from '@/app/(admin)/_constants/period';
+import { PERIOD_LABEL } from '../../_constants/period';
 import type { TodoHandlers } from '../../_hooks/useTodos';
-
-import ToDo from './ToDo';
+import TodoItem from './TodoItem';
 
 export type DraggingTodo = Pick<AdminTodo, 'todoId' | 'period'>;
 
-type DragAreaProps = {
+type TodoPeriodAreaProps = {
   period: TodoPeriod;
   todos: AdminTodo[];
   dragging: DraggingTodo | null;
@@ -17,13 +16,13 @@ type DragAreaProps = {
   handlers: TodoHandlers;
 };
 
-export default function DragArea({
+export default function TodoPeriodArea({
   period,
   todos,
   dragging,
   onDraggingChange,
   handlers,
-}: DragAreaProps) {
+}: TodoPeriodAreaProps) {
   const isDropTarget = dragging !== null && dragging.period !== period;
   const label = PERIOD_LABEL[period];
 
@@ -48,7 +47,7 @@ export default function DragArea({
       {todos.length > 0 ? (
         <ul className='flex flex-col'>
           {todos.map((todo) => (
-            <ToDo
+            <TodoItem
               key={todo.todoId}
               todo={todo}
               isDragging={dragging?.todoId === todo.todoId}
