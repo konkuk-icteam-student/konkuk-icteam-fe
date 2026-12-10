@@ -1,10 +1,10 @@
 import { Fragment } from 'react';
-import type { ScheduleCell, ScheduleCellWorker, ScheduleDay } from '../../_types/schedule';
-import Cell from './Cell';
 import { cn } from '@konkuk-icteam-fe/design-system/cn';
-import { CELL_CLASS_NAME } from './style';
+import type { ScheduleCell, ScheduleCellWorker, ScheduleDay } from '../../_types/schedule';
+import WeekScheduleCell from './WeekScheduleCell';
+import CELL_CLASS_NAME from './style';
 
-type GridProps = {
+type WeekScheduleGridProps = {
   days: ScheduleDay[];
   maxConcurrentWorkers: number;
   // 찾은 학생
@@ -14,14 +14,15 @@ type GridProps = {
   onWorkerRemove: (scheduleId: number) => void;
 };
 
-export default function Grid({
+// 월~금 30분 칸 근무 시간표
+export default function WeekScheduleGrid({
   days,
   maxConcurrentWorkers,
   focusedUserId,
   isEditMode,
   onWorkerAdd,
   onWorkerRemove,
-}: GridProps) {
+}: WeekScheduleGridProps) {
   const times = days[0]?.cells.map(({ start }) => start) ?? [];
 
   return (
@@ -60,7 +61,7 @@ export default function Grid({
             if (!cell) return <div key={`${dateKey}-${time}`} />;
 
             return (
-              <Cell
+              <WeekScheduleCell
                 key={`${dateKey}-${time}`}
                 cell={cell}
                 maxConcurrentWorkers={maxConcurrentWorkers}

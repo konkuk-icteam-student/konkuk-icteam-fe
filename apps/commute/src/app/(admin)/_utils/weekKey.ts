@@ -41,16 +41,25 @@ export const getWeekDays = (weekStartKey: string): WeekDay[] =>
   }));
 
 /**
+ * 주의 평일 기간(월~금)을 얻습니다. 주 단위 API 요청에 씁니다.
+ * @param weekStartKey 주의 월요일 (YYYY-MM-DD)
+ * @returns 월요일과 금요일
+ * @example getWeekRange('2026-10-19'); // { startDate: 2026-10-19, endDate: 2026-10-23 }
+ */
+export const getWeekRange = (weekStartKey: string) => {
+  const startDate = parseISO(weekStartKey);
+
+  return { startDate, endDate: getWeekdayDates(startDate).at(-1) ?? startDate };
+};
+
+/**
  * 주를 "MM.DD - MM.DD"로 보여 줍니다.
  * @param weekStartKey 주의 월요일 (YYYY-MM-DD)
  * @returns 월요일부터 금요일까지의 글자
  * @example formatWeekRange('2026-10-19'); // '10.19 - 10.23'
  */
 export const formatWeekRange = (weekStartKey: string) => {
-  const days = getWeekDays(weekStartKey);
+  const { startDate, endDate } = getWeekRange(weekStartKey);
 
-  return formatDateRange(
-    days[0]?.dateKey ?? weekStartKey,
-    days[days.length - 1]?.dateKey ?? weekStartKey,
-  );
+  return formatDateRange(startDate, endDate);
 };

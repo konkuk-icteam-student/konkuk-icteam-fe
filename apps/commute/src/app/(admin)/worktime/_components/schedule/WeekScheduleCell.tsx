@@ -5,13 +5,13 @@ import { IconAdd } from '@konkuk-icteam-fe/design-system/assets';
 import { cn } from '@konkuk-icteam-fe/design-system/cn';
 import { IconButton, TagChip } from '@konkuk-icteam-fe/design-system/ui';
 
-import type { ScheduleCell, ScheduleCellWorker } from '../../_types/schedule';
-import { CELL_CLASS_NAME } from './style';
 import { WorkerSearch } from '@/shared/ui';
-import { searchWorkers } from '../../../_apis/members';
 import { getWorkerChipTone } from '@/shared/utils/getWorkerChipTone';
+import { searchWorkers } from '../../../_apis/members';
+import type { ScheduleCell, ScheduleCellWorker } from '../../_types/schedule';
+import CELL_CLASS_NAME from './style';
 
-type CellProps = {
+type WeekScheduleCellProps = {
   cell: ScheduleCell;
   maxConcurrentWorkers: number;
   isEditMode: boolean;
@@ -21,14 +21,14 @@ type CellProps = {
 };
 
 // 근무 칸 하나.
-export default function Cell({
+export default function WeekScheduleCell({
   cell,
   maxConcurrentWorkers,
   isEditMode,
   focusedUserId,
   onAdd,
   onRemove,
-}: CellProps) {
+}: WeekScheduleCellProps) {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
 

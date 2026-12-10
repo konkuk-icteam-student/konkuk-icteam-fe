@@ -7,7 +7,7 @@ import { formatNumber } from '@konkuk-icteam-fe/design-system/date';
  * @returns YYYY-MM
  * @example createMonthKey(2026, 10); // '2026-10'
  */
-export const createMonthKey = (year: number, month: number) => `${year}-${formatNumber(month)}`;
+const createMonthKey = (year: number, month: number) => `${year}-${formatNumber(month)}`;
 
 /**
  * 이번 달 년·월 키를 얻습니다.
@@ -43,3 +43,11 @@ export const shiftMonthKey = (monthKey: string, delta: number) => {
 
   return createMonthKey(date.getFullYear(), date.getMonth() + 1);
 };
+
+/**
+ * 날짜 키에서 그 날이 든 달의 년·월 키를 얻습니다.
+ * @param dateKey YYYY-MM-DD
+ * @returns YYYY-MM
+ * @example toMonthKey('2026-10-19'); // '2026-10'
+ */
+export const toMonthKey = (dateKey: string) => dateKey.slice(0, 7);

@@ -1,24 +1,19 @@
 'use client';
 
 import { useState } from 'react';
-import { Toggle } from '@konkuk-icteam-fe/design-system/ui';
-import { formatMonthDay } from '@/shared/utils/formatDate';
-
-import { useScheduleWeek } from './_hooks/useScheduleWeek';
-import Grid from './_components/schedule/Grid';
-import Header from './_components/schedule/Header';
-import WorkerTimePanel from './_components/WorkerTimePanel';
 import { IconFilter } from '@konkuk-icteam-fe/design-system/assets';
+import { Toggle } from '@konkuk-icteam-fe/design-system/ui';
 import { WorkerSearch } from '@/shared/ui';
-import { searchWorkers, type Member } from '@/app/(admin)/_apis/members';
+import { formatMonthDay } from '@/shared/utils/formatDate';
+import { WeekNavigator, WeekScheduleGrid, WorkerTimePanel } from './_components';
+import useScheduleWeek from './_hooks/useScheduleWeek';
+import { searchWorkers, type Member } from '../_apis/members';
 
 export default function PageClient() {
   const [isEditMode, setIsEditMode] = useState(false);
   const [filteredWorker, setFilteredWorker] = useState<Member | null>(null);
   const {
-    weekStartKey,
-    canMoveNext,
-    handleWeekMove,
+    weekNavigation,
     days,
     maxConcurrentWorkers,
     nextMonthApplication,
@@ -30,11 +25,7 @@ export default function PageClient() {
     <>
       <section className='bg-black-1 flex flex-col gap-[2rem] rounded-[1.2rem] border border-gray-50 p-[2.4rem]'>
         <div className='flex items-center justify-between gap-[1.6rem]'>
-          <Header
-            weekStartKey={weekStartKey}
-            canMoveNext={canMoveNext}
-            handleWeekMove={handleWeekMove}
-          />
+          <WeekNavigator {...weekNavigation} />
           <Toggle
             checked={isEditMode}
             label='편집하기'
@@ -48,7 +39,7 @@ export default function PageClient() {
           </p>
         )}
 
-        <Grid
+        <WeekScheduleGrid
           days={days}
           maxConcurrentWorkers={maxConcurrentWorkers}
           focusedUserId={filteredWorker?.memberId ?? null}
@@ -71,7 +62,7 @@ export default function PageClient() {
         {filteredWorker && (
           <WorkerTimePanel
             member={filteredWorker}
-            weekStartKey={weekStartKey}
+            weekStartKey={weekNavigation.weekStartKey}
             onClose={() => setFilteredWorker(null)}
           />
         )}

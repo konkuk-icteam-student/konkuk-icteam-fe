@@ -1,13 +1,11 @@
-import { parseISO } from '@konkuk-icteam-fe/design-system/date';
+import { toISO } from '@konkuk-icteam-fe/design-system/date';
 import { IconClose } from '@konkuk-icteam-fe/design-system/assets';
 import { IconButton } from '@konkuk-icteam-fe/design-system/ui';
-
-import { toApiDate } from '@/app/(student)/_apis/common';
-import { convertTimeToMinutes, formatWorkDuration } from '@/shared/utils/time';
 import { formatMonthDayWithWeekday } from '@/shared/utils/formatDate';
-import { getWeekDays } from '@/app/(admin)/_utils/weekKey';
-import { getMemberWeekSchedule } from '@/app/(admin)/_apis/workSchedules';
-import { Member } from '@/app/(admin)/_apis/members';
+import { convertTimeToMinutes, formatWorkDuration } from '@/shared/utils/time';
+import type { Member } from '../../_apis/members';
+import { getMemberWeekSchedule } from '../../_apis/workSchedules';
+import { getWeekRange } from '../../_utils/weekKey';
 
 type WorkerTimePanelProps = {
   member: Member;
@@ -17,15 +15,13 @@ type WorkerTimePanelProps = {
 };
 
 export default function WorkerTimePanel({ member, weekStartKey, onClose }: WorkerTimePanelProps) {
-  const weekDays = getWeekDays(weekStartKey);
   const { days } = getMemberWeekSchedule({
     memberId: member.memberId,
-    startDate: parseISO(weekStartKey),
-    endDate: parseISO(weekDays.at(-1)?.dateKey ?? weekStartKey),
+    ...getWeekRange(weekStartKey),
   });
   const ranges = days.flatMap(({ date, slots }) =>
     slots.map(({ start, end }) => ({
-      dateKey: toApiDate(date),
+      dateKey: toISO(date),
       start,
       end,
       minutes: convertTimeToMinutes(end) - convertTimeToMinutes(start),
