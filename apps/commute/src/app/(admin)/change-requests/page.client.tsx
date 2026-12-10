@@ -9,14 +9,14 @@ import {
   WORK_CHANGE_REQUEST_STATUS_THEME,
 } from '@/shared/constants/workChangeRequestStatus';
 import { ArrowButton } from '@/shared/ui';
-import type { WorkChangeRequest } from '../../_apis/workChangeRequests';
-import type { Member } from '../../_apis/members';
-import { getWeekStartKey, shiftWeek } from '../../_utils/weekKey';
-import { getCurrentMonthKey, parseMonthKey, shiftMonthKey } from '../../_utils/monthKey';
+import type { WorkChangeRequest } from '../_apis/workChangeRequests';
+import type { Member } from '../_apis/members';
+import { getWeekStartKey, shiftWeek } from '../_utils/weekKey';
+import { getCurrentMonthKey, parseMonthKey, shiftMonthKey } from '../_utils/monthKey';
 import RejectModal from './_components/RejectModal';
 import RequestTimeTablePanel from './_components/RequestTimeTablePanel';
 import StatusFilterTabs from './_components/StatusFilterTabs';
-import { STATUS_FILTER_ALL, type StatusFilter } from './_utils/statusFilter';
+import { STATUS_FILTER_ALL, type StatusFilter } from '../_utils/workChangeRequestFilter';
 import WorkChangeRequestCard from './_components/WorkChangeRequestCard';
 import { useWorkChangeRequests } from './_hooks/useWorkChangeRequests';
 

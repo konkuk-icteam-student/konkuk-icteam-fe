@@ -3,10 +3,7 @@
 import Link from 'next/link';
 import { IconArrowRight, IconInfo } from '@konkuk-icteam-fe/design-system/assets';
 import { WORK_CHANGE_REQUEST_STATUS } from '@/shared/constants/workChangeRequestStatus';
-import {
-  createStatusFilterHref,
-  STATUS_FILTER_ALL,
-} from '../../worktime/change-requests/_utils/statusFilter';
+import { createStatusFilterHref, STATUS_FILTER_ALL } from '../../_utils/workChangeRequestFilter';
 
 type RequestNoticeCardProps = {
   count: number;

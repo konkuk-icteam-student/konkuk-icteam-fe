@@ -15,7 +15,7 @@ export const ROUTES = {
   // 관리자 화면 ((admin) 그룹). 주소에 /admin을 붙이지 않는다
   ADMIN_HOME: '/dashboard',
   ADMIN_WORKTIME: '/worktime',
-  ADMIN_WORKTIME_CHANGE_REQUESTS: '/worktime/change-requests',
+  ADMIN_CHANGE_REQUESTS: '/change-requests',
   ADMIN_WORK_APPLICATIONS: '/work-applications',
   // 신청 받는 달의 근로신청 시간표. 근로시간 관리 시간표를 신청 달만 보이게 띄운다
   ADMIN_WORK_APPLICATIONS_TIMETABLE: '/work-applications/timetable',

@@ -2,7 +2,7 @@ import { cn } from '@konkuk-icteam-fe/design-system/cn';
 import { toISO } from '@konkuk-icteam-fe/design-system/date';
 import { Button, StateChip } from '@konkuk-icteam-fe/design-system/ui';
 import type { WorkTimeRange } from '@/app/(student)/_apis/common';
-import type { WorkChangeRequest } from '../../../_apis/workChangeRequests';
+import type { WorkChangeRequest } from '../../_apis/workChangeRequests';
 import {
   WORK_CHANGE_REQUEST_STATUS,
   WORK_CHANGE_REQUEST_STATUS_THEME,

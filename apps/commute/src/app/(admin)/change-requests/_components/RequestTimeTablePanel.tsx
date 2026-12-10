@@ -15,10 +15,10 @@ import {
 } from '@/shared/ui';
 import { SLOT_STATUS } from '@/shared/constants/slotStatus';
 import { checkHoliday } from '@/shared/utils/calendar';
-import { getWorkApplication } from '../../../_apis/workApplications';
-import { searchWorkers, type Member } from '../../../_apis/members';
-import { getWorkSchedules } from '../../../_apis/workSchedules';
-import { formatWeekRange, getWeekDays } from '../../../_utils/weekKey';
+import { getWorkApplication } from '../../_apis/workApplications';
+import { searchWorkers, type Member } from '../../_apis/members';
+import { getWorkSchedules } from '../../_apis/workSchedules';
+import { formatWeekRange, getWeekDays } from '../../_utils/weekKey';
 import { formatMonthDayWithWeekday } from '@/shared/utils/formatDate';
 import { createSlotKeys } from '@/shared/utils/slot';
 import {

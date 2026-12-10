@@ -28,7 +28,7 @@ export const parseStatusFilter = (value: unknown): StatusFilter =>
  * 처리 상태 탭을 연 근무 변경 요청 화면 주소를 만듭니다.
  * @param filter 열 처리 상태 탭
  * @returns 근무 변경 요청 화면 주소
- * @example createStatusFilterHref(WORK_CHANGE_REQUEST_STATUS.PENDING); // '/worktime/change-requests?status=CS01'
+ * @example createStatusFilterHref(WORK_CHANGE_REQUEST_STATUS.PENDING); // '/change-requests?status=CS01'
  */
 export const createStatusFilterHref = (filter: StatusFilter) =>
-  `${ROUTES.ADMIN_WORKTIME_CHANGE_REQUESTS}?status=${filter}`;
+  `${ROUTES.ADMIN_CHANGE_REQUESTS}?status=${filter}`;

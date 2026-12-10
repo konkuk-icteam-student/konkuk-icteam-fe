@@ -4,12 +4,12 @@ import {
   WORK_CHANGE_REQUEST_STATUS,
   WORK_CHANGE_REQUEST_STATUS_THEME,
 } from '@/shared/constants/workChangeRequestStatus';
-import type { WorkChangeRequestSummary } from '../../../_apis/workChangeRequests';
+import type { WorkChangeRequestSummary } from '../../_apis/workChangeRequests';
 import {
   createStatusFilterHref,
   STATUS_FILTER_ALL,
   type StatusFilter,
-} from '../_utils/statusFilter';
+} from '../../_utils/workChangeRequestFilter';
 
 // 탭마다 보여 줄 건수는 응답 summary의 어느 값인지
 const STATUS_FILTERS: {

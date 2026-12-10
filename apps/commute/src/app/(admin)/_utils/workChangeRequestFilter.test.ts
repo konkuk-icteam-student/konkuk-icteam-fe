@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseStatusFilter } from './statusFilter';
+import { parseStatusFilter } from './workChangeRequestFilter';
 
 describe('parseStatusFilter', () => {
   it('알맞은 상태 코드는 그대로, 모르는 값은 전체로 바꾼다', () => {

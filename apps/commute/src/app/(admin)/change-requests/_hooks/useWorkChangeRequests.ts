@@ -1,6 +1,6 @@
 import { useReducer } from 'react';
 import { WORK_CHANGE_REQUEST_STATUS } from '@/shared/constants/workChangeRequestStatus';
-import { getWorkChangeRequests, updateWorkChangeRequest } from '../../../_apis/workChangeRequests';
+import { getWorkChangeRequests, updateWorkChangeRequest } from '../../_apis/workChangeRequests';
 
 // 한 달치 근무 변경 요청과 승인·반려 처리. 처리하면 바로 저장하고 다시 불러온다
 export const useWorkChangeRequests = (year: number, month: number) => {
