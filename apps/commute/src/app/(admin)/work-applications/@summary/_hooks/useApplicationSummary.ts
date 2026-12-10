@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { getWorkApplicationSummary } from '../../../../_apis/workApplications';
+import { getWorkApplicationSummary } from '../../../_apis/workApplications';
 import { useWorkApplication } from '../../_components/WorkApplicationProvider';
 import {
   createSortedSubmissions,

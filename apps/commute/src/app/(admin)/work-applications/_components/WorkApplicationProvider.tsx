@@ -7,7 +7,7 @@ import {
   getWorkApplication,
   type GetWorkApplicationResponse,
   type YearMonth,
-} from '../../../_apis/workApplications';
+} from '../../_apis/workApplications';
 
 type WorkApplicationValue = {
   // 이 화면이 다루는 달. 처음 그릴 때의 다음 달로 고정해서, 자정을 넘겨도 모든 슬롯이 같은 달을 쓴다

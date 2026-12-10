@@ -5,7 +5,7 @@ import { parseISO, toISO } from '@konkuk-icteam-fe/design-system/date';
 import { Button, DatePicker, TagChip } from '@konkuk-icteam-fe/design-system/ui';
 import { formatMonthDay } from '@/shared/utils/formatDate';
 import type { TimeRange } from '@/shared/utils/time';
-import type { GetWorkApplicationRequest } from '../../../../_apis/workApplications';
+import type { GetWorkApplicationRequest } from '../../../_apis/workApplications';
 import { getNonWorkingDates } from '../_utils/date';
 import { createAddedTimeRanges } from '../_utils/time';
 import AddTimeRangePopover from './AddTimeRangePopover';

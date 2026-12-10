@@ -2,10 +2,7 @@ import { cn } from '@konkuk-icteam-fe/design-system/cn';
 import { StateChip } from '@konkuk-icteam-fe/design-system/ui';
 import { formatMonthDayTime } from '@/shared/utils/formatDate';
 import { formatWorkDuration } from '@/shared/utils/time';
-import type {
-  SubmissionStatus,
-  WorkApplicationSubmission,
-} from '../../../../_apis/workApplications';
+import type { SubmissionStatus, WorkApplicationSubmission } from '../../../_apis/workApplications';
 
 type SubmissionCardProps = Omit<WorkApplicationSubmission, 'memberId' | 'grade'>;
 

@@ -1,5 +1,5 @@
 import { Dropdown } from '@konkuk-icteam-fe/design-system/ui';
-import type { WorkApplicationSubmission } from '../../../../_apis/workApplications';
+import type { WorkApplicationSubmission } from '../../../_apis/workApplications';
 import type { SubmissionCounts } from '../_utils/submission';
 import SubmissionCard from './SubmissionCard';
 

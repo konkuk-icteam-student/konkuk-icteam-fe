@@ -1,4 +1,4 @@
-import type { WorkApplicationSettings } from '../../../../_apis/workApplications';
+import type { WorkApplicationSettings } from '../../../_apis/workApplications';
 import { toISO } from '@konkuk-icteam-fe/design-system/date';
 import { convertDateToTime, MINUTES_PER_HOUR } from '@/shared/utils/time';
 import type { WorkApplication, WorkApplicationInput } from '../_lib/workApplicationSchema';

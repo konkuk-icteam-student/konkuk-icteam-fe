@@ -1,4 +1,4 @@
-import type { WorkApplicationSubmission } from '../../../../_apis/workApplications';
+import type { WorkApplicationSubmission } from '../../../_apis/workApplications';
 
 export type SubmissionSortKey = 'STATUS' | 'NAME' | 'RECENT';
 

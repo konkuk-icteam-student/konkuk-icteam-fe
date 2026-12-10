@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 import type { FieldErrors } from 'react-hook-form';
-import DateRangeField from '../../../../_components/DateRangeField';
+import DateRangeField from '../../../_components/DateRangeField';
 import type { WorkApplication } from '../_lib/workApplicationSchema';
 import FieldLayout from './FieldLayout';
 import TimeInput from './TimeInput';

@@ -1,6 +1,6 @@
 'use client';
 
-import AdminPanel from '../../../../_layouts/AdminPanel';
+import AdminPanel from '../../../_layouts/AdminPanel';
 import useApplicationSummary from '../_hooks/useApplicationSummary';
 import SubmissionList from './SubmissionList';
 

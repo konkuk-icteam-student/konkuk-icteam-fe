@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
-import { getWorkApplication, saveWorkApplication } from '../../../../_apis/workApplications';
+import { getWorkApplication, saveWorkApplication } from '../../../_apis/workApplications';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   workApplicationSchema,

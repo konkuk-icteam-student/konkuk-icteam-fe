@@ -1,6 +1,6 @@
 import { parseISO } from '@konkuk-icteam-fe/design-system/date';
 import { checkHoliday, checkWeekend, getMonthDates } from '@/shared/utils/calendar';
-import type { GetWorkApplicationRequest } from '../../../../_apis/workApplications';
+import type { GetWorkApplicationRequest } from '../../../_apis/workApplications';
 
 /**
  * 한 달 중 원래 근무가 없는 날(주말·공휴일)을 얻습니다.
