@@ -3,16 +3,25 @@
 import { useState } from 'react';
 import { parseISO, toISO } from '@konkuk-icteam-fe/design-system/date';
 import { Button, DatePicker, TagChip } from '@konkuk-icteam-fe/design-system/ui';
+import { checkHoliday, checkWeekend, getMonthDates } from '@/shared/utils/calendar';
 import { formatMonthDay } from '@/shared/utils/formatDate';
-import type { TimeRange } from '@/shared/utils/time';
-import type { GetWorkApplicationRequest } from '../../../_apis/workApplications';
-import { getNonWorkingDates } from '../_utils/date';
-import { createAddedTimeRanges } from '../_utils/time';
+import { convertTimeToMinutes, type TimeRange } from '@/shared/utils/time';
+import type { YearMonth } from '../../../_apis/workApplications';
 import AddTimeRangePopover from './AddTimeRangePopover';
 import FieldLayout from './FieldLayout';
 
+// 그 달의 주말·공휴일 (YYYY-MM-DD). 원래 근무가 없어 근무 불가로 고를 필요가 없다
+const getNonWorkingDates = ({ year, month }: YearMonth) =>
+  getMonthDates(new Date(year, month - 1, 1)).filter(
+    (dateKey) => checkWeekend(parseISO(dateKey)) || checkHoliday(dateKey),
+  );
+
+// 시간대를 하나 더해 시작 시각 순으로 세운 새 목록
+const addTimeRange = (ranges: TimeRange[], range: TimeRange) =>
+  [...ranges, range].sort((a, b) => convertTimeToMinutes(a.start) - convertTimeToMinutes(b.start));
+
 type UnavailableDatesSectionProps = {
-  yearMonth: GetWorkApplicationRequest;
+  yearMonth: YearMonth;
   value: Date[];
   onChange: (dates: Date[]) => void;
 };
@@ -101,7 +110,7 @@ export function UnavailableTimeRangesSection({
             <AddTimeRangePopover
               existingRanges={value}
               onAdd={(range) => {
-                onChange(createAddedTimeRanges(value, range));
+                onChange(addTimeRange(value, range));
                 setIsPopoverOpen(false);
               }}
               onClose={() => setIsPopoverOpen(false)}

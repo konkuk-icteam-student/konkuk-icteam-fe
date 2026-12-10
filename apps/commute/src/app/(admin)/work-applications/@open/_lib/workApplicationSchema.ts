@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { checkTimeFormat } from '../_utils/time';
+import checkTimeFormat from '../_utils/checkTimeFormat';
 
 // 인원·시간은 0 이상의 정수만 받는다. 입력칸의 min={0}은 직접 친 음수를 못 막는다
 const requiredNumber = (message: string) =>
@@ -10,7 +10,7 @@ const requiredNumber = (message: string) =>
     .nullable()
     .refine((value) => value !== null, { message });
 
-const HoursLimitSchema = z
+const hoursLimitSchema = z
   .object({
     min: requiredNumber('최소 시간을 입력해 주세요.'),
     max: requiredNumber('최대 시간을 입력해 주세요.'),
@@ -35,8 +35,8 @@ export const workApplicationSchema = z
       (value) => value === null || value >= 1,
       { message: '동시 근무 최대 인원은 1명 이상이어야 해요.' },
     ),
-    weeklyHoursLimit: HoursLimitSchema,
-    monthlyHoursLimit: HoursLimitSchema,
+    weeklyHoursLimit: hoursLimitSchema,
+    monthlyHoursLimit: hoursLimitSchema,
     unavailableDates: z.array(z.date()),
     unavailableTimeRanges: z.array(
       z.object({
@@ -57,8 +57,8 @@ export const workApplicationSchema = z
       when: ({ value }) => {
         const { weeklyHoursLimit, monthlyHoursLimit } = (value ?? {}) as Record<string, unknown>;
         return (
-          HoursLimitSchema.safeParse(weeklyHoursLimit).success &&
-          HoursLimitSchema.safeParse(monthlyHoursLimit).success
+          hoursLimitSchema.safeParse(weeklyHoursLimit).success &&
+          hoursLimitSchema.safeParse(monthlyHoursLimit).success
         );
       },
     },

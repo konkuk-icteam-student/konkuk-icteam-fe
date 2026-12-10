@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { Fragment, useId } from 'react';
 import type { FieldErrors } from 'react-hook-form';
 import DateRangeField from '../../../_components/DateRangeField';
 import type { WorkApplication } from '../_lib/workApplicationSchema';
@@ -17,6 +17,7 @@ const TIME_FIELDS = [
 ] as const;
 
 export default function ApplyPeriodSection({ value, errors, onChange }: ApplyPeriodSectionProps) {
+  const errorId = useId();
   const errorMessage =
     errors?.message ??
     errors?.startDate?.message ??
@@ -24,7 +25,7 @@ export default function ApplyPeriodSection({ value, errors, onChange }: ApplyPer
     errors?.endTime?.message;
 
   return (
-    <FieldLayout title='신청 기간' errorId='apply-period-error' errorMessage={errorMessage}>
+    <FieldLayout title='신청 기간' errorId={errorId} errorMessage={errorMessage}>
       <DateRangeField
         placeholder='신청 기간을 골라 주세요'
         disablePastDates

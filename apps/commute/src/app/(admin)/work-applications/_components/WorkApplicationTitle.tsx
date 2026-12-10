@@ -2,7 +2,7 @@
 
 import { useWorkApplication } from './WorkApplicationProvider';
 
-export default function Header() {
+export default function WorkApplicationTitle() {
   const {
     yearMonth: { month },
   } = useWorkApplication();

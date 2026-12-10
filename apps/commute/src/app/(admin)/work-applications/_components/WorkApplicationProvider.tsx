@@ -24,8 +24,12 @@ type WorkApplicationValue = {
 
 const WorkApplicationContext = createContext<WorkApplicationValue | null>(null);
 
+type WorkApplicationProviderProps = {
+  children: React.ReactNode;
+};
+
 // 근로신청 화면의 달·근로신청·수정 상태를 한 곳에서 정해 모든 슬롯에 내려 준다
-export function WorkApplicationProvider({ children }: { children: React.ReactNode }) {
+export function WorkApplicationProvider({ children }: WorkApplicationProviderProps) {
   const [yearMonth] = useState(getNextYearMonth);
   const [application, setApplication] = useState(() => getWorkApplication(yearMonth));
   // 아직 열지 않은 달은 바로 입력 폼을 보여 준다
