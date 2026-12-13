@@ -19,7 +19,6 @@ type PageClientProps = {
 export default function PageClient({ tab }: PageClientProps) {
   const students = useStudents(tab);
   const { showToast, toast } = useToast();
-  const [, month] = students.monthKey.split('-').map(Number);
 
   const tabs: { value: StudentTab; label: string }[] = [
     { value: 'MONTHLY', label: '월별 근로학생' },
@@ -64,7 +63,7 @@ export default function PageClient({ tab }: PageClientProps) {
                 onClick={() => students.handleMonthMove(-1)}
               />
               <h1 className='title-23-eb min-w-[16rem] text-center text-black'>
-                {`${month}월 근로학생 ${students.totalCount}명`}
+                {`${students.month}월 근로학생 ${students.totalCount}명`}
               </h1>
               <ArrowButton
                 direction='right'
@@ -89,7 +88,7 @@ export default function PageClient({ tab }: PageClientProps) {
 
         {students.tab === 'MONTHLY' && students.totalCount === 0 && !students.keyword ? (
           <p className='font-16-rg rounded-[1.2rem] bg-gray-50 py-[4rem] text-center text-gray-500'>
-            {`아직 ${month}월 근로학생이 정해지지 않았어요. 근로신청 관리에서 신청을 열 때 학생을 고를 수 있어요.`}
+            {`아직 ${students.month}월 근로학생이 정해지지 않았어요. 근로신청 관리에서 신청을 열 때 학생을 고를 수 있어요.`}
           </p>
         ) : (
           <StudentsTable

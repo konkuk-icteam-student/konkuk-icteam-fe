@@ -63,3 +63,26 @@ export const formatWeekRange = (weekStartKey: string) => {
 
   return formatDateRange(startDate, endDate);
 };
+
+/**
+ * 그 달 말일이 든 주의 월요일을 얻습니다. 말일이 주말이어도 그 주 월요일이라 마지막 평일의 주가 됩니다.
+ * @param month 그 달 안의 아무 날
+ * @returns 그 주 월요일 (YYYY-MM-DD)
+ * @example getMonthLastWeekStartKey(new Date(2027, 0, 1)); // '2027-01-25'
+ */
+export const getMonthLastWeekStartKey = (month: Date) =>
+  getWeekStartKey(new Date(month.getFullYear(), month.getMonth() + 1, 0));
+
+/**
+ * 그 달 첫 평일이 든 주의 월요일을 얻습니다. 1일이 주말이면 그 주엔 그 달 평일이 없어서 다음 주가 됩니다.
+ * @param month 그 달 안의 아무 날
+ * @returns 그 주 월요일 (YYYY-MM-DD)
+ * @example getMonthFirstWeekStartKey(new Date(2026, 10, 1)); // '2026-11-02'
+ */
+export const getMonthFirstWeekStartKey = (month: Date) => {
+  const firstDay = new Date(month.getFullYear(), month.getMonth(), 1);
+  const isWeekend = firstDay.getDay() === 0 || firstDay.getDay() === 6;
+  const weekStartKey = getWeekStartKey(firstDay);
+
+  return isWeekend ? shiftWeek(weekStartKey, 1) : weekStartKey;
+};

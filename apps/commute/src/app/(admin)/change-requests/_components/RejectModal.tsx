@@ -4,29 +4,33 @@ import { useState } from 'react';
 import { ConfirmModal, Textarea } from '@konkuk-icteam-fe/design-system/ui';
 
 type RejectModalProps = {
-  // 반려할 요청을 낸 사람. 없으면 닫혀 있다
-  requesterName: string | null;
+  open: boolean;
+  requesterName: string;
   onClose: () => void;
   onSubmit: (reason: string) => void;
 };
 
-// 근무 변경 요청을 반려할 때 사유를 받는다. 사유가 비어 있으면 반려할 수 없다
-export default function RejectModal({ requesterName, onClose, onSubmit }: RejectModalProps) {
+export default function RejectModal({ open, requesterName, onClose, onSubmit }: RejectModalProps) {
   const [reason, setReason] = useState('');
   const trimmedReason = reason.trim();
 
-  const handleOpenChange = (open: boolean) => {
-    if (open) return;
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (nextOpen) return;
     setReason('');
     onClose();
   };
 
+  const handleRejectClick = () => {
+    onSubmit(trimmedReason);
+    setReason('');
+  };
+
   return (
     <ConfirmModal
-      open={requesterName !== null}
+      open={open}
       handleOpenChange={handleOpenChange}
-      title={`${requesterName ?? ''}님의 요청을 반려하시겠습니까?`}
-      description='반려 사유는 근로학생에게 그대로 보입니다.'
+      title={`${requesterName}님의 요청을 반려하시겠습니까?`}
+      description='반려 사유는 근로학생에게 전달됩니다.'
       layoutClassName='w-[40rem]'
       buttons={[
         { label: '취소', tone: 'subtle_2', color: 'gray', size: 'medium' },
@@ -35,10 +39,7 @@ export default function RejectModal({ requesterName, onClose, onSubmit }: Reject
           color: 'red',
           size: 'medium',
           disabled: trimmedReason.length === 0,
-          onClick: () => {
-            onSubmit(trimmedReason);
-            setReason('');
-          },
+          onClick: handleRejectClick,
         },
       ]}
     >

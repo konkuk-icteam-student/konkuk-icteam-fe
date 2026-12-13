@@ -13,6 +13,10 @@ export type {
   WorkChangeRequest,
   WorkChangeRequestStatusCode,
 } from '@/app/(student)/_apis/workChangeRequests';
+export type { WorkTimeRange } from '@/app/(student)/_apis/common';
+
+// 요청 하나(또는 여럿)를 승인하면 더해지고 빠질 근무
+export type WorkScheduleChanges = Pick<WorkChangeRequest, 'addSchedules' | 'deleteSchedules'>;
 
 export type GetWorkChangeRequestsRequest = {
   year: number;

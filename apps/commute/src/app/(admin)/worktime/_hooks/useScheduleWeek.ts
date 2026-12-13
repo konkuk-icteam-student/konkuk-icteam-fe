@@ -1,16 +1,17 @@
 import { useReducer, useState } from 'react';
-import { parseISO, toISO } from '@konkuk-icteam-fe/design-system/date';
+import { addMonths, parseISO, startOfMonth, toISO } from '@konkuk-icteam-fe/design-system/date';
 import { checkHoliday } from '@/shared/utils/calendar';
 import { checkUnavailableSlot } from '@/shared/utils/slot';
 
 import type { ScheduleCell, ScheduleCellWorker, ScheduleDay } from '../_types/schedule';
 import {
-  getCurrentMonthKey,
-  parseMonthKey,
-  shiftMonthKey,
-  toMonthKey,
-} from '../../_utils/monthKey';
-import { getWeekDays, getWeekRange, getWeekStartKey, shiftWeek } from '../../_utils/weekKey';
+  getMonthLastWeekStartKey,
+  getWeekDays,
+  getWeekRange,
+  getWeekStartKey,
+  shiftWeek,
+} from '../../_utils/weekKey';
+import toYearMonth from '../../_utils/yearMonth';
 import { getWorkApplication } from '../../_apis/workApplications';
 import {
   createWorkSchedule,
@@ -23,20 +24,21 @@ export default function useScheduleWeek() {
   const [weekStartKey, setWeekStartKey] = useState(() => getWeekStartKey(new Date()));
   // 넣고 뺀 뒤 시간표를 다시 불러온다
   const [, refresh] = useReducer((count: number) => count + 1, 0);
-  const monthKey = getCurrentMonthKey();
-
-  const nextMonthKey = shiftMonthKey(monthKey, 1);
-  const nextMonthApplication = getWorkApplication(parseMonthKey(nextMonthKey));
+  // 이번 달과 다음 달. 둘 다 그 달 1일이다
+  const currentMonth = startOfMonth(new Date());
+  const nextMonth = addMonths(currentMonth, 1);
+  const nextMonthApplication = getWorkApplication(toYearMonth(nextMonth));
   // 다음 달은 근로신청을 열고 학생 신청 기간이 끝나야 고칠 수 있다 (보기는 늘 된다)
   const isNextMonthEditable =
     nextMonthApplication.isConfigured && nextMonthApplication.applicationStatus !== 'OPEN';
-  const lastEditableMonthKey = isNextMonthEditable ? nextMonthKey : monthKey;
-  const lastWeekStartKey = getMonthLastWeekStartKey(nextMonthKey);
+  const lastEditableMonth = isNextMonthEditable ? nextMonth : currentMonth;
+  const lastWeekStartKey = getMonthLastWeekStartKey(nextMonth);
 
   const weekDays = getWeekDays(weekStartKey);
   const response = getWorkSchedules(getWeekRange(weekStartKey));
   const days: ScheduleDay[] = weekDays.map((day, index) => {
-    const settings = getWorkApplication(parseMonthKey(toMonthKey(day.dateKey))).settings;
+    const date = parseISO(day.dateKey);
+    const { settings } = getWorkApplication(toYearMonth(date));
     const unavailableTimeRanges = settings?.unavailableTimeRanges ?? [];
 
     return {
@@ -46,7 +48,7 @@ export default function useScheduleWeek() {
         checkHoliday(day.dateKey) ||
         (settings?.unavailableDates ?? []).some((date) => toISO(date) === day.dateKey),
       // 아직 열지 않았거나 학생 신청을 받는 중인 달은 근무자만 보여 주고 고칠 수 없다
-      isEditable: toMonthKey(day.dateKey) <= lastEditableMonthKey,
+      isEditable: startOfMonth(date) <= lastEditableMonth,
       cells: (response.days[index]?.slots ?? []).map(({ start, end, users }) => ({
         dateKey: day.dateKey,
         start,
@@ -85,8 +87,3 @@ export default function useScheduleWeek() {
     handleWorkerRemove,
   };
 }
-// 그 달 말일이 든 주의 월요일. 말일이 주말이어도 그 주 월요일이라 마지막 평일의 주가 된다
-const getMonthLastWeekStartKey = (monthKey: string) => {
-  const { year, month } = parseMonthKey(monthKey);
-  return getWeekStartKey(new Date(year, month, 0));
-};

@@ -9,17 +9,13 @@ import {
   type TimeRange,
 } from '@/shared/utils/time';
 
-// 시간표 하루치 입력. 칸마다 그 칸에 근무하는 사람이 들어 있다
 export type RequestTimeTableDay = {
   dateKey: string;
   slots: { start: string; users: { userId: number; userName: string }[] }[];
-  // 하루 통째로 근무할 수 없는 날인지 (공휴일·근무 불가 날짜)
   isUnavailableDate: boolean;
-  // 그 날이 속한 달의 근무 불가 시간대
   unavailableTimeRanges: readonly TimeRange[];
 };
 
-// 시간표에서 보고 있는 학생과, 승인되면 그 학생에게 더해지거나 빠질 칸 (createSlotKey로 만든 key)
 type RequestTimeTableFocus = {
   userId: number;
   userName: string;
@@ -104,14 +100,16 @@ export const createOverCapacityRanges = (
   focus: RequestTimeTableFocus | null,
 ) =>
   createRequestTimeTableCells(days, maxCount, focus).flatMap((cells, dayIndex) => {
-    const dateKey = days[dayIndex]?.dateKey ?? '';
-    const overSlots = cells
-      .filter(({ status }) => status === SLOT_STATUS.OVER_CAPACITY)
-      .map(({ key }) => {
-        const start = key.slice(-5);
+    const day = days[dayIndex];
+    if (!day) return [];
 
-        return { start, end: convertMinutesToTime(convertTimeToMinutes(start) + SLOT_MINUTES) };
-      });
+    // 칸은 그 날 slots와 같은 순서라 시작 시각을 slots에서 바로 읽는다
+    const overSlots = day.slots
+      .filter((_, slotIndex) => cells[slotIndex]?.status === SLOT_STATUS.OVER_CAPACITY)
+      .map(({ start }) => ({
+        start,
+        end: convertMinutesToTime(convertTimeToMinutes(start) + SLOT_MINUTES),
+      }));
 
-    return mergeContinuousSlots(overSlots).map((range) => ({ dateKey, ...range }));
+    return mergeContinuousSlots(overSlots).map((range) => ({ dateKey: day.dateKey, ...range }));
   });

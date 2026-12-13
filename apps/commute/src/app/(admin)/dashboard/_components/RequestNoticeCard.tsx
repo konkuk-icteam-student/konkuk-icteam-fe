@@ -2,21 +2,16 @@
 
 import Link from 'next/link';
 import { IconArrowRight, IconInfo } from '@konkuk-icteam-fe/design-system/assets';
-import { WORK_CHANGE_REQUEST_STATUS } from '@/shared/constants/workChangeRequestStatus';
-import { createStatusFilterHref, STATUS_FILTER_ALL } from '../../_utils/workChangeRequestFilter';
+import { ROUTES } from '@/shared/constants/routes';
 
 type RequestNoticeCardProps = {
   count: number;
 };
 
 export default function RequestNoticeCard({ count }: RequestNoticeCardProps) {
-  const href = createStatusFilterHref(
-    count > 0 ? WORK_CHANGE_REQUEST_STATUS.PENDING : STATUS_FILTER_ALL,
-  );
-
   return (
     <Link
-      href={href}
+      href={ROUTES.ADMIN_CHANGE_REQUESTS}
       className='group flex items-center gap-[1.2rem] rounded-[1.2rem] bg-black px-[2rem] py-[1.4rem]'
     >
       <IconInfo aria-hidden className='text-black-1 h-[1.6rem] w-[1.6rem]' />

@@ -1,4 +1,5 @@
 import { useCallback, useReducer, useState } from 'react';
+import { addMonths, startOfMonth } from '@konkuk-icteam-fe/design-system/date';
 import {
   getMonthlyWorkers,
   getWorkers,
@@ -6,7 +7,7 @@ import {
   type MonthlyWorkRecord,
   type Worker,
 } from '../../_apis/workers';
-import { getCurrentMonthKey, parseMonthKey, shiftMonthKey } from '../../_utils/monthKey';
+import toYearMonth from '../../_utils/yearMonth';
 import { STUDENT_PAGE_SIZE } from '../_constants/student';
 import type { StudentTab } from '../_utils/studentTab';
 
@@ -25,7 +26,8 @@ const MAX_MONTH_OFFSET = 1;
 
 // 근로장학생 목록. 월별 탭은 그 달 근로학생만, 전체 탭은 모든 근로장학생을 보여 준다
 export const useStudents = (tab: StudentTab) => {
-  const [currentMonthKey] = useState(getCurrentMonthKey);
+  // 이번 달 1일
+  const [currentMonth] = useState(() => startOfMonth(new Date()));
   const [monthOffset, setMonthOffset] = useState(0);
   const [keyword, setKeyword] = useState('');
   const [page, setPage] = useState(0);
@@ -33,10 +35,10 @@ export const useStudents = (tab: StudentTab) => {
   // 정보를 고친 뒤 다시 불러오게 한다
   const [, refresh] = useReducer((count: number) => count + 1, 0);
 
-  const monthKey = shiftMonthKey(currentMonthKey, monthOffset);
+  const viewMonth = addMonths(currentMonth, monthOffset);
   // 이번 달 근무 기록은 어느 탭에서든 이번 달 근로학생에게 붙인다
   const currentRecords = new Map(
-    getMonthlyWorkers(parseMonthKey(currentMonthKey)).workers.map(({ userId, monthlyRecord }) => [
+    getMonthlyWorkers(toYearMonth(currentMonth)).workers.map(({ userId, monthlyRecord }) => [
       userId,
       monthlyRecord,
     ]),
@@ -49,7 +51,7 @@ export const useStudents = (tab: StudentTab) => {
 
   const allStudents = getWorkers().workers.map(toRow);
   const tabStudents =
-    tab === 'MONTHLY' ? getMonthlyWorkers(parseMonthKey(monthKey)).workers.map(toRow) : allStudents;
+    tab === 'MONTHLY' ? getMonthlyWorkers(toYearMonth(viewMonth)).workers.map(toRow) : allStudents;
   const students = tabStudents.filter(({ name }) => name.includes(keyword.trim()));
   const totalPages = Math.max(Math.ceil(students.length / STUDENT_PAGE_SIZE), 1);
   const currentPage = Math.min(page, totalPages - 1);
@@ -88,7 +90,7 @@ export const useStudents = (tab: StudentTab) => {
 
   return {
     tab,
-    monthKey,
+    month: viewMonth.getMonth() + 1,
     isCurrentMonth: monthOffset === 0,
     isPrevMonthDisabled: monthOffset <= MIN_MONTH_OFFSET,
     isNextMonthDisabled: monthOffset >= MAX_MONTH_OFFSET,

@@ -1,51 +1,28 @@
 import Link from 'next/link';
 import { Tabs } from '@konkuk-icteam-fe/design-system/ui';
-import {
-  WORK_CHANGE_REQUEST_STATUS,
-  WORK_CHANGE_REQUEST_STATUS_THEME,
-} from '@/shared/constants/workChangeRequestStatus';
-import type { WorkChangeRequestSummary } from '../../_apis/workChangeRequests';
-import {
-  createStatusFilterHref,
-  STATUS_FILTER_ALL,
-  type StatusFilter,
-} from '../../_utils/workChangeRequestFilter';
-
-// 탭마다 보여 줄 건수는 응답 summary의 어느 값인지
-const STATUS_FILTERS: {
-  value: StatusFilter;
-  label: string;
-  countKey: keyof WorkChangeRequestSummary;
-}[] = [
-  { value: STATUS_FILTER_ALL, label: '전체', countKey: 'totalCount' },
-  {
-    value: WORK_CHANGE_REQUEST_STATUS.PENDING,
-    label: WORK_CHANGE_REQUEST_STATUS_THEME[WORK_CHANGE_REQUEST_STATUS.PENDING].label,
-    countKey: 'pendingCount',
-  },
-  {
-    value: WORK_CHANGE_REQUEST_STATUS.APPROVED,
-    label: WORK_CHANGE_REQUEST_STATUS_THEME[WORK_CHANGE_REQUEST_STATUS.APPROVED].label,
-    countKey: 'approvedCount',
-  },
-  {
-    value: WORK_CHANGE_REQUEST_STATUS.REJECTED,
-    label: WORK_CHANGE_REQUEST_STATUS_THEME[WORK_CHANGE_REQUEST_STATUS.REJECTED].label,
-    countKey: 'rejectedCount',
-  },
-];
+import { createStatusFilterHref, STATUS_FILTER, type StatusFilter } from '../_utils/statusFilter';
 
 type StatusFilterTabsProps = {
-  summary: WorkChangeRequestSummary;
   selected: StatusFilter;
+  pendingCount: number;
+  doneCount: number;
 };
 
-// 처리 상태별 건수 탭. 누르면 주소가 바뀌고 그 상태의 요청만 보여 준다
-export default function StatusFilterTabs({ summary, selected }: StatusFilterTabsProps) {
+// 승인 대기·처리 완료 탭. 누르면 주소가 바뀌고 그 쪽 요청만 보여 준다
+export default function StatusFilterTabs({
+  selected,
+  pendingCount,
+  doneCount,
+}: StatusFilterTabsProps) {
+  const tabs = [
+    { value: STATUS_FILTER.PENDING, label: `승인 대기 ${pendingCount}` },
+    { value: STATUS_FILTER.DONE, label: `처리 완료 ${doneCount}` },
+  ];
+
   return (
     <Tabs>
-      <Tabs.List activeValue={selected} tabs={STATUS_FILTERS} aria-label='처리 상태'>
-        {STATUS_FILTERS.map(({ value, label, countKey }) => (
+      <Tabs.List activeValue={selected} tabs={tabs} aria-label='처리 상태'>
+        {tabs.map(({ value, label }) => (
           <Tabs.Item
             key={value}
             as={Link}
@@ -54,7 +31,7 @@ export default function StatusFilterTabs({ summary, selected }: StatusFilterTabs
             href={createStatusFilterHref(value)}
             scroll={false}
           >
-            {summary[countKey] > 0 ? `${label} (${summary[countKey]})` : label}
+            {label}
           </Tabs.Item>
         ))}
       </Tabs.List>

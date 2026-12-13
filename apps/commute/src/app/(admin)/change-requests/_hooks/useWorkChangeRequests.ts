@@ -1,18 +1,33 @@
 import { useReducer } from 'react';
 import { WORK_CHANGE_REQUEST_STATUS } from '@/shared/constants/workChangeRequestStatus';
 import { getWorkChangeRequests, updateWorkChangeRequest } from '../../_apis/workChangeRequests';
+import toYearMonth from '../../_utils/yearMonth';
 
-// 한 달치 근무 변경 요청과 승인·반려 처리. 처리하면 바로 저장하고 다시 불러온다
-export const useWorkChangeRequests = (year: number, month: number) => {
+export default function useWorkChangeRequests(viewMonth: Date) {
+  //TODOS: 낙관적 업데이트
   const [, refresh] = useReducer((count: number) => count + 1, 0);
-  const { summary, requests } = getWorkChangeRequests({ year, month });
+  const { requests } = getWorkChangeRequests(toYearMonth(viewMonth));
 
-  const handleApprove = (requestId: number) => {
+  const pendingRequests = requests.filter(
+    ({ statusCode }) => statusCode === WORK_CHANGE_REQUEST_STATUS.PENDING,
+  );
+  const doneRequests = requests.filter(
+    ({ statusCode }) => statusCode !== WORK_CHANGE_REQUEST_STATUS.PENDING,
+  );
+
+  const approve = (requestId: number) => {
     updateWorkChangeRequest({ requestId, statusCode: WORK_CHANGE_REQUEST_STATUS.APPROVED });
     refresh();
   };
 
-  const handleReject = (requestId: number, rejectReason: string) => {
+  const approveAllPending = () => {
+    pendingRequests.forEach(({ requestId }) =>
+      updateWorkChangeRequest({ requestId, statusCode: WORK_CHANGE_REQUEST_STATUS.APPROVED }),
+    );
+    refresh();
+  };
+
+  const reject = (requestId: number, rejectReason: string) => {
     updateWorkChangeRequest({
       requestId,
       statusCode: WORK_CHANGE_REQUEST_STATUS.REJECTED,
@@ -21,5 +36,11 @@ export const useWorkChangeRequests = (year: number, month: number) => {
     refresh();
   };
 
-  return { summary, requests, handleApprove, handleReject };
-};
+  return {
+    pendingRequests,
+    doneRequests,
+    approve,
+    approveAllPending,
+    reject,
+  };
+}

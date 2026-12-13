@@ -1,13 +1,11 @@
 import { cn } from '@konkuk-icteam-fe/design-system/cn';
-import { toISO } from '@konkuk-icteam-fe/design-system/date';
-import { Button, StateChip } from '@konkuk-icteam-fe/design-system/ui';
-import type { WorkTimeRange } from '@/app/(student)/_apis/common';
+import { Dropdown } from '@konkuk-icteam-fe/design-system/ui';
+import { formatMonthDayTime } from '@/shared/utils/formatDate';
 import type { WorkChangeRequest } from '../../_apis/workChangeRequests';
-import {
-  WORK_CHANGE_REQUEST_STATUS,
-  WORK_CHANGE_REQUEST_STATUS_THEME,
-} from '@/shared/constants/workChangeRequestStatus';
-import { formatMonthDay, formatMonthDayTime } from '@/shared/utils/formatDate';
+import ScheduleChanges from './ScheduleChanges';
+
+// 카드에서 고를 수 있는 처리
+const ACTION = { APPROVE: '승인', REJECT: '반려' } as const;
 
 type WorkChangeRequestCardProps = {
   request: WorkChangeRequest;
@@ -18,32 +16,6 @@ type WorkChangeRequestCardProps = {
   onReject: () => void;
 };
 
-const formatSchedule = ({ date, start, end }: WorkTimeRange) =>
-  `${formatMonthDay(date)} ${start}-${end}`;
-
-type ScheduleListProps = {
-  label: string;
-  className: string;
-  schedules: WorkTimeRange[];
-};
-
-const ScheduleList = ({ label, className, schedules }: ScheduleListProps) =>
-  schedules.length === 0 ? null : (
-    <div className='flex flex-col gap-[0.4rem]'>
-      <span className={cn('font-14-bd', className)}>{label}</span>
-      {schedules.map((schedule) => (
-        <span
-          key={`${toISO(schedule.date)}-${schedule.start}`}
-          className='caption-14-rg text-gray-700'
-        >
-          {formatSchedule(schedule)}
-        </span>
-      ))}
-    </div>
-  );
-
-// 근무 변경 요청 한 건. 뺄 근무·더할 근무·사유를 보여 주고, 대기 중이면 승인·반려 버튼을 단다.
-// 카드를 누르면 오른쪽 시간표에서 이 요청을 본다
 export default function WorkChangeRequestCard({
   request,
   isSelected,
@@ -51,7 +23,10 @@ export default function WorkChangeRequestCard({
   onApprove,
   onReject,
 }: WorkChangeRequestCardProps) {
-  const status = WORK_CHANGE_REQUEST_STATUS_THEME[request.statusCode];
+  const handleActionChange = (action: string) => {
+    if (action === ACTION.APPROVE) onApprove();
+    if (action === ACTION.REJECT) onReject();
+  };
 
   return (
     <article
@@ -62,7 +37,6 @@ export default function WorkChangeRequestCard({
     >
       <div className='flex items-center justify-between gap-[0.8rem]'>
         <h3 className='font-18-bd text-black'>
-          {/* 누르는 영역을 카드 전체로 넓힌다. 승인·반려 버튼은 그 위에 올린다 */}
           <button
             type='button'
             aria-pressed={isSelected}
@@ -73,40 +47,30 @@ export default function WorkChangeRequestCard({
             {request.userName}
           </button>
         </h3>
-        <div className='flex items-center gap-[0.8rem]'>
-          <span className='caption-12-md text-gray-500'>
-            {`${formatMonthDayTime(request.requestedAt)} 요청`}
-          </span>
-          <StateChip label={status.label} tone={status.tone} />
-        </div>
+        <span className='caption-12-md text-gray-500'>
+          {`${formatMonthDayTime(request.requestedAt)} 요청`}
+        </span>
       </div>
 
-      <ScheduleList label='삭제' className='text-red' schedules={request.deleteSchedules} />
-      <ScheduleList label='추가' className='text-blue' schedules={request.addSchedules} />
+      <ScheduleChanges changes={request} />
 
       <div className='flex flex-col gap-[0.4rem]'>
         <span className='font-14-bd text-gray-700'>사유</span>
         <p className='caption-14-rg text-gray-700'>{request.reason}</p>
       </div>
 
-      {request.rejectReason ? (
-        <div className='flex flex-col gap-[0.4rem] rounded-[0.8rem] bg-gray-50 px-[1.2rem] py-[1rem]'>
-          <span className='caption-12-md text-red'>반려 사유</span>
-          <p className='caption-14-rg text-gray-700'>{request.rejectReason}</p>
+      {/* 고른 값은 남기지 않는다. 늘 '처리'로 보이고 고르는 즉시 승인·반려한다.
+          드롭다운은 카드 위에 떠 있어 카드 선택이 안 눌리므로, 여기를 눌러도 이 요청을 고른다 */}
+      <div className='relative z-10 mt-auto flex justify-end pt-[0.4rem]'>
+        <div className='w-[10rem]' onClick={onSelect}>
+          <Dropdown
+            options={[ACTION.APPROVE, ACTION.REJECT]}
+            placeholder='처리'
+            value=''
+            onChange={handleActionChange}
+          />
         </div>
-      ) : null}
-
-      {/* 카드 높이가 같아도 버튼은 늘 맨 아래에 붙는다 */}
-      {request.statusCode === WORK_CHANGE_REQUEST_STATUS.PENDING ? (
-        <div className='relative z-10 mt-auto flex justify-end gap-[0.8rem] pt-[0.4rem]'>
-          <Button display='inline' size='small' tone='subtle_2' color='black' onClick={onReject}>
-            반려
-          </Button>
-          <Button display='inline' size='small' color='blue' onClick={onApprove}>
-            승인
-          </Button>
-        </div>
-      ) : null}
+      </div>
     </article>
   );
 }
