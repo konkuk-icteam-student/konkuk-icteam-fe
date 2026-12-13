@@ -11,7 +11,7 @@ import type {
   WorkChangeRequest,
   WorkChangeRequestStatusCode,
 } from '../../_apis/workChangeRequests';
-import ScheduleChanges from './ScheduleChanges';
+import ScheduleChanges from '../../_components/ScheduleChanges';
 
 const DONE_STATUSES = [WORK_CHANGE_REQUEST_STATUS.APPROVED, WORK_CHANGE_REQUEST_STATUS.REJECTED];
 const ALL_LABEL = '전체';

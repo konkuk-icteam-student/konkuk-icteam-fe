@@ -7,7 +7,6 @@ type WeekNavigatorProps = {
   onWeekMove: (delta: number) => void;
 };
 
-// 보고 있는 주 기간과 이전·다음 주 버튼
 export default function WeekNavigator({
   weekStartKey,
   canMoveNext,

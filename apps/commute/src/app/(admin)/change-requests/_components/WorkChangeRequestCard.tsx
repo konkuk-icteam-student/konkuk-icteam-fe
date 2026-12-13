@@ -2,7 +2,7 @@ import { cn } from '@konkuk-icteam-fe/design-system/cn';
 import { Dropdown } from '@konkuk-icteam-fe/design-system/ui';
 import { formatMonthDayTime } from '@/shared/utils/formatDate';
 import type { WorkChangeRequest } from '../../_apis/workChangeRequests';
-import ScheduleChanges from './ScheduleChanges';
+import ScheduleChanges from '../../_components/ScheduleChanges';
 
 // 카드에서 고를 수 있는 처리
 const ACTION = { APPROVE: '승인', REJECT: '반려' } as const;

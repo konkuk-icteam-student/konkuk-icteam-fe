@@ -8,6 +8,7 @@ import { IconButton, TagChip } from '@konkuk-icteam-fe/design-system/ui';
 import { WorkerSearch } from '@/shared/ui';
 import { getWorkerChipTone } from '@/shared/utils/getWorkerChipTone';
 import { searchWorkers } from '../../../_apis/members';
+import type { WorkScheduleUser } from '../../../_apis/workSchedules';
 import type { ScheduleCell, ScheduleCellWorker } from '../../_types/schedule';
 import CELL_CLASS_NAME from './style';
 
@@ -17,7 +18,7 @@ type WeekScheduleCellProps = {
   isEditMode: boolean;
   focusedUserId: number | null;
   onAdd: (cell: ScheduleCell, worker: ScheduleCellWorker) => void;
-  onRemove: (scheduleId: number) => void;
+  onRemove: (cell: ScheduleCell, worker: WorkScheduleUser) => void;
 };
 
 // 근무 칸 하나.
@@ -48,14 +49,14 @@ export default function WeekScheduleCell({
       <span className='caption-12-md self-end text-gray-400'>
         {`${workers.length}/${maxConcurrentWorkers}`}
       </span>
-      <div className='grid grid-cols-2 gap-[0.3rem] whitespace-nowrap'>
+      <div className='flex flex-wrap gap-[0.3rem] whitespace-nowrap'>
         {workers.map((worker) => (
           <TagChip
             key={worker.userId}
             label={worker.userName}
             tone={worker.userId === focusedUserId ? 'black' : getWorkerChipTone(worker.userId)}
             isSelected={worker.userId === focusedUserId}
-            onRemove={isEditMode ? () => onRemove(worker.scheduleId) : undefined}
+            onRemove={isEditMode ? () => onRemove(cell, worker) : undefined}
           />
         ))}
       </div>

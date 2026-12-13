@@ -2,50 +2,58 @@
 
 import { useState } from 'react';
 import { IconFilter } from '@konkuk-icteam-fe/design-system/assets';
-import { Toggle } from '@konkuk-icteam-fe/design-system/ui';
+import { ConfirmModal, Toggle } from '@konkuk-icteam-fe/design-system/ui';
 import { WorkerSearch } from '@/shared/ui';
-import { formatMonthDay } from '@/shared/utils/formatDate';
-import { WeekNavigator, WeekScheduleGrid, WorkerTimePanel } from './_components';
+import { searchWorkers } from '../_apis/members';
+import {
+  PendingRequestPreview,
+  ScheduleEditList,
+  WeekNavigator,
+  WeekScheduleGrid,
+  WorkerTimePanel,
+} from './_components';
+import usePendingRequestPreview from './_hooks/usePendingRequestPreview';
+import useScheduleEditor from './_hooks/useScheduleEditor';
 import useScheduleWeek from './_hooks/useScheduleWeek';
-import { searchWorkers, type Member } from '../_apis/members';
 
 export default function PageClient() {
-  const [isEditMode, setIsEditMode] = useState(false);
-  const [filteredWorker, setFilteredWorker] = useState<Member | null>(null);
-  const {
-    weekNavigation,
-    days,
-    maxConcurrentWorkers,
-    nextMonthApplication,
-    handleWorkerAdd,
-    handleWorkerRemove,
-  } = useScheduleWeek();
+  // 시간표에서 찾은 학생
+  const [focusedUserId, setFocusedUserId] = useState<number | null>(null);
+  const week = useScheduleWeek();
+  const editor = useScheduleEditor();
+  const { pendingCount, previewRequests } = usePendingRequestPreview();
+  // 보내지 않은 수정까지 얹은, 화면에 보이는 근무 칸
+  const days = editor.applyEdits(week.days);
 
   return (
-    <>
+    <div className='mx-auto grid w-full max-w-[160rem] grid-cols-[minmax(0,1fr)_38rem] items-start gap-[2.4rem] p-[3.4rem]'>
       <section className='bg-black-1 flex flex-col gap-[2rem] rounded-[1.2rem] border border-gray-50 p-[2.4rem]'>
         <div className='flex items-center justify-between gap-[1.6rem]'>
-          <WeekNavigator {...weekNavigation} />
+          <WeekNavigator
+            weekStartKey={week.weekStartKey}
+            canMoveNext={week.canMoveNext}
+            onWeekMove={week.moveWeek}
+          />
           <Toggle
-            checked={isEditMode}
+            checked={editor.isEditMode}
             label='편집하기'
-            onCheckedChange={() => setIsEditMode((prev) => !prev)}
+            onCheckedChange={editor.toggleEditMode}
           />
         </div>
 
-        {nextMonthApplication.settings && nextMonthApplication.applicationStatus === 'OPEN' && (
+        {week.applicationNotice && (
           <p className='caption-14-md bg-blue/10 rounded-[0.8rem] px-[1.6rem] py-[1.2rem] text-black'>
-            {`${nextMonthApplication.month}월은 학생 신청을 받는 중이에요 (~${formatMonthDay(nextMonthApplication.settings.applyEndAt)}). 신청이 끝나기 전까지는 ${nextMonthApplication.month}월 근무를 고칠 수 없어요.`}
+            {week.applicationNotice}
           </p>
         )}
 
         <WeekScheduleGrid
           days={days}
-          maxConcurrentWorkers={maxConcurrentWorkers}
-          focusedUserId={filteredWorker?.memberId ?? null}
-          isEditMode={isEditMode}
-          onWorkerAdd={handleWorkerAdd}
-          onWorkerRemove={handleWorkerRemove}
+          maxConcurrentWorkers={week.maxConcurrentWorkers}
+          focusedUserId={focusedUserId}
+          isEditMode={editor.isEditMode}
+          onWorkerAdd={editor.addWorker}
+          onWorkerRemove={editor.removeWorker}
         />
       </section>
 
@@ -55,18 +63,38 @@ export default function PageClient() {
           <WorkerSearch
             placeholder='이름을 입력하여 시간 확인'
             search={searchWorkers}
-            onSelect={setFilteredWorker}
+            onSelect={({ memberId }) => setFocusedUserId(memberId)}
             className='flex-1'
           />
         </aside>
-        {filteredWorker && (
+        {focusedUserId !== null && (
           <WorkerTimePanel
-            member={filteredWorker}
-            weekStartKey={weekNavigation.weekStartKey}
-            onClose={() => setFilteredWorker(null)}
+            userId={focusedUserId}
+            days={days}
+            onClose={() => setFocusedUserId(null)}
           />
         )}
+        {editor.isEditMode && (
+          <ScheduleEditList
+            edits={editor.edits}
+            onUndo={editor.undoEdit}
+            onClear={editor.clearEdits}
+            onSubmit={editor.submitEdits}
+          />
+        )}
+        <PendingRequestPreview pendingCount={pendingCount} requests={previewRequests} />
       </div>
-    </>
+
+      <ConfirmModal
+        open={editor.isLeaveConfirmOpen}
+        handleOpenChange={(open) => !open && editor.cancelLeave()}
+        title={`보내지 않은 수정 ${editor.edits.length}건이 있어요`}
+        description='나가면 모아 둔 수정이 모두 사라져요.'
+        buttons={[
+          { label: '계속 편집', tone: 'subtle_2', color: 'gray', size: 'medium' },
+          { label: '버리고 나가기', color: 'red', size: 'medium', onClick: editor.confirmLeave },
+        ]}
+      />
+    </div>
   );
 }

@@ -17,3 +17,15 @@ export type ScheduleDay = WeekDay & {
   isBlocked: boolean;
   isEditable: boolean;
 };
+
+// 편집하며 모아 둔 수정 한 건. 보내기 전까지는 서버에 반영하지 않는다.
+// 추가는 서버 배치 id가 없어서 음수 임시 id를 쓴다
+export type ScheduleEdit = {
+  type: 'ADD' | 'REMOVE';
+  scheduleId: number;
+  dateKey: string;
+  start: string;
+  end: string;
+  userId: number;
+  userName: string;
+};

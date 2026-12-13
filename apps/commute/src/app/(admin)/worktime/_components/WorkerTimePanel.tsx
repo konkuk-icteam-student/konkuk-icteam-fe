@@ -1,44 +1,33 @@
-import { toISO } from '@konkuk-icteam-fe/design-system/date';
 import { IconClose } from '@konkuk-icteam-fe/design-system/assets';
 import { IconButton } from '@konkuk-icteam-fe/design-system/ui';
 import { formatMonthDayWithWeekday } from '@/shared/utils/formatDate';
-import { convertTimeToMinutes, formatWorkDuration } from '@/shared/utils/time';
-import type { Member } from '../../_apis/members';
-import { getMemberWeekSchedule } from '../../_apis/workSchedules';
-import { getWeekRange } from '../../_utils/weekKey';
+import { formatWorkDuration } from '@/shared/utils/time';
+import { getWorkers } from '../../_apis/workers';
+import useWorkerWeekTime from '../_hooks/useWorkerWeekTime';
+import type { ScheduleDay } from '../_types/schedule';
 
 type WorkerTimePanelProps = {
-  member: Member;
-  // 지금 보고 있는 주의 월요일 (YYYY-MM-DD)
-  weekStartKey: string;
+  userId: number;
+  // 시간표에 보이는 이번 주 근무 칸 (보내지 않은 수정 포함)
+  days: ScheduleDay[];
   onClose: () => void;
 };
 
-export default function WorkerTimePanel({ member, weekStartKey, onClose }: WorkerTimePanelProps) {
-  const { days } = getMemberWeekSchedule({
-    memberId: member.memberId,
-    ...getWeekRange(weekStartKey),
-  });
-  const ranges = days.flatMap(({ date, slots }) =>
-    slots.map(({ start, end }) => ({
-      dateKey: toISO(date),
-      start,
-      end,
-      minutes: convertTimeToMinutes(end) - convertTimeToMinutes(start),
-    })),
-  );
-  const totalMinutes = ranges.reduce((sum, { minutes }) => sum + minutes, 0);
+// 찾은 학생의 이번 주 근무 구간과 총 시간
+export default function WorkerTimePanel({ userId, days, onClose }: WorkerTimePanelProps) {
+  const name = getWorkers().workers.find((worker) => worker.userId === userId)?.name ?? '';
+  const { ranges, totalMinutes } = useWorkerWeekTime(days, userId);
 
   return (
     <aside className='bg-black-1 flex flex-col gap-[1.2rem] rounded-[1.6rem] border border-gray-50 p-[2.4rem] shadow-[0_4px_20px_0_rgba(0,0,0,0.04)]'>
       <div className='flex items-center justify-between gap-[0.8rem]'>
         <h2 className='font-18-md text-black'>
-          {member.name}
+          {name}
           <span className='caption-14-md text-blue ml-[0.6rem]'>
             {`이번 주 ${formatWorkDuration(totalMinutes)}`}
           </span>
         </h2>
-        <IconButton aria-label={`${member.name} 찾기 풀기`} className='group' onClick={onClose}>
+        <IconButton aria-label={`${name} 찾기 풀기`} className='group' onClick={onClose}>
           <IconClose
             aria-hidden
             className='h-[1.6rem] w-[1.6rem] text-gray-400 group-hover:text-black'

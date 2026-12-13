@@ -1,6 +1,6 @@
 import { toISO } from '@konkuk-icteam-fe/design-system/date';
 import { formatMonthDay } from '@/shared/utils/formatDate';
-import type { WorkScheduleChanges, WorkTimeRange } from '../../_apis/workChangeRequests';
+import type { WorkScheduleChanges, WorkTimeRange } from '../_apis/workChangeRequests';
 
 type ScheduleGroupProps = {
   label: string;
@@ -24,7 +24,7 @@ type ScheduleChangesProps = {
   changes: WorkScheduleChanges;
 };
 
-// 요청 한 건에서 뺄 근무(삭제)와 더할 근무(추가). 없는 쪽은 그리지 않는다
+// 관리자 화면 공용. 요청 한 건에서 뺄 근무(삭제)와 더할 근무(추가). 없는 쪽은 그리지 않는다
 export default function ScheduleChanges({ changes }: ScheduleChangesProps) {
   return (
     <>

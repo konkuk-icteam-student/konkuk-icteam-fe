@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 import { cn } from '@konkuk-icteam-fe/design-system/cn';
 import type { ScheduleCell, ScheduleCellWorker, ScheduleDay } from '../../_types/schedule';
+import type { WorkScheduleUser } from '../../../_apis/workSchedules';
 import WeekScheduleCell from './WeekScheduleCell';
 import CELL_CLASS_NAME from './style';
 
@@ -11,10 +12,9 @@ type WeekScheduleGridProps = {
   focusedUserId: number | null;
   isEditMode: boolean;
   onWorkerAdd: (cell: ScheduleCell, worker: ScheduleCellWorker) => void;
-  onWorkerRemove: (scheduleId: number) => void;
+  onWorkerRemove: (cell: ScheduleCell, worker: WorkScheduleUser) => void;
 };
 
-// 월~금 30분 칸 근무 시간표
 export default function WeekScheduleGrid({
   days,
   maxConcurrentWorkers,
@@ -56,7 +56,6 @@ export default function WeekScheduleGrid({
           {days.map(({ dateKey, cells, isBlocked, isEditable }) => {
             const cell = cells[timeIndex];
 
-            // 막힌 날은 위에서 열 전체를 덮었으니 칸을 또 그리지 않는다 (그리면 칸이 옆 열로 밀린다)
             if (isBlocked) return null;
             if (!cell) return <div key={`${dateKey}-${time}`} />;
 
