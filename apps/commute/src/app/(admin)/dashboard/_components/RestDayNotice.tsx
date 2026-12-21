@@ -6,9 +6,7 @@ type RestDayNoticeProps = {
   onDateMove: (date: Date) => void;
 };
 
-// 근무 일정이 없는 날(주말·휴일)에 시간표·업무 대신 보여 준다
 export default function RestDayNotice({ date, onDateMove }: RestDayNoticeProps) {
-  // 다음 평일. 휴일 API가 생기면 그날도 건너뛴다
   const nextWeekday = new Date(date);
   do {
     nextWeekday.setDate(nextWeekday.getDate() + 1);

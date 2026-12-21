@@ -1,10 +1,14 @@
 'use client';
 
+import { useState } from 'react';
+import { IconAdd } from '@konkuk-icteam-fe/design-system/assets';
 import { cn } from '@konkuk-icteam-fe/design-system/cn';
+import { IconButton } from '@konkuk-icteam-fe/design-system/ui';
 import type { AdminTodo, TodoPeriod } from '@/app/(admin)/_apis/todos';
 import { PERIOD_LABEL } from '../../_constants/period';
 import type { TodoHandlers } from '../../_hooks/useTodos';
 import TodoItem from './TodoItem';
+import TodoTitleEditor from './TodoTitleEditor';
 
 export type DraggingTodo = Pick<AdminTodo, 'todoId' | 'period'>;
 
@@ -23,6 +27,7 @@ export default function TodoPeriodArea({
   onDraggingChange,
   handlers,
 }: TodoPeriodAreaProps) {
+  const [isAdding, setIsAdding] = useState(false);
   const isDropTarget = dragging !== null && dragging.period !== period;
   const label = PERIOD_LABEL[period];
 
@@ -41,9 +46,29 @@ export default function TodoPeriodArea({
         onDraggingChange(null);
       }}
     >
-      <h3 className='caption-14-md text-gray-500'>
-        {label} <span className='text-gray-400'>{todos.length}</span>
-      </h3>
+      <div className='flex items-center justify-between'>
+        <h3 className='caption-14-md text-gray-500'>
+          {label} <span className='text-gray-400'>{todos.length}</span>
+        </h3>
+        <IconButton
+          aria-label={`${label} 업무 추가`}
+          aria-expanded={isAdding}
+          className='p-[0.3rem] text-gray-500 hover:text-black'
+          onClick={() => setIsAdding(true)}
+        >
+          <IconAdd aria-hidden className='h-[1.6rem] w-[1.6rem]' />
+        </IconButton>
+      </div>
+      {isAdding && (
+        <TodoTitleEditor
+          initialTitle=''
+          onSubmit={(title) => {
+            handlers.handleCreate(title, period);
+            setIsAdding(false);
+          }}
+          onCancel={() => setIsAdding(false)}
+        />
+      )}
       {todos.length > 0 ? (
         <ul className='flex flex-col'>
           {todos.map((todo) => (

@@ -31,7 +31,7 @@ export default function PageClient() {
 
   return (
     <div className='flex w-full flex-col gap-[2.4rem]'>
-      <header className='flex w-full justify-between'>
+      <header className='flex w-full items-center justify-between'>
         <DateSelector selectedDate={selectedDate} onSelect={setSelectedDate} />
         <RequestNoticeCard count={pendingChangeRequestCount} />
       </header>

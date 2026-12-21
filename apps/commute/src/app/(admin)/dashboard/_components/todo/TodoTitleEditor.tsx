@@ -9,7 +9,6 @@ type TodoTitleEditorProps = {
   onCancel: () => void;
 };
 
-// 업무 이름 수정
 export default function TodoTitleEditor({
   initialTitle,
   onSubmit,

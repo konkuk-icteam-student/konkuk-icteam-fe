@@ -3,6 +3,7 @@ import { PERIOD_LABEL, toPeriodRecord } from '../_constants/period';
 import type { GetDailyAttendancesResponse } from '../../_apis/attendances';
 import {
   assignTodo,
+  createTodo,
   deleteTodo,
   getTodoCandidates,
   getTodos,
@@ -14,7 +15,7 @@ import {
 // 업무 하나에 정하는 시작 시각과 맡을 사람
 export type TodoAssignment = Omit<AssignTodoRequest, 'date'>;
 
-// 고른 날짜의 업무 목록과, 업무를 조회·지정·수정·옮기기·삭제하는 동작
+// 고른 날짜의 업무 목록과, 업무를 조회·추가·지정·수정·옮기기·삭제하는 동작
 export default function useTodos(
   date: Date,
   { morning, afternoon }: GetDailyAttendancesResponse,
@@ -35,6 +36,12 @@ export default function useTodos(
   // 그 시작 시각에 근무해서 업무를 맡을 수 있는 사람
   const getCandidates = ({ todoId, startTime }: Omit<TodoAssignment, 'memberIds'>) =>
     getTodoCandidates({ todoId, date, startTime }).candidates;
+
+  const handleCreate = (title: string, period: TodoPeriod) => {
+    createTodo({ title, period });
+    refresh();
+    onNotify(`${PERIOD_LABEL[period]} 업무를 추가했어요.`);
+  };
 
   const handleAssign = (assignment: TodoAssignment) => {
     assignTodo({ ...assignment, date });
@@ -63,6 +70,7 @@ export default function useTodos(
     getStartTimes,
     getCandidates,
     handleAssign,
+    handleCreate,
     handleDelete,
     handleMove,
     handleRename,

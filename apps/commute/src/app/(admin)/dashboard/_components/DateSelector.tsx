@@ -12,13 +12,11 @@ type DateSelectorProps = {
   onSelect: (date: Date) => void;
 };
 
-// 누르면 달력이 열리는 날짜 제목
 export default function DateSelector({ selectedDate, onSelect }: DateSelectorProps) {
   const calendarId = useId();
   const { isOpen, areaRef, triggerRef, panelRef, handleToggle, handleClose } =
     usePopover<HTMLDivElement>();
 
-  // DatePicker와는 yyyy-MM-dd 글자로 주고받는다
   const handleDateSelect = (dateKey: string) => {
     onSelect(parseISO(dateKey));
     handleClose();
@@ -44,7 +42,7 @@ export default function DateSelector({ selectedDate, onSelect }: DateSelectorPro
           id={calendarId}
           role='dialog'
           aria-label='날짜 고르기'
-          className='bg-black-1 animate-nav-rise absolute top-[calc(100%+1.2rem)] left-1/2 z-30 w-[36rem] -translate-x-1/2 rounded-[1.2rem] p-[1.2rem] shadow-[0_0_12px_0_rgba(69,66,90,0.14)] motion-reduce:animate-none'
+          className='bg-black-1 animate-nav-rise absolute top-[calc(100%+1.2rem)] left-0 z-30 w-[36rem] rounded-[1.2rem] p-[1.2rem] shadow-[0_0_12px_0_rgba(69,66,90,0.14)] motion-reduce:animate-none'
         >
           <DatePicker
             selectedDate={toISO(selectedDate)}
