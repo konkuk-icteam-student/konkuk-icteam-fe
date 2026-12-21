@@ -129,6 +129,20 @@ const getDailyShiftStartTimes = (userId: number, date: Date) => {
 };
 
 /**
+ * 처음 짜인 그 사람의 그날 근무 칸을 얻습니다. 관리자가 넣고 뺀 칸은 반영하지 않아서 늘 같은 값입니다.
+ * @param userId 근로학생 id
+ * @param dateKey 날짜 (YYYY-MM-DD)
+ * @returns 근무 칸 시작 시각 목록 (HH:mm). 쉬는 날이거나 그 달 근무자가 아니면 빈 배열
+ * @example getBaseShiftStartTimesMock(1, '2026-12-28'); // ['13:00', '13:30', ...]
+ */
+export const getBaseShiftStartTimesMock = (userId: number, dateKey: string) => {
+  const date = parseISO(dateKey);
+  const roster = getMonthlyUserIdsMock(date.getFullYear(), date.getMonth() + 1);
+
+  return roster.includes(userId) ? getDailyShiftStartTimes(userId, date) : [];
+};
+
+/**
  * 배치 한 건의 id를 만듭니다. 날짜·시작 시·사람이 같으면 늘 같은 값입니다.
  * @param dateKey 날짜 (YYYY-MM-DD)
  * @param start 칸 시작 시각 (HH:mm)
