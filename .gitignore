@@ -7,8 +7,8 @@ node_modules/
 # turborepo
 .turbo/
 
-# next.js
-.next/
+# next.js (.next는 iCloud 동기화를 피하려고 저장소 밖 캐시 폴더를 가리키는 링크일 수 있다)
+.next
 out/
 
 # build
