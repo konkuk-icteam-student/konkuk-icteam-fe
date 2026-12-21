@@ -1,7 +1,7 @@
 import { Fragment } from 'react';
 import { cn } from '@konkuk-icteam-fe/design-system/cn';
 import type { ScheduleCell, ScheduleCellWorker, ScheduleDay } from '../../_types/schedule';
-import type { WorkScheduleUser } from '../../../_apis/workSchedules';
+import type { WorkScheduleUser } from '@/shared/apis/admin/workSchedules';
 import WeekScheduleCell from './WeekScheduleCell';
 import CELL_CLASS_NAME from './style';
 

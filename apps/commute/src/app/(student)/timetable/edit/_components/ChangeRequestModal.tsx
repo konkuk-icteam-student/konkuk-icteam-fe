@@ -1,7 +1,7 @@
 'use client';
 
 import { ConfirmModal, Textarea } from '@konkuk-icteam-fe/design-system/ui';
-import type { WorkSlotRequest } from '@/app/(student)/_apis/workSchedules';
+import type { WorkSlotRequest } from '@/shared/apis/student/workSchedules';
 import { formatMonthDayWithWeekday } from '@/shared/utils/formatDate';
 
 type ChangeRequestModalProps = {

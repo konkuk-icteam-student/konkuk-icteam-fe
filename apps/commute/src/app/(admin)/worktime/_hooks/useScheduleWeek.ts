@@ -3,8 +3,8 @@ import { addMonths, parseISO, startOfMonth, toISO } from '@konkuk-icteam-fe/desi
 import { checkHoliday } from '@/shared/utils/calendar';
 import { formatMonthDay } from '@/shared/utils/formatDate';
 import { checkUnavailableSlot } from '@/shared/utils/slot';
-import { getWorkApplication } from '../../_apis/workApplications';
-import { getWorkSchedules } from '../../_apis/workSchedules';
+import { getWorkApplication } from '@/shared/apis/admin/workApplications';
+import { getWorkSchedules } from '@/shared/apis/admin/workSchedules';
 import {
   getMonthLastWeekStartKey,
   getWeekDays,

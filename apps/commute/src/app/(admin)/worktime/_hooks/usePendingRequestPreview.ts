@@ -1,5 +1,5 @@
 import { WORK_CHANGE_REQUEST_STATUS } from '@/shared/constants/workChangeRequestStatus';
-import { getWorkChangeRequests } from '../../_apis/workChangeRequests';
+import { getWorkChangeRequests } from '@/shared/apis/admin/workChangeRequests';
 import toYearMonth from '../../_utils/yearMonth';
 
 // 미리 보여 줄 승인 대기 요청 수

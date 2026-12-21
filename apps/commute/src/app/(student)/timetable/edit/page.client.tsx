@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { ConfirmModal, ResultModal } from '@konkuk-icteam-fe/design-system/ui';
 import { useToast } from '@/shared/hooks/useToast';
 import { SlotStatusLegend, STUDENT_CHANGE_REQUEST_LEGEND_ITEMS, TimeTable } from '@/shared/ui';
-import { getThisMonthTimeTable } from '@/app/(student)/_apis/timeTable';
+import { getThisMonthTimeTable } from '@/shared/apis/student/timeTable';
 import ChangeRequestModal from './_components/ChangeRequestModal';
 import {
   BackHeader,

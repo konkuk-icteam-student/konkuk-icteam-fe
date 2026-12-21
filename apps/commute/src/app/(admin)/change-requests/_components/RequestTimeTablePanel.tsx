@@ -15,9 +15,9 @@ import { createSlotKeys } from '@/shared/utils/slot';
 import { formatWeekRange } from '../../_utils/weekKey';
 import useRequestTimeTable from '../_hooks/useRequestTimeTable';
 import { createOverCapacityRanges, createRequestTimeTableCells } from '../_utils/requestTimeTable';
-import { searchWorkers, type Member } from '../../_apis/members';
-import type { WorkChangeRequest } from '../../_apis/workChangeRequests';
-import { getWorkers } from '../../_apis/workers';
+import { searchWorkers, type Member } from '@/shared/apis/admin/members';
+import type { WorkChangeRequest } from '@/shared/apis/admin/workChangeRequests';
+import { getWorkers } from '@/shared/apis/admin/workers';
 import { IconRefresh } from '@konkuk-icteam-fe/design-system/assets';
 
 const LEGEND_ITEMS: SlotStatusLegendItem[] = [

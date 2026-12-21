@@ -1,4 +1,4 @@
-import type { AttendanceStatus, AttendanceWorkStatus } from '../../_apis/attendances';
+import type { AttendanceStatus, AttendanceWorkStatus } from '@/shared/apis/admin/attendances';
 
 // 칩 색. 근무 예정 · 근무중 · 근무 완료
 export const WORK_STATUS_CHIP: Record<AttendanceWorkStatus, { label: string; className: string }> =

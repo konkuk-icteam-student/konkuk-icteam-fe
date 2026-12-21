@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Button, ConfirmModal } from '@konkuk-icteam-fe/design-system/ui';
 import { useToast } from '@/shared/hooks/useToast';
-import type { WorkChangeRequest } from '../../_apis/workChangeRequests';
+import type { WorkChangeRequest } from '@/shared/apis/admin/workChangeRequests';
 import RejectModal from './RejectModal';
 import RequestTimeTablePanel from './RequestTimeTablePanel';
 import WorkChangeRequestCard from './WorkChangeRequestCard';

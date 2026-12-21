@@ -3,7 +3,7 @@
 import { Dropdown, IconButton } from '@konkuk-icteam-fe/design-system/ui';
 import { IconAdd } from '@konkuk-icteam-fe/design-system/assets';
 import { cn } from '@konkuk-icteam-fe/design-system/cn';
-import type { AdminTodo } from '@/app/(admin)/_apis/todos';
+import type { AdminTodo } from '@/shared/apis/admin/todos';
 import type { TodoAssignment, TodoHandlers } from '../../_hooks/useTodos';
 import usePopover from '../../_hooks/usePopover';
 

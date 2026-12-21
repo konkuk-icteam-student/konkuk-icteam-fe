@@ -1,5 +1,5 @@
 import { cn } from '@konkuk-icteam-fe/design-system/cn';
-import type { WorkHourLimits } from '@/app/(student)/_apis/timeTable';
+import type { WorkHourLimits } from '@/shared/apis/student/timeTable';
 import type { TableWeek } from '../_hooks';
 
 type SummaryItemProps = {

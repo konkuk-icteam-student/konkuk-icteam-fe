@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { IconClose } from '@konkuk-icteam-fe/design-system/assets';
 import { Button, IconButton, StateChip } from '@konkuk-icteam-fe/design-system/ui';
-import type { Worker } from '../../_apis/workers';
+import type { Worker } from '@/shared/apis/admin/workers';
 import { formatYearMonth } from '@/shared/utils/formatDate';
 import { EMPTY_STUDENT_TEXT } from '../_constants/student';
 import { formatGrade, formatMinutesToHours } from '../_utils/studentFormat';

@@ -5,7 +5,7 @@ import {
   getDailyAttendances,
   updateAttendanceStatus,
   type AttendanceStatus,
-} from '../../_apis/attendances';
+} from '@/shared/apis/admin/attendances';
 
 // 고른 날짜의 근무·근태와 요약, 출근 상태를 바꾸는 동작
 export default function useDailyAttendances(date: Date, onNotify: (message: string) => void) {

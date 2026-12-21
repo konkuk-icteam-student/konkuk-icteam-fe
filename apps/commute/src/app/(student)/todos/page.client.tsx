@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { parseISO, toISO } from '@konkuk-icteam-fe/design-system/date';
 import { Tabs } from '@konkuk-icteam-fe/design-system/ui';
-import { TODO_PERIODS } from '@/app/(student)/_apis/todos';
+import { TODO_PERIODS } from '@/shared/apis/student/todos';
 import { ROUTES } from '@/shared/constants/routes';
 import { DateHeader, TodoSection, WorkTimeSection } from './_components';
 import useDailyTodos from './_hooks/useDailyTodos';

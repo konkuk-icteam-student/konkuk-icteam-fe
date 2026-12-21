@@ -2,7 +2,7 @@ import { useState } from 'react';
 import {
   getWorkApplicationSummary,
   type WorkApplicationSubmission,
-} from '../../../_apis/workApplications';
+} from '@/shared/apis/admin/workApplications';
 import { useWorkApplication } from '../../_components/WorkApplicationProvider';
 
 type SubmissionSortKey = 'STATUS' | 'NAME' | 'RECENT';

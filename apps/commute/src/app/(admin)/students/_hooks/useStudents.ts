@@ -6,7 +6,7 @@ import {
   updateWorker,
   type MonthlyWorkRecord,
   type Worker,
-} from '../../_apis/workers';
+} from '@/shared/apis/admin/workers';
 import toYearMonth from '../../_utils/yearMonth';
 import { STUDENT_PAGE_SIZE } from '../_constants/student';
 import type { StudentTab } from '../_utils/studentTab';

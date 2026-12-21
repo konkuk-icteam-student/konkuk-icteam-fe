@@ -1,4 +1,4 @@
-import type { TodoPeriod } from '../../_apis/todos';
+import type { TodoPeriod } from '@/shared/apis/admin/todos';
 
 // 업무·근무 시간대와 화면에 쓰는 글자
 export const PERIODS: { period: TodoPeriod; label: string }[] = [

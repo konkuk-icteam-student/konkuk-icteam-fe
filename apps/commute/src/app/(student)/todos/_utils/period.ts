@@ -1,4 +1,4 @@
-import { TODO_PERIODS, type TodoPeriod } from '@/app/(student)/_apis/todos';
+import { TODO_PERIODS, type TodoPeriod } from '@/shared/apis/student/todos';
 import { convertDateToTime } from '@/shared/utils/time';
 
 export const PERIOD_LABELS: Record<TodoPeriod, string> = {

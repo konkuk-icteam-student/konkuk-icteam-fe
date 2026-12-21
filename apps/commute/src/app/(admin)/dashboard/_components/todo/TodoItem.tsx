@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { cn } from '@konkuk-icteam-fe/design-system/cn';
 import { ConfirmModal, TagChip } from '@konkuk-icteam-fe/design-system/ui';
-import type { AdminTodo } from '@/app/(admin)/_apis/todos';
+import type { AdminTodo } from '@/shared/apis/admin/todos';
 import { getWorkerChipTone } from '@/shared/utils/getWorkerChipTone';
 import type { TodoHandlers } from '../../_hooks/useTodos';
 import AssigneePicker from './AssigneePicker';

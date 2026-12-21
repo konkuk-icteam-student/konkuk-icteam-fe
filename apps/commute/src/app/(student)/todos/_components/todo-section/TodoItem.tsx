@@ -1,6 +1,6 @@
 import { cn } from '@konkuk-icteam-fe/design-system/cn';
 import { CheckBox, StateChip } from '@konkuk-icteam-fe/design-system/ui';
-import type { DailyTodo } from '@/app/(student)/_apis/todos';
+import type { DailyTodo } from '@/shared/apis/student/todos';
 import { convertDateToTime } from '@/shared/utils/time';
 
 type TodoItemProps = {

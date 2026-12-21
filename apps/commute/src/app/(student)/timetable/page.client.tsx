@@ -4,7 +4,7 @@ import { useState, useTransition } from 'react';
 import { IconRefresh } from '@konkuk-icteam-fe/design-system/assets';
 import { cn } from '@konkuk-icteam-fe/design-system/cn';
 import { IconButton } from '@konkuk-icteam-fe/design-system/ui';
-import { getThisMonthTimeTable } from '@/app/(student)/_apis/timeTable';
+import { getThisMonthTimeTable } from '@/shared/apis/student/timeTable';
 import { TimeTable } from '@/shared/ui';
 import { WeekTabs, WorkHoursSummary } from './_components';
 import { useTimeTableWeek } from './_hooks';

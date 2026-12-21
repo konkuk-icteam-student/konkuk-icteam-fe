@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { IconArrowRight } from '@konkuk-icteam-fe/design-system/assets';
 import { ROUTES } from '@/shared/constants/routes';
 import { formatMonthDayTime } from '@/shared/utils/formatDate';
-import type { WorkChangeRequest } from '../../_apis/workChangeRequests';
+import type { WorkChangeRequest } from '@/shared/apis/admin/workChangeRequests';
 import ScheduleChanges from '../../_components/ScheduleChanges';
 
 type PendingRequestPreviewProps = {

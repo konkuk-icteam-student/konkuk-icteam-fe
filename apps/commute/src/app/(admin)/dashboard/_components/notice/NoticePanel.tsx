@@ -5,7 +5,7 @@ import { IconAdd } from '@konkuk-icteam-fe/design-system/assets';
 import { IconButton, Modal } from '@konkuk-icteam-fe/design-system/ui';
 import NoticeForm from './NoticeForm';
 import NoticeList from './NoticeList';
-import { getNotices } from '../../../_apis/notices';
+import { getNotices } from '@/shared/apis/admin/notices';
 
 type NoticePanelProps = {
   onNotify: (message: string) => void;

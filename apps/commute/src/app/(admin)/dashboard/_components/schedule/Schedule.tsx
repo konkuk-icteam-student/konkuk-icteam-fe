@@ -6,7 +6,10 @@ import { Button } from '@konkuk-icteam-fe/design-system/ui';
 import MemberTimeline from './MemberTimeline';
 import SlotScheduleList from './SlotScheduleList';
 import { ATTENDANCE_STATUS_DOT, WORK_STATUS_CHIP } from '../../_constants/attendance';
-import type { AttendanceStatus, GetDailyAttendancesResponse } from '../../../_apis/attendances';
+import type {
+  AttendanceStatus,
+  GetDailyAttendancesResponse,
+} from '@/shared/apis/admin/attendances';
 
 const SCHEDULE_VIEWS = [
   { view: 'member', label: '사람별' },

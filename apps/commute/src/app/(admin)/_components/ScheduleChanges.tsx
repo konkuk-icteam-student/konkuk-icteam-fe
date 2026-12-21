@@ -1,6 +1,6 @@
 import { toISO } from '@konkuk-icteam-fe/design-system/date';
 import { formatMonthDay } from '@/shared/utils/formatDate';
-import type { WorkScheduleChanges, WorkTimeRange } from '../_apis/workChangeRequests';
+import type { WorkScheduleChanges, WorkTimeRange } from '@/shared/apis/admin/workChangeRequests';
 
 type ScheduleGroupProps = {
   label: string;

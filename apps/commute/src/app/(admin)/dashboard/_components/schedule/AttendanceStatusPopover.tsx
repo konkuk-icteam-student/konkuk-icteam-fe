@@ -6,7 +6,7 @@ import { Button } from '@konkuk-icteam-fe/design-system/ui';
 import { convertDateToTime } from '@/shared/utils/time';
 import { ATTENDANCE_STATUS_DOT, WORK_STATUS_CHIP } from '../../_constants/attendance';
 import usePopover from '../../_hooks/usePopover';
-import type { AttendanceStatus, DailyAttendanceSchedule } from '../../../_apis/attendances';
+import type { AttendanceStatus, DailyAttendanceSchedule } from '@/shared/apis/admin/attendances';
 
 const ATTENDANCE_STATUSES = Object.keys(ATTENDANCE_STATUS_DOT) as AttendanceStatus[];
 

@@ -5,7 +5,7 @@ import { SearchBar, Tabs } from '@konkuk-icteam-fe/design-system/ui';
 import { ROUTES } from '@/shared/constants/routes';
 import { useToast } from '@/shared/hooks/useToast';
 import { ArrowButton } from '@/shared/ui';
-import type { Worker } from '../_apis/workers';
+import type { Worker } from '@/shared/apis/admin/workers';
 import StudentDetailDrawer from './_components/StudentDetailDrawer';
 import StudentsTable from './_components/StudentsTable';
 import { useStudents } from './_hooks/useStudents';

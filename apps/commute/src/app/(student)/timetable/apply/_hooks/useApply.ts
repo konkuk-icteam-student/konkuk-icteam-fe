@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import type { TimeTableData } from '@/app/(student)/_apis/timeTable';
-import { applyWorkSchedules } from '@/app/(student)/_apis/workSchedules';
+import type { TimeTableData } from '@/shared/apis/student/timeTable';
+import { applyWorkSchedules } from '@/shared/apis/student/workSchedules';
 import { ROUTES } from '@/shared/constants/routes';
 import { useTimeTable } from '../../_hooks';
 

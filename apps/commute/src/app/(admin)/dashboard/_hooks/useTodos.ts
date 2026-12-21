@@ -1,6 +1,6 @@
 import { useReducer } from 'react';
 import { PERIOD_LABEL, toPeriodRecord } from '../_constants/period';
-import type { GetDailyAttendancesResponse } from '../../_apis/attendances';
+import type { GetDailyAttendancesResponse } from '@/shared/apis/admin/attendances';
 import {
   assignTodo,
   createTodo,
@@ -10,7 +10,7 @@ import {
   updateTodo,
   type AssignTodoRequest,
   type TodoPeriod,
-} from '../../_apis/todos';
+} from '@/shared/apis/admin/todos';
 
 // 업무 하나에 정하는 시작 시각과 맡을 사람
 export type TodoAssignment = Omit<AssignTodoRequest, 'date'>;

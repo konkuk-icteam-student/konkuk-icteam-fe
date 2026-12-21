@@ -10,7 +10,7 @@ import { formatMonthDayTime } from '@/shared/utils/formatDate';
 import type {
   WorkChangeRequest,
   WorkChangeRequestStatusCode,
-} from '../../_apis/workChangeRequests';
+} from '@/shared/apis/admin/workChangeRequests';
 import ScheduleChanges from '../../_components/ScheduleChanges';
 
 const DONE_STATUSES = [WORK_CHANGE_REQUEST_STATUS.APPROVED, WORK_CHANGE_REQUEST_STATUS.REJECTED];

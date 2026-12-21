@@ -1,5 +1,5 @@
 import { Button, StateChip } from '@konkuk-icteam-fe/design-system/ui';
-import type { WorkShift } from '@/app/(student)/_apis/workShifts';
+import type { WorkShift } from '@/shared/apis/student/workShifts';
 import { LATE_LIMIT_MINUTES } from '@/shared/constants/workHours';
 import { WORK_STATUS_THEME } from '@/shared/constants/workStatus';
 import type { WorkShiftView } from '../_types/workShift';

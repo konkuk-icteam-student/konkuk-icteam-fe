@@ -2,7 +2,7 @@ import type {
   AttendanceSlot,
   AttendanceStatus,
   GetDailyAttendancesResponse,
-} from '../../../_apis/attendances';
+} from '@/shared/apis/admin/attendances';
 import { PERIODS, toPeriodRecord } from '../../_constants/period';
 import AttendanceStatusPopover from './AttendanceStatusPopover';
 

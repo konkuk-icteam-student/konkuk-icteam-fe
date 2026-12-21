@@ -5,7 +5,7 @@ import { IconFilter } from '@konkuk-icteam-fe/design-system/assets';
 import { ConfirmModal, Toggle } from '@konkuk-icteam-fe/design-system/ui';
 import { useToast } from '@/shared/hooks/useToast';
 import { WorkerSearch } from '@/shared/ui';
-import { searchWorkers } from '../_apis/members';
+import { searchWorkers } from '@/shared/apis/admin/members';
 import {
   PendingRequestPreview,
   ScheduleEditList,

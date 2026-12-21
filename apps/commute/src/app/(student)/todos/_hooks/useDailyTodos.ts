@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { toISO } from '@konkuk-icteam-fe/design-system/date';
-import { getMe } from '@/app/(student)/_apis/me';
+import { getMe } from '@/shared/apis/student/me';
 import {
   getDailyTodos,
   updateTodoCompletion,
   type DailyTodo,
   type TodoPeriod,
-} from '@/app/(student)/_apis/todos';
+} from '@/shared/apis/student/todos';
 
 // 고른 날짜·시간대의 업무와 근무자
 const useDailyTodos = (date: Date, period: TodoPeriod) => {

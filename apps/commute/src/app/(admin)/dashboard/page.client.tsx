@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { parseISO, toISO } from '@konkuk-icteam-fe/design-system/date';
 import useCurrentTime from '@/shared/hooks/useCurrentTime';
 import { useToast } from '@/shared/hooks/useToast';
-import { getAttendanceSummary } from '../_apis/attendances';
+import { getAttendanceSummary } from '@/shared/apis/admin/attendances';
 import {
   AttendanceSummaryCards,
   DateSelector,

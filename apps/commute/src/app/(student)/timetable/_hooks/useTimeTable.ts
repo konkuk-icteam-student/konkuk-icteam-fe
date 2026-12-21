@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import { parseISO, toISO } from '@konkuk-icteam-fe/design-system/date';
 
-import type { TimeTableData } from '@/app/(student)/_apis/timeTable';
+import type { TimeTableData } from '@/shared/apis/student/timeTable';
 import { SLOT_STATUS } from '@/shared/constants/slotStatus';
 import { MIN_WORK_HOURS_PER_SHIFT } from '@/shared/constants/workHours';
 import useCurrentTime from '@/shared/hooks/useCurrentTime';

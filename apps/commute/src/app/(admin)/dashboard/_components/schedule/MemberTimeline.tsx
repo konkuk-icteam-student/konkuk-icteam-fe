@@ -8,7 +8,7 @@ import {
 } from '@/shared/constants/workStatus';
 import { MINUTES_PER_HOUR, convertDateToTime, convertTimeToMinutes } from '@/shared/utils/time';
 import getSlotAttendanceStatus from '../../_utils/getSlotAttendanceStatus';
-import type { GetDailyAttendancesResponse } from '../../../_apis/attendances';
+import type { GetDailyAttendancesResponse } from '@/shared/apis/admin/attendances';
 
 // 가로 범위. 근무 가능한 하루 전체(첫 칸 시작 ~ 마지막 칸 끝)
 const START_MINUTES = convertTimeToMinutes(SLOT_TIMES[0]?.start ?? '09:00');

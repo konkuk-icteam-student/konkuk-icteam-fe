@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { parseISO, toISO } from '@konkuk-icteam-fe/design-system/date';
-import { clockIn, getMyWorkShifts, type WorkShift } from '@/app/(student)/_apis/workShifts';
+import { clockIn, getMyWorkShifts, type WorkShift } from '@/shared/apis/student/workShifts';
 import useCurrentTime from '@/shared/hooks/useCurrentTime';
 import { convertTimeToMinutes } from '@/shared/utils/time';
 import { WORK_STATUS } from '@/shared/constants/workStatus';

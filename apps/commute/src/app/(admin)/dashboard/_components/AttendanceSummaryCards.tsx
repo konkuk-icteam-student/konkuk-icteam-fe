@@ -1,4 +1,7 @@
-import type { AttendanceMember, GetAttendanceSummaryResponse } from '../../_apis/attendances';
+import type {
+  AttendanceMember,
+  GetAttendanceSummaryResponse,
+} from '@/shared/apis/admin/attendances';
 
 type AttendanceSummaryCardsProps = {
   summary: GetAttendanceSummaryResponse;

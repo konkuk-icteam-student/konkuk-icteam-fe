@@ -1,6 +1,6 @@
 import { startOfMonth, toISO } from '@konkuk-icteam-fe/design-system/date';
 import { useMemo, useState } from 'react';
-import { getMyWorkDates } from '@/app/(student)/_apis/workShifts';
+import { getMyWorkDates } from '@/shared/apis/student/workShifts';
 
 export const useWorkCalendar = (today: Date) => {
   const [viewMonth, setViewMonth] = useState(() => startOfMonth(today));

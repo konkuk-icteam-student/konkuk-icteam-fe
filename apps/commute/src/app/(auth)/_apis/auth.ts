@@ -1,4 +1,4 @@
-import { MY_USER_ID } from '@/app/(student)/_apis/mock/me';
+import { MY_USER_ID } from '@/shared/apis/mock/student/me';
 import { USER_ROLE, type UserRole } from '@/shared/constants/userRole';
 
 /*

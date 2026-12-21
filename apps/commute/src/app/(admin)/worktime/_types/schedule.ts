@@ -1,4 +1,4 @@
-import type { WorkScheduleUser } from '../../_apis/workSchedules';
+import type { WorkScheduleUser } from '@/shared/apis/admin/workSchedules';
 import type { WeekDay } from '../../_utils/weekKey';
 
 // 칸에 넣을 사람. 배치 id는 넣은 뒤에 서버가 정한다

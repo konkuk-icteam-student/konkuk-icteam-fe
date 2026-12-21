@@ -2,7 +2,7 @@ import { IconClose } from '@konkuk-icteam-fe/design-system/assets';
 import { IconButton } from '@konkuk-icteam-fe/design-system/ui';
 import { formatMonthDayWithWeekday } from '@/shared/utils/formatDate';
 import { formatWorkDuration } from '@/shared/utils/time';
-import { getWorkers } from '../../_apis/workers';
+import { getWorkers } from '@/shared/apis/admin/workers';
 import useWorkerWeekTime from '../_hooks/useWorkerWeekTime';
 import type { ScheduleDay } from '../_types/schedule';
 

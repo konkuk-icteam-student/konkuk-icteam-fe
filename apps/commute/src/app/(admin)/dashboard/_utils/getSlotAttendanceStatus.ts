@@ -1,4 +1,4 @@
-import type { DailyAttendanceSchedule } from '../../_apis/attendances';
+import type { DailyAttendanceSchedule } from '@/shared/apis/admin/attendances';
 import type { SlotAttendanceStatus } from '@/shared/constants/workStatus';
 
 /**

@@ -1,7 +1,7 @@
 import { formatNumber, parseISO, toISO } from '@konkuk-icteam-fe/design-system/date';
 
-import type { WorkTimeRange } from '@/app/(student)/_apis/common';
-import type { TimeTableData } from '@/app/(student)/_apis/timeTable';
+import type { WorkTimeRange } from '@/shared/apis/common';
+import type { TimeTableData } from '@/shared/apis/student/timeTable';
 import { SLOT_MINUTES } from '@/shared/constants/slot';
 import { SLOT_STATUS, type SlotStatus } from '@/shared/constants/slotStatus';
 import { TIME_TABLE_MODE, type TimeTableCell, type TimeTableDay } from '@/shared/ui';

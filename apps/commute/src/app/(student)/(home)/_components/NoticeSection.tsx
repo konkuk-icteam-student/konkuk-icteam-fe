@@ -4,7 +4,7 @@ import { IconArrowDown, IconMessage } from '@konkuk-icteam-fe/design-system/asse
 import { cn } from '@konkuk-icteam-fe/design-system/cn';
 import { StateChip } from '@konkuk-icteam-fe/design-system/ui';
 import { useEffect, useRef, useState } from 'react';
-import { getNotices, type Notice } from '@/app/(student)/_apis/notices';
+import { getNotices, type Notice } from '@/shared/apis/student/notices';
 
 export default function NoticeSection() {
   const [{ notices }] = useState(getNotices);

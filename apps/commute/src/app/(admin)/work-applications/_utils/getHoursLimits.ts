@@ -1,5 +1,5 @@
 import { MINUTES_PER_HOUR } from '@/shared/utils/time';
-import type { WorkApplicationSettings } from '../../_apis/workApplications';
+import type { WorkApplicationSettings } from '@/shared/apis/admin/workApplications';
 
 /**
  * 저장된 근로신청 기준의 주간·월간 최소·최대 근로시간을 시간 단위로 묶어 얻습니다. API는 분 단위입니다.

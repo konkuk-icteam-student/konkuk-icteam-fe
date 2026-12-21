@@ -7,8 +7,8 @@ import { IconButton, TagChip } from '@konkuk-icteam-fe/design-system/ui';
 
 import { WorkerSearch } from '@/shared/ui';
 import { getWorkerChipTone } from '@/shared/utils/getWorkerChipTone';
-import { searchWorkers } from '../../../_apis/members';
-import type { WorkScheduleUser } from '../../../_apis/workSchedules';
+import { searchWorkers } from '@/shared/apis/admin/members';
+import type { WorkScheduleUser } from '@/shared/apis/admin/workSchedules';
 import type { ScheduleCell, ScheduleCellWorker } from '../../_types/schedule';
 import CELL_CLASS_NAME from './style';
 

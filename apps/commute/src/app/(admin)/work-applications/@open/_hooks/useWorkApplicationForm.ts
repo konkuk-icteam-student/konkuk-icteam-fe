@@ -8,7 +8,7 @@ import {
   getWorkApplication,
   saveWorkApplication,
   type WorkApplicationSettings,
-} from '../../../_apis/workApplications';
+} from '@/shared/apis/admin/workApplications';
 import { useWorkApplication } from '../../_components/WorkApplicationProvider';
 import getHoursLimits from '../../_utils/getHoursLimits';
 import {

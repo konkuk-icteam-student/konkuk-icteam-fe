@@ -1,4 +1,4 @@
-import type { WorkHourLimits } from '@/app/(student)/_apis/timeTable';
+import type { WorkHourLimits } from '@/shared/apis/student/timeTable';
 import { MIN_WORK_HOURS_PER_SHIFT } from '@/shared/constants/workHours';
 
 type WorkRuleNoticeProps = {

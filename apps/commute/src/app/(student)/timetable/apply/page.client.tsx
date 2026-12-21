@@ -8,7 +8,7 @@ import { useToast } from '@/shared/hooks/useToast';
 import { APPLY_LEGEND_ITEMS, SlotStatusLegend, TimeTable } from '@/shared/ui';
 import { formatMonthDay } from '@/shared/utils/formatDate';
 import { useApplyPeriod } from '@/shared/hooks/useApplyPeriod';
-import { getApplyTimeTable } from '@/app/(student)/_apis/timeTable';
+import { getApplyTimeTable } from '@/shared/apis/student/timeTable';
 import {
   BackHeader,
   WeekTabs,

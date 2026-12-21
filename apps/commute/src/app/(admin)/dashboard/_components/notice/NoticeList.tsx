@@ -5,7 +5,7 @@ import { IconTrash } from '@konkuk-icteam-fe/design-system/assets';
 import { cn } from '@konkuk-icteam-fe/design-system/cn';
 import { ConfirmModal, IconButton, StateChip } from '@konkuk-icteam-fe/design-system/ui';
 import { formatDateRange } from '@/shared/utils/formatDate';
-import { type Notice } from '../../../_apis/notices';
+import { type Notice } from '@/shared/apis/admin/notices';
 
 type NoticeContentProps = {
   content: string;

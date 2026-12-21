@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { parseISO, toISO } from '@konkuk-icteam-fe/design-system/date';
 import { checkHoliday } from '@/shared/utils/calendar';
-import type { WorkChangeRequest } from '../../_apis/workChangeRequests';
-import { getWorkApplication } from '../../_apis/workApplications';
-import { getWorkSchedules } from '../../_apis/workSchedules';
+import type { WorkChangeRequest } from '@/shared/apis/admin/workChangeRequests';
+import { getWorkApplication } from '@/shared/apis/admin/workApplications';
+import { getWorkSchedules } from '@/shared/apis/admin/workSchedules';
 import {
   getMonthFirstWeekStartKey,
   getMonthLastWeekStartKey,

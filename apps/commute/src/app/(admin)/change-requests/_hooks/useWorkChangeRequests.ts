@@ -1,6 +1,9 @@
 import { useReducer } from 'react';
 import { WORK_CHANGE_REQUEST_STATUS } from '@/shared/constants/workChangeRequestStatus';
-import { getWorkChangeRequests, updateWorkChangeRequest } from '../../_apis/workChangeRequests';
+import {
+  getWorkChangeRequests,
+  updateWorkChangeRequest,
+} from '@/shared/apis/admin/workChangeRequests';
 import toYearMonth from '../../_utils/yearMonth';
 
 export default function useWorkChangeRequests(viewMonth: Date) {

@@ -5,7 +5,7 @@ import {
   createWorkSchedule,
   deleteWorkSchedule,
   type WorkScheduleUser,
-} from '../../_apis/workSchedules';
+} from '@/shared/apis/admin/workSchedules';
 import type {
   ScheduleCell,
   ScheduleCellWorker,

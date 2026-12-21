@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useState } from 'react';
-import type { GetDailyAttendancesResponse } from '../../../_apis/attendances';
+import type { GetDailyAttendancesResponse } from '@/shared/apis/admin/attendances';
 import { PERIODS } from '../../_constants/period';
 import useTodos from '../../_hooks/useTodos';
 import TodoPeriodArea, { type DraggingTodo } from './TodoPeriodArea';

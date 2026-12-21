@@ -1,5 +1,5 @@
 import { StateChip } from '@konkuk-icteam-fe/design-system/ui';
-import type { TodoWorker } from '@/app/(student)/_apis/todos';
+import type { TodoWorker } from '@/shared/apis/student/todos';
 import SectionLayout from '../SectionLayout';
 
 type WorkTimeSectionProps = {

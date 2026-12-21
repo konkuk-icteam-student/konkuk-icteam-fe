@@ -6,7 +6,7 @@ import { Button, DatePicker, TagChip } from '@konkuk-icteam-fe/design-system/ui'
 import { checkHoliday, checkWeekend, getMonthDates } from '@/shared/utils/calendar';
 import { formatMonthDay } from '@/shared/utils/formatDate';
 import { convertTimeToMinutes, type TimeRange } from '@/shared/utils/time';
-import type { YearMonth } from '../../../_apis/workApplications';
+import type { YearMonth } from '@/shared/apis/admin/workApplications';
 import AddTimeRangePopover from './AddTimeRangePopover';
 import FieldLayout from './FieldLayout';
 

@@ -1,4 +1,4 @@
-import type { DailyTodo } from '@/app/(student)/_apis/todos';
+import type { DailyTodo } from '@/shared/apis/student/todos';
 import SectionLayout from '../SectionLayout';
 import TodoItem from './TodoItem';
 
