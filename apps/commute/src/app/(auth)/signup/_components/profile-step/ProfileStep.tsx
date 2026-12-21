@@ -1,11 +1,11 @@
 import { Button, Input, Message, Dropdown } from '@konkuk-icteam-fe/design-system/ui';
-import type { WorkDepartment } from '../../../_apis/workDepartments';
+import type { Organization } from '../../../_apis/organizations';
 import FormField from '../../../_components/FormField';
 import type { SignupFormState } from '../../_hooks/useSignupForm';
 import { cn } from '@konkuk-icteam-fe/design-system/cn';
 
 type ProfileStepProps = Pick<SignupFormState, 'formValues' | 'formErrors' | 'formHandlers'> & {
-  workDepartments: WorkDepartment[];
+  organizations: Organization[];
   isSubmitting: boolean;
 };
 
@@ -13,7 +13,7 @@ export default function ProfileStep({
   formValues,
   formErrors,
   formHandlers,
-  workDepartments,
+  organizations,
   isSubmitting,
 }: ProfileStepProps) {
   return (
@@ -33,59 +33,55 @@ export default function ProfileStep({
       </FormField>
 
       <div className='flex flex-col gap-[0.8rem]'>
-        <span id='work-department-label' className='font-14-bd text-black'>
+        <span id='organization-label' className='font-14-bd text-black'>
           근무 부서
         </span>
         <div className='flex flex-col'>
-          <WorkDepartmentSelect
-            id='work-department'
-            workDepartments={workDepartments}
-            value={formValues.workDepartmentId}
-            onChange={formHandlers.updateWorkDepartment}
-            labelId='work-department-label'
-            errorId='work-department-error'
-            hasError={formErrors.workDepartmentId !== undefined}
+          <OrganizationSelect
+            id='organization'
+            organizations={organizations}
+            value={formValues.organizationId}
+            onChange={formHandlers.updateOrganization}
+            labelId='organization-label'
+            errorId='organization-error'
+            hasError={formErrors.organizationId !== undefined}
           />
-          <Message
-            id='work-department-error'
-            message={formErrors.workDepartmentId}
-            variant='error'
-          />
+          <Message id='organization-error' message={formErrors.organizationId} variant='error' />
         </div>
       </div>
 
-      <Button type='submit' color='blue' isLoading={isSubmitting}>
+      <Button type='submit' color='black' isLoading={isSubmitting}>
         가입하기
       </Button>
     </>
   );
 }
 
-type WorkDepartmentSelectProps = {
+type OrganizationSelectProps = {
   id: string;
-  workDepartments: WorkDepartment[];
+  organizations: Organization[];
   value: number | undefined;
-  onChange: (workDepartmentId: number) => void;
+  onChange: (organizationId: number) => void;
   labelId: string;
   errorId: string;
   hasError: boolean;
 };
 
-const WorkDepartmentSelect = ({
+const OrganizationSelect = ({
   id,
-  workDepartments,
+  organizations,
   value,
   onChange,
   labelId,
   errorId,
   hasError,
-}: WorkDepartmentSelectProps) => {
+}: OrganizationSelectProps) => {
   const selectedName =
-    workDepartments.find(({ workDepartmentId }) => workDepartmentId === value)?.name ?? '';
+    organizations.find(({ organizationId }) => organizationId === value)?.name ?? '';
 
   const handleNameChange = (name: string) => {
-    const selected = workDepartments.find((workDepartment) => workDepartment.name === name);
-    if (selected) onChange(selected.workDepartmentId);
+    const selected = organizations.find((organization) => organization.name === name);
+    if (selected) onChange(selected.organizationId);
   };
 
   return (
@@ -97,7 +93,7 @@ const WorkDepartmentSelect = ({
       className='relative z-10'
     >
       <Dropdown
-        options={workDepartments.map(({ name }) => name)}
+        options={organizations.map(({ name }) => name)}
         value={selectedName}
         onChange={handleNameChange}
         placeholder='근무 부서를 골라 주세요'

@@ -8,7 +8,6 @@ type BackHeaderProps = {
   onBack: () => void;
 };
 
-// 수정 요청·신청 화면 맨 위: 뒤로가기, 연월, 제목
 export default function BackHeader({ title, year, month, onBack }: BackHeaderProps) {
   return (
     <header className='flex items-start gap-[0.8rem]'>

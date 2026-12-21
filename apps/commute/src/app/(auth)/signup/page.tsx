@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { getWorkDepartments } from '../_apis/workDepartments';
+import { getOrganizations } from '../_apis/organizations';
 import SignupForm from './SignupForm';
 
 export const metadata: Metadata = {
@@ -7,11 +7,11 @@ export const metadata: Metadata = {
 };
 
 export default function SignupPage() {
-  const { workDepartments } = getWorkDepartments();
+  const organizations = getOrganizations();
 
   return (
     <div className='flex flex-col gap-[3.2rem]'>
-      <SignupForm workDepartments={workDepartments} />
+      <SignupForm organizations={organizations} />
     </div>
   );
 }

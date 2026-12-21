@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { Button } from '@konkuk-icteam-fe/design-system/ui';
-import { ROUTES } from '@/shared/config/routes';
+import { ROUTES } from '@/shared/constants/routes';
 import FormField from '../_components/FormField';
 import PasswordInput from '../_components/PasswordInput';
 import SchoolEmailInput from '../_components/SchoolEmailInput';
@@ -51,12 +51,12 @@ export default function LoginForm() {
       </div>
 
       <div className='flex flex-col gap-[1.2rem]'>
-        <Button type='submit' color='blue' isLoading={isSubmitting}>
+        <Button type='submit' color='black' isLoading={isSubmitting}>
           로그인
         </Button>
         <p className='caption-12-md text-center text-gray-400'>
           {'아직 계정이 없나요? '}
-          <Link href={ROUTES.SIGNUP} className='text-blue underline'>
+          <Link href={ROUTES.SIGNUP} className='text-gray-600 underline'>
             회원가입
           </Link>
         </p>

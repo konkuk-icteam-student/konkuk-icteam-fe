@@ -1,12 +1,7 @@
-import { getMe } from '@/app/(student)/_apis/me';
-
 export default function Header() {
-  const { name } = getMe();
-
   return (
-    <header className='flex flex-col gap-[0.8rem]'>
-      <p className='caption-12-md text-gray-400'>{`안녕하세요, ${name}님!`}</p>
-      <h1 className='title-26-eb text-black'>정보운영팀 출근부</h1>
+    <header className='sticky top-0 z-10 flex flex-col gap-[0.4rem] border-b border-gray-50 bg-white'>
+      <h1 className='title-26-eb text-black'>로고</h1>
     </header>
   );
 }

@@ -1,5 +1,5 @@
-import WeekSchedule from '../_components/week-schedule/WeekSchedule';
+import PageClient from './page.client';
 
-export default function WorktimePage() {
-  return <WeekSchedule />;
+export default function Page() {
+  return <PageClient />;
 }

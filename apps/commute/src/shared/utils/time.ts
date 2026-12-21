@@ -1,4 +1,4 @@
-import type { TimeString } from '@/app/(student)/_apis/common';
+import type { TimeString } from '@/shared/apis/common';
 import { formatNumber } from '@konkuk-icteam-fe/design-system/date';
 
 export const MINUTES_PER_HOUR = 60;
