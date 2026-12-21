@@ -1,30 +1,36 @@
-import { MY_USER_ID } from '@/app/(student)/_apis/mock/me';
+import { MY_USER_ID } from '@/shared/apis/mock/student/me';
 import { USER_ROLE, type UserRole } from '@/shared/constants/userRole';
+
+/*
+ * 인증 API는 실패를 상태 코드로 구분한다. 실패 본문의 details는 null이라 화면은 상태 코드만 본다
+ * (400 입력값 오류는 화면에서 먼저 막으므로 따로 다루지 않는다)
+ */
 
 export type LoginRequest = {
   email: string;
   password: string;
 };
 
-export type LoginUser = {
-  userId: number;
+export type LoginResponse = {
+  accessToken: string;
+  refreshToken: string;
+  tokenType: 'Bearer';
+  // 액세스 토큰 만료 시각
+  expiresAt: Date;
+  memberId: number;
   name: string;
+  email: string;
   role: UserRole;
+  organizationId: number;
+  organizationName: string;
 };
 
-export type LoginResponse = LoginUser;
-
-// - INVALID_CREDENTIALS: 메일이 없거나 비밀번호가 틀림. 어느 쪽인지 알려 주지 않는다
-// - PENDING_APPROVAL: 메일·비밀번호는 맞지만 관리자가 아직 가입을 승인하지 않음
+// - INVALID_CREDENTIALS (401): 메일이 없거나 비밀번호가 틀림. 어느 쪽인지 알려 주지 않는다
+// - PENDING_APPROVAL (403): 메일·비밀번호는 맞지만 관리자가 아직 가입을 승인하지 않음
 export type LoginErrorCode = 'INVALID_CREDENTIALS' | 'PENDING_APPROVAL';
 
-// 로그인에 실패하면 서버가 보내는 본문 (401·403)
-export type LoginErrorResponse = {
-  code: LoginErrorCode;
-};
-
 export type LoginResult =
-  { isSuccess: true; user: LoginUser } | { isSuccess: false; errorCode: LoginErrorCode };
+  { isSuccess: true; member: LoginResponse } | { isSuccess: false; errorCode: LoginErrorCode };
 
 /**
  * POST /auth/login
@@ -32,32 +38,49 @@ export type LoginResult =
 export const login: (request: LoginRequest) => LoginResult = () => ({
   isSuccess: true,
   // 서버가 없어 늘 근로학생 화면 목업의 본인(홍길동)으로 로그인한다
-  user: { userId: MY_USER_ID, name: '홍길동', role: USER_ROLE.STUDENT },
+  member: {
+    accessToken: 'access-token-mock',
+    refreshToken: 'refresh-token-mock',
+    tokenType: 'Bearer',
+    expiresAt: new Date(Date.now() + 30 * 60 * 1000),
+    memberId: MY_USER_ID,
+    name: '홍길동',
+    email: 'gildong@konkuk.ac.kr',
+    role: USER_ROLE.STUDENT,
+    organizationId: 1,
+    organizationName: '정보운영팀',
+  },
 });
 
 export type SignupRequest = {
-  name: string;
   email: string;
   password: string;
-  // 근무 부서 목록(GET /auth/work-departments)에서 고른 부서
-  workDepartmentId: number;
-  // 메일 인증을 마치고 받은 토큰 (POST /auth/email-verifications/confirm)
-  verificationToken: string;
+  name: string;
+  // 근무 부서 목록에서 고른 부서
+  organizationId: number;
 };
 
-// - EMAIL_NOT_VERIFIED: 메일 인증을 하지 않았거나 인증 토큰이 맞지 않음
-// - ALREADY_REGISTERED: 인증한 뒤 같은 메일로 이미 가입됨 (가입 요청이 겹친 경우)
-export type SignupErrorCode = 'EMAIL_NOT_VERIFIED' | 'ALREADY_REGISTERED';
-
-// 가입에 실패하면 서버가 보내는 본문. 가입되면 본문 없이 201을 보낸다
-export type SignupErrorResponse = {
-  code: SignupErrorCode;
+// 가입되면 201. 관리자가 승인할 때까지 로그인할 수 없다
+export type SignupResponse = {
+  memberId: number;
+  email: string;
+  name: string;
 };
 
-export type SignupResult = { isSuccess: true } | { isSuccess: false; errorCode: SignupErrorCode };
+// - EMAIL_NOT_VERIFIED (403): 이 메일로 인증을 마친 기록이 없음
+// - ORGANIZATION_NOT_FOUND (404): 없는 근무 부서
+// - ALREADY_REGISTERED (409): 인증한 뒤 같은 메일로 이미 가입됨 (가입 요청이 겹친 경우)
+export type SignupErrorCode =
+  'EMAIL_NOT_VERIFIED' | 'ORGANIZATION_NOT_FOUND' | 'ALREADY_REGISTERED';
+
+export type SignupResult =
+  { isSuccess: true; member: SignupResponse } | { isSuccess: false; errorCode: SignupErrorCode };
 
 /**
  * POST /auth/signup
- * 근로장학생 계정을 만든다. 가입한 계정은 관리자가 승인할 때까지 승인 대기 상태다
+ * 근로장학생 계정을 만든다. 메일 인증을 마친 메일만 가입할 수 있다
  */
-export const signup: (request: SignupRequest) => SignupResult = () => ({ isSuccess: true });
+export const signup: (request: SignupRequest) => SignupResult = ({ email, name }) => ({
+  isSuccess: true,
+  member: { memberId: 12, email, name },
+});

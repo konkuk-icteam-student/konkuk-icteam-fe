@@ -7,8 +7,7 @@ import {
   updateWorker,
   type GetWorkerListResponse,
   type Worker,
-  type WorkerDetail,
-} from '../../_apis/workers';
+} from '@/shared/apis/admin/workers';
 import { STUDENT_PAGE_SIZE } from '../_constants/student';
 
 // 정보 수정에서 바꿀 수 있는 항목
@@ -37,18 +36,22 @@ const loadWorkerList = ({ date, keyword, page }: WorkerListQuery): GetWorkerList
   return page > lastPage ? getWorkerList({ ...request, page: lastPage }) : response;
 };
 
-export const useStudents = () => {
+// 근무 인원 목록과 상세보기로 연 근로장학생
+export default function useStudents() {
   // 화면을 연 날을 기준일로 이번 주·이번 달 근무 기록을 받는다
   const [today] = useState(() => new Date());
   const [keyword, setKeyword] = useState('');
   const [list, setList] = useState(() => loadWorkerList({ date: today, keyword: '', page: 0 }));
-  const [selectedStudent, setSelectedStudent] = useState<WorkerDetail | null>(null);
+  const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
+
+  // 목업 API는 동기라서 그릴 때마다 다시 읽어 수정 결과가 바로 보인다
+  const selectedStudent =
+    selectedUserId === null ? null : getWorkerDetail({ userId: selectedUserId, date: today });
 
   const reloadList = (page: number) => setList(loadWorkerList({ date: today, keyword, page }));
-  const loadDetail = (userId: number) => getWorkerDetail({ userId, date: today });
 
   // 상세 화면이 Escape 키 이벤트에 걸어 두므로, 그릴 때마다 새 함수가 되지 않게 고정한다
-  const handleDetailClose = useCallback(() => setSelectedStudent(null), []);
+  const handleDetailClose = useCallback(() => setSelectedUserId(null), []);
 
   // 검색어가 바뀌면 결과가 통째로 달라지므로 첫 페이지부터 다시 받는다
   const handleKeywordChange = (nextKeyword: string) => {
@@ -57,7 +60,7 @@ export const useStudents = () => {
   };
 
   const handleDetailOpen = (userId: number) => {
-    setSelectedStudent(loadDetail(userId));
+    setSelectedUserId(userId);
   };
 
   // 바뀐 항목만 보낸다
@@ -70,7 +73,6 @@ export const useStudents = () => {
     );
 
     updateWorker({ userId: profile.userId, ...changes });
-    setSelectedStudent(loadDetail(profile.userId));
     reloadList(list.page);
   };
 
@@ -80,7 +82,7 @@ export const useStudents = () => {
 
   const handleDelete = (userId: number) => {
     deleteWorker({ userId });
-    setSelectedStudent(null);
+    setSelectedUserId(null);
     reloadList(list.page);
   };
 
@@ -102,4 +104,4 @@ export const useStudents = () => {
     handlePasswordReset,
     handleDelete,
   };
-};
+}

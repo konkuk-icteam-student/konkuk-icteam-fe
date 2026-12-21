@@ -1,10 +1,9 @@
-import { LUNCH_BREAK } from '@/shared/config/slot';
 import { ArrowButton } from '@/shared/ui';
 import { formatMonthDay, formatWeekday } from '@/shared/utils/formatDate';
-import type { Worker } from '../../../_apis/workers';
-import { PERIODS } from '../../../_constants/period';
+import type { Worker } from '@/shared/apis/admin/workers';
+import { PERIOD_LABEL } from '@/shared/constants/period';
 import { EMPTY_STUDENT_TEXT } from '../../_constants/student';
-import { useWorkLedger } from '../../_hooks/useWorkLedger';
+import useWorkLedger from '../../_hooks/useWorkLedger';
 import { formatMinutesToHours } from '../../_utils/studentFormat';
 import StatCard from './StatCard';
 
@@ -60,9 +59,11 @@ export default function WorkLedgerTab({ student }: WorkLedgerTabProps) {
             onClick={() => ledger.handleMonthMove(1)}
           />
         </div>
-        <span className='caption-12-md text-gray-400'>
-          {`휴게 ${LUNCH_BREAK.start} - ${LUNCH_BREAK.end}`}
-        </span>
+        {ledger.breakTimeRanges.length > 0 && (
+          <span className='caption-12-md text-gray-400'>
+            {`휴게 ${ledger.breakTimeRanges.map(({ start, end }) => `${start} - ${end}`).join(', ')}`}
+          </span>
+        )}
       </div>
 
       <dl className='flex gap-[1.2rem]'>
@@ -114,9 +115,7 @@ export default function WorkLedgerTab({ student }: WorkLedgerTabProps) {
                 <tr key={`${date.getTime()}-${start}`} className='border-b border-gray-50'>
                   <td className={BODY_CELL_CLASS_NAME}>{formatMonthDay(date)}</td>
                   <td className={BODY_CELL_CLASS_NAME}>{formatWeekday(date)}</td>
-                  <td className={BODY_CELL_CLASS_NAME}>
-                    {PERIODS.find((option) => option.period === period)?.label}
-                  </td>
+                  <td className={BODY_CELL_CLASS_NAME}>{PERIOD_LABEL[period]}</td>
                   <td className={BODY_CELL_CLASS_NAME}>{start}</td>
                   <td className={BODY_CELL_CLASS_NAME}>{end}</td>
                   <td className={BODY_CELL_CLASS_NAME}>{formatMinutesToHours(workedMinutes)}</td>

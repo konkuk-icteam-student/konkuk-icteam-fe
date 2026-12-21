@@ -2,17 +2,18 @@ import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { parseISO, toISO } from '@konkuk-icteam-fe/design-system/date';
-import { createNotice } from '../../_apis/notices';
 import {
   createNoticeSchema,
   defaultNoticeFormValues,
   type NoticeFormValues,
 } from '../_lib/noticeSchema';
 
-const SET_VALUE_OPTIONS = { shouldDirty: true, shouldValidate: true };
-
 // TODO: react-query 도입 후 등록 성공 시 공지 목록 쿼리키 무효화
-export default function useNoticeForm(onNotify: (message: string) => void) {
+// onRegistered: 등록을 마친 뒤 할 일 (쓰는 칸 닫기 등)
+export default function useNoticeForm(
+  onNotify: (message: string) => void,
+  onRegistered?: () => void,
+) {
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const {
     formState: { errors, isValid },
@@ -29,28 +30,29 @@ export default function useNoticeForm(onNotify: (message: string) => void) {
   const { title, startDate, endDate, content } = useWatch({ control });
 
   const handleTitleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setValue('title', event.target.value, SET_VALUE_OPTIONS);
+    setValue('title', event.target.value, { shouldDirty: true, shouldValidate: true });
   };
 
   const handlePeriodChange = (startDateKey: string, endDateKey: string) => {
-    setValue('startDate', parseISO(startDateKey), SET_VALUE_OPTIONS);
-    setValue('endDate', parseISO(endDateKey), SET_VALUE_OPTIONS);
+    setValue('startDate', parseISO(startDateKey), { shouldDirty: true, shouldValidate: true });
+    setValue('endDate', parseISO(endDateKey), { shouldDirty: true, shouldValidate: true });
   };
 
   const handleContentChange = (event: React.ChangeEvent<HTMLTextAreaElement>) => {
-    setValue('content', event.target.value, SET_VALUE_OPTIONS);
+    setValue('content', event.target.value, { shouldDirty: true, shouldValidate: true });
   };
 
   const handleNoticeSubmit = handleSubmit(() => setIsConfirmOpen(true));
 
   const handleRegisterConfirm = handleSubmit((values) => {
-    createNotice(values);
+    //TODOS: API POST
     setIsConfirmOpen(false);
     onNotify('공지사항을 등록했어요.');
     reset();
+    onRegistered?.();
   });
 
-  const compatibleState = {
+  const formState = {
     values: {
       title: title ?? '',
       startDateKey: startDate ? toISO(startDate) : '',
@@ -66,7 +68,7 @@ export default function useNoticeForm(onNotify: (message: string) => void) {
     isConfirmOpen,
   };
 
-  const compatibleHandlers = {
+  const handlers = {
     handleTitleChange,
     handlePeriodChange,
     handleContentChange,
@@ -76,7 +78,7 @@ export default function useNoticeForm(onNotify: (message: string) => void) {
   };
 
   return {
-    compatibleState,
-    compatibleHandlers,
+    formState,
+    handlers,
   };
 }

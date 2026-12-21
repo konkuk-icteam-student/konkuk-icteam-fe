@@ -1,19 +1,11 @@
-import {
-  ApplyOpenBanner,
-  Header,
-  NoticeSection,
-  ScheduleSection,
-  WorkSummarySection,
-} from './_components';
+import { Header } from './_components';
+import PageClient from './page.client';
 
 export default function Page() {
   return (
-    <main className='bg-black-1 flex min-h-screen w-full flex-col gap-[3rem] px-[2.4rem] pt-[5.8rem] pb-[9.6rem] text-black'>
+    <main className='bg-black-1 relative min-h-screen w-full p-[2rem] pb-[11rem] text-black'>
       <Header />
-      <ApplyOpenBanner />
-      <NoticeSection />
-      <ScheduleSection />
-      <WorkSummarySection />
+      <PageClient />
     </main>
   );
 }

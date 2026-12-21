@@ -1,6 +1,8 @@
 // 주 단위 날짜 계산. 주는 월요일에 시작하고, 두 달에 걸친 주는 목요일이 속한 달로 센다 (ISO 주차 방식)
 
 export const DAYS_PER_WEEK = 7;
+// 한 달은 많아야 6주에 걸친다. 1주차 월요일부터 6주를 보면 그 달을 모두 덮는다
+export const MAX_WEEKS_PER_MONTH = 6;
 const WORKDAYS_PER_WEEK = 5;
 export const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
 

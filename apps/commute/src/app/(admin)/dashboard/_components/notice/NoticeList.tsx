@@ -1,10 +1,59 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { IconTrash } from '@konkuk-icteam-fe/design-system/assets';
+import { cn } from '@konkuk-icteam-fe/design-system/cn';
 import { ConfirmModal, IconButton, StateChip } from '@konkuk-icteam-fe/design-system/ui';
-import { deleteNotice, type Notice } from '../../../_apis/notices';
 import { formatDateRange } from '@/shared/utils/formatDate';
+import { type Notice } from '@/shared/apis/admin/notices';
+
+type NoticeContentProps = {
+  content: string;
+};
+
+// 한 줄로 보여 주고, 잘렸을 때만 더보기로 펼친다
+const NoticeContent = ({ content }: NoticeContentProps) => {
+  const contentRef = useRef<HTMLParagraphElement>(null);
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [isTruncated, setIsTruncated] = useState(false);
+
+  // 너비가 바뀌면 잘리는지가 달라져서 크기를 지켜본다 (처음 지켜볼 때도 한 번 불린다)
+  useEffect(() => {
+    const element = contentRef.current;
+    if (!element || isExpanded) return;
+
+    const observer = new ResizeObserver(() =>
+      setIsTruncated(element.scrollWidth > element.clientWidth),
+    );
+    observer.observe(element);
+
+    return () => observer.disconnect();
+  }, [content, isExpanded]);
+
+  return (
+    <div className='flex items-start gap-[0.8rem]'>
+      <p
+        ref={contentRef}
+        className={cn(
+          'caption-14-rg min-w-0 flex-1 text-gray-500',
+          isExpanded ? 'break-all whitespace-pre-line' : 'truncate',
+        )}
+      >
+        {content}
+      </p>
+      {(isTruncated || isExpanded) && (
+        <button
+          type='button'
+          aria-expanded={isExpanded}
+          className='caption-12-md shrink-0 cursor-pointer text-gray-400 hover:text-black'
+          onClick={() => setIsExpanded((prev) => !prev)}
+        >
+          {isExpanded ? '접기' : '더보기'}
+        </button>
+      )}
+    </div>
+  );
+};
 
 type NoticeListProps = {
   notices: Notice[];
@@ -20,7 +69,7 @@ export default function NoticeList({ notices, onNotify }: NoticeListProps) {
 
   const handleDeleteConfirm = () => {
     if (!deletingNotice) return;
-    deleteNotice({ noticeId: deletingNotice.noticeId });
+    //TODOS: notice API
     setDeletingNotice(null);
     onNotify('공지사항을 삭제했어요.');
   };
@@ -51,7 +100,9 @@ export default function NoticeList({ notices, onNotify }: NoticeListProps) {
                   tone={isPosted ? 'green' : 'blue'}
                 />
                 <p className='font-14-bd min-w-0 flex-1 truncate text-black'>{title}</p>
-
+                <p className='caption-12-md shrink-0 text-gray-500'>
+                  {formatDateRange(startDate, endDate)}
+                </p>
                 <IconButton
                   aria-label={`${title} 삭제`}
                   className='group'
@@ -63,10 +114,7 @@ export default function NoticeList({ notices, onNotify }: NoticeListProps) {
                   />
                 </IconButton>
               </div>
-              <p className='caption-12-md text-gray-500'>{formatDateRange(startDate, endDate)}</p>
-              <p className='caption-14-rg line-clamp-2 whitespace-pre-line text-gray-700'>
-                {content}
-              </p>
+              <NoticeContent content={content} />
             </li>
           );
         })}

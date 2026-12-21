@@ -1,9 +1,8 @@
 import { IconArrowRight } from '@konkuk-icteam-fe/design-system/assets';
 import { formatYearMonth } from '@/shared/utils/formatDate';
-import type { WorkerListItem } from '../../../_apis/workers';
+import type { WorkerListItem } from '@/shared/apis/admin/workers';
 import { EMPTY_STUDENT_TEXT } from '../../_constants/student';
-import { formatGrade, formatWorkedOverLimit } from '../../_utils/studentFormat';
-import { checkMonthWorker } from '../../_utils/workRecord';
+import { formatGrade, formatMinutesToHours } from '../../_utils/studentFormat';
 
 type Column = {
   label: string;
@@ -36,12 +35,17 @@ const PROFILE_COLUMNS: Column[] = [
   },
 ];
 
+// 근무 인원 API는 그 달 근로학생이 아니어도 숫자(0)를 주므로, 그 달 최대 근로시간이 0이면 근로신청 명단에 없는 것으로 보고 -를 보여 준다
+const checkMonthWorker = ({ monthlyLimitMinutes }: WorkerListItem) => monthlyLimitMinutes > 0;
+
 const RECORD_COLUMNS: Column[] = [
   {
     label: '이번달 누적 근로시간',
     className: 'w-[15rem]',
-    render: ({ monthlyWorkedMinutes, monthlyLimitMinutes }) =>
-      formatWorkedOverLimit(monthlyWorkedMinutes, monthlyLimitMinutes),
+    render: (student) =>
+      checkMonthWorker(student)
+        ? `${formatMinutesToHours(student.monthlyWorkedMinutes)}시간 / ${formatMinutesToHours(student.monthlyLimitMinutes)}시간`
+        : EMPTY_STUDENT_TEXT,
   },
   {
     label: '지각 횟수 (시간)',

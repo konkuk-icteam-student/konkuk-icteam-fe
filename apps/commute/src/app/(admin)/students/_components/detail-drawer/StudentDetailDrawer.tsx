@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { IconClose } from '@konkuk-icteam-fe/design-system/assets';
 import { Button, IconButton, Tabs } from '@konkuk-icteam-fe/design-system/ui';
-import type { Worker, WorkerDetail } from '../../../_apis/workers';
+import type { Worker, WorkerDetail } from '@/shared/apis/admin/workers';
 import { EMPTY_STUDENT_TEXT } from '../../_constants/student';
 import { formatGrade } from '../../_utils/studentFormat';
 import AccountSection from './AccountSection';

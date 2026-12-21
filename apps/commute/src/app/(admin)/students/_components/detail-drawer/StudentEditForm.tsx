@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Button, ConfirmModal, Dropdown, Input } from '@konkuk-icteam-fe/design-system/ui';
-import type { Worker } from '../../../_apis/workers';
+import type { Worker } from '@/shared/apis/admin/workers';
 import { GRADE_OPTIONS, NO_GRADE_LABEL } from '../../_constants/student';
 import { formatGrade, parseGradeLabel } from '../../_utils/studentFormat';
 

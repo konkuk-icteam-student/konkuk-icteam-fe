@@ -6,7 +6,7 @@ import {
   IconWorkRequest,
   IconWorktime,
 } from '@konkuk-icteam-fe/design-system/assets';
-import { ROUTES } from '@/shared/config/routes';
+import { ROUTES } from '@/shared/constants/routes';
 
 type NavigationIcon = ComponentType<SVGProps<SVGSVGElement>>;
 

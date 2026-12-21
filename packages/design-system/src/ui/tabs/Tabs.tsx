@@ -23,7 +23,8 @@ type TabItemProps<T extends ElementType> = {
   as?: T;
   value: string;
   activeValue: string;
-  href: string;
+  // as를 button으로 바꿔 상태로 탭을 고를 때는 비워 둔다
+  href?: string;
   children: ReactNode;
   className?: string;
 } & Omit<ComponentPropsWithoutRef<T>, 'value' | 'href' | 'children' | 'className'>;
@@ -60,17 +61,19 @@ function TabsList({ activeValue, tabs, className, children, ...props }: TabsList
       )}
       {...props}
     >
-      {children}
-      {tabCount > 0 && (
-        <div
-          className='pointer-events-none absolute bottom-0 h-[0.2rem] bg-black transition-transform duration-200 ease-out'
-          style={{
-            left: '2rem',
-            width: `calc((100% - 4rem) / ${tabCount})`,
-            transform: `translateX(${activeIndex * 100}%)`,
-          }}
-        />
-      )}
+      {/* 밑줄을 탭 칸 기준으로 두어 목록 좌우 여백이 바뀌어도 탭과 맞게 한다 */}
+      <div className='relative flex flex-1'>
+        {children}
+        {tabCount > 0 && (
+          <div
+            className='pointer-events-none absolute bottom-0 left-0 h-[0.2rem] bg-black transition-transform duration-200 ease-out'
+            style={{
+              width: `${100 / tabCount}%`,
+              transform: `translateX(${activeIndex * 100}%)`,
+            }}
+          />
+        )}
+      </div>
     </div>
   );
 }

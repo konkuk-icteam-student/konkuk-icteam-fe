@@ -1,77 +1,41 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useState, useTransition } from 'react';
+import { IconRefresh } from '@konkuk-icteam-fe/design-system/assets';
+import { cn } from '@konkuk-icteam-fe/design-system/cn';
+import { IconButton } from '@konkuk-icteam-fe/design-system/ui';
+import { getThisMonthTimeTable } from '@/shared/apis/student/timeTable';
+import { TimeTable } from '@/shared/ui';
+import { WeekTabs, WorkHoursSummary } from './_components';
+import { useTimeTableWeek } from './_hooks';
+import { createReadTimeTable } from './_utils/timeTable';
 
-import { BottomCTAButton, Toggle } from '@konkuk-icteam-fe/design-system/ui';
-
-import { getWorkApplicationSettings } from '@/app/(student)/_apis/workApplications';
-import TimeTable from './_components/timetable/base/Week';
-import { useTimeTable } from './_components/timetable/hooks/useTimeTable';
-import { useTimeTableWeek } from './_components/timetable/hooks/useTimeTableWeek';
-import { getMonthWeekInfo } from '@/shared/utils/week';
-import { ROUTES } from '@/shared/config/routes';
-
-import MonthWeekNavigator from './_components/MonthWeekNavigator';
-import WorkRuleNotice from './_components/WorkRuleNotice';
-import { createScheduleSource } from './_lib/createTimeTableSource';
-
-// 근로 시간표 화면. 이번 달 안에서 주차를 오가며 내 근무 시간을 본다.
 export default function PageClient() {
-  const [today] = useState(() => new Date());
-  const tableWeek = useTimeTableWeek(today);
-  // '자세히'를 켜면 칸마다 신청 인원을 보여 주고, 마우스를 올리면 근무자 명단이 뜬다
-  const [isDetailVisible, setIsDetailVisible] = useState(false);
-  // 이번 달 팀 근무 시간표와 근로 기준. 주차는 목요일이 속한 달로 세서 오늘이 속한 주의 달을 쓴다
-  const [{ source, settings }] = useState(() => {
-    const { year, month } = getMonthWeekInfo(today);
+  const [data, setData] = useState(() => getThisMonthTimeTable());
+  const { limits } = data;
+  const tableWeek = useTimeTableWeek(data.baseDate);
+  const { days, cells, hourCount } = createReadTimeTable(data, tableWeek.dates);
 
-    return {
-      source: createScheduleSource({ year, month, editableFrom: today }),
-      settings: getWorkApplicationSettings({ year, month }).settings,
-    };
-  });
-  const { days, cells } = useTimeTable(
-    isDetailVisible ? 'detail' : 'read',
-    tableWeek.dates,
-    source,
-  );
-  const router = useRouter();
-
-  const handleEditClick = () => {
-    router.push(ROUTES.TIMETABLE_EDIT);
-  };
+  const [isRefreshing, startRefresh] = useTransition();
 
   return (
-    <div className='flex w-full flex-col gap-[2rem] px-[2rem] py-[2.4rem]'>
-      <div>
-        <h2 className='font-16-md text-blue'>{`${tableWeek.year}년 ${tableWeek.month}월`}</h2>
-        <h1 className='title-20-bd text-black'>근로 시간표</h1>
+    <div className='flex w-full flex-col gap-[1.5rem]'>
+      <div className='flex items-start justify-between'>
+        <header>
+          <h2 className='caption-14-md text-gray-400'>{`${tableWeek.year}년 ${tableWeek.month}월`}</h2>
+          <h1 className='title-26-eb text-black'>근로 시간표</h1>
+        </header>
+        <IconButton
+          aria-label='시간표 새로고침'
+          onClick={() => startRefresh(() => setData(getThisMonthTimeTable()))}
+          className='bg-black-1 flex h-[4.4rem] w-[4.4rem] items-center justify-center rounded-full border border-gray-50 text-black'
+        >
+          <IconRefresh className={cn(isRefreshing && 'animate-spin motion-reduce:animate-none')} />
+        </IconButton>
       </div>
-
-      <div className='grid grid-cols-[1fr_auto_1fr] items-center'>
-        <div />
-        <MonthWeekNavigator
-          week={tableWeek.week}
-          isPrevWeekDisabled={tableWeek.isPrevWeekDisabled}
-          isNextWeekDisabled={tableWeek.isNextWeekDisabled}
-          onPrevWeek={tableWeek.handlePrevWeek}
-          onNextWeek={tableWeek.handleNextWeek}
-        />
-        <Toggle
-          className='justify-self-end'
-          aria-label='자세히'
-          checked={isDetailVisible}
-          onCheckedChange={setIsDetailVisible}
-        />
-      </div>
+      <WorkHoursSummary tableWeek={tableWeek} hourCount={hourCount} limits={limits} />
+      <WeekTabs tableWeek={tableWeek} />
       <TimeTable days={days} cells={cells} />
-      <WorkRuleNotice settings={settings} />
-      <BottomCTAButton>
-        <BottomCTAButton.Single color='black' onClick={handleEditClick}>
-          수정 요청
-        </BottomCTAButton.Single>
-      </BottomCTAButton>
     </div>
   );
 }

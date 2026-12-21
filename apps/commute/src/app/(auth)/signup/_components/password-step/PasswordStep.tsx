@@ -41,7 +41,7 @@ export default function PasswordStep({ formValues, formErrors, formHandlers }: P
         />
       </FormField>
 
-      <Button type='submit' color='blue'>
+      <Button type='submit' color='black'>
         다음
       </Button>
     </>

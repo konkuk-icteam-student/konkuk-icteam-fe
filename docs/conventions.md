@@ -115,7 +115,7 @@
   // O
   type TodoResponse = { date: Date; createdAt: Date };
   ```
-- JSON에는 `Date`를 그대로 실을 수 없으니, 문자열 ↔ `Date` 변환은 API 호출 계층(`app/(admin)/_apis` 등)에서 한 번만 한다. 응답으로 받은 날짜는 이미 `Date`라서 화면에서 다시 바꾸지 않는다. 단, `DatePicker`처럼 `YYYY-MM-DD` 글자를 주고받는 입력 컴포넌트와는 화면에서 바꿔 넘긴다
+- JSON에는 `Date`를 그대로 실을 수 없으니, 문자열 ↔ `Date` 변환은 API 호출 계층(`src/shared/apis`)에서 한 번만 한다. 응답으로 받은 날짜는 이미 `Date`라서 화면에서 다시 바꾸지 않는다. 단, `DatePicker`처럼 `YYYY-MM-DD` 글자를 주고받는 입력 컴포넌트와는 화면에서 바꿔 넘긴다
 - 날짜 없이 시각만 있는 값(예: `'09:00'`)은 날짜가 아니므로 문자열로 둔다
 
 ## 화면의 날짜 표기
