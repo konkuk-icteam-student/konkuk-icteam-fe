@@ -1,6 +1,3 @@
-import Image from 'next/image';
-
-// 관리자 화면 맨 위 왼쪽의 학교 로고와 서비스 이름
 export default function AdminBrand() {
   return (
     <div className='flex h-[6.6rem] items-center gap-[1.2rem]'>

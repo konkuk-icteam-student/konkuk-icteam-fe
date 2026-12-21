@@ -5,7 +5,7 @@ import { TIME_TABLE_MODE } from './constants';
 import SlotCell from './SlotCell';
 import type { TimeTableCell, TimeTableDay } from './types';
 
-type DayProps = {
+type DayColumnProps = {
   day: TimeTableDay;
   cells: TimeTableCell[];
 };
@@ -35,7 +35,7 @@ const groupCells = (cells: TimeTableCell[]) =>
   }, []);
 
 // 요일 한 칸: 요일 이름과 날짜, 그 아래로 하루치 슬롯
-export default function DayColumn({ day, cells }: DayProps) {
+export default function DayColumn({ day, cells }: DayColumnProps) {
   return (
     <div className='flex flex-1 flex-col items-center'>
       <span className='caption-14-bd text-black'>{day.label}</span>
