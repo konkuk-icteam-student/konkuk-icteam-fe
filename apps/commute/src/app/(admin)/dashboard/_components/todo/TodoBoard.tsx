@@ -1,17 +1,19 @@
 'use client';
 
 import { useId, useState } from 'react';
+import type { GetDailyAttendancesResponse } from '../../../_apis/attendances';
 import { PERIODS } from '../../_constants/period';
 import useTodos from '../../_hooks/useTodos';
 import TodoPeriodArea, { type DraggingTodo } from './TodoPeriodArea';
 
 type TodoBoardProps = {
   selectedDate: Date;
+  attendances: GetDailyAttendancesResponse;
   onNotify: (message: string) => void;
 };
 
-export default function TodoBoard({ selectedDate, onNotify }: TodoBoardProps) {
-  const { todosByPeriod, handlers } = useTodos(selectedDate, onNotify);
+export default function TodoBoard({ selectedDate, attendances, onNotify }: TodoBoardProps) {
+  const { todosByPeriod, handlers } = useTodos(selectedDate, attendances, onNotify);
 
   const [dragging, setDragging] = useState<DraggingTodo | null>(null);
   const headingId = useId();
