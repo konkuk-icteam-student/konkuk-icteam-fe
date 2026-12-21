@@ -46,7 +46,7 @@ const applyEdits = (days: ScheduleDay[], edits: ScheduleEdit[]): ScheduleDay[] =
 
 // 시간표 편집 흐름. 편집 중 넣고 뺀 것은 바로 보내지 않고 모아 두었다가 한 번에 보낸다.
 // 보내지 않은 수정이 있으면 편집을 끄거나 다른 화면으로 가기 전에 버릴지 묻고, 새로 고침·창 닫기는 브라우저가 막는다
-export default function useScheduleEditor() {
+export default function useScheduleEditor(onNotify: (message: string) => void) {
   const router = useRouter();
   const [isEditMode, setIsEditMode] = useState(false);
   const [edits, setEdits] = useState<ScheduleEdit[]>([]);
@@ -125,6 +125,7 @@ export default function useScheduleEditor() {
     });
     setEdits([]);
     setIsEditMode(false);
+    onNotify(`근무 시간 수정 ${edits.length}건을 반영했어요.`);
   };
 
   const confirmLeave = () => {

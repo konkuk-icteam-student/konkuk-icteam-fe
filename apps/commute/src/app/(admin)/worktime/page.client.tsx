@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { IconFilter } from '@konkuk-icteam-fe/design-system/assets';
 import { ConfirmModal, Toggle } from '@konkuk-icteam-fe/design-system/ui';
+import { useToast } from '@/shared/hooks/useToast';
 import { WorkerSearch } from '@/shared/ui';
 import { searchWorkers } from '../_apis/members';
 import {
@@ -20,7 +21,8 @@ export default function PageClient() {
   // 시간표에서 찾은 학생
   const [focusedUserId, setFocusedUserId] = useState<number | null>(null);
   const week = useScheduleWeek();
-  const editor = useScheduleEditor();
+  const { showToast, toast } = useToast();
+  const editor = useScheduleEditor(showToast);
   const { pendingCount, previewRequests } = usePendingRequestPreview();
   // 보내지 않은 수정까지 얹은, 화면에 보이는 근무 칸
   const days = editor.applyEdits(week.days);
@@ -95,6 +97,7 @@ export default function PageClient() {
           { label: '버리고 나가기', color: 'red', size: 'medium', onClick: editor.confirmLeave },
         ]}
       />
+      {toast}
     </div>
   );
 }
