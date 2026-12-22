@@ -23,7 +23,7 @@ type BasicInfoTabProps = {
   student: WorkerDetail;
 };
 
-// 지각·결근과 지각 기록은 상세 API에 없어서 근무 구간으로 계산한다
+// 지각·결근과 지각 기록은 상세 API에 없어서 근무 구간의 출근 상태로 센다
 export default function BasicInfoTab({ student }: BasicInfoTabProps) {
   const { summary, lateRecords } = useMonthlyAttendance(student.userId);
   const { totalChangeRequestCount, approvedChangeRequestCount } = student;
@@ -74,9 +74,12 @@ export default function BasicInfoTab({ student }: BasicInfoTabProps) {
                   {formatMonthDayWithWeekday(date)}
                 </span>
                 <span className='caption-14-rg min-w-0 flex-1 text-gray-700'>
-                  {`근무 시작 ${start} · ${convertDateToTime(checkedInAt)} 출근`}
+                  {`근무 시작 ${start} · ${checkedInAt ? `${convertDateToTime(checkedInAt)} 출근` : '출근 기록 없음'}`}
                 </span>
-                <StateChip label={`${lateMinutes}분 지각`} tone='purple' />
+                <StateChip
+                  label={lateMinutes > 0 ? `${lateMinutes}분 지각` : '지각'}
+                  tone='purple'
+                />
               </li>
             ))}
           </ul>

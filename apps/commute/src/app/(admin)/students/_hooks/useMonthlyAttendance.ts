@@ -4,7 +4,7 @@ import { getMonthDateRange, getMonthKeyOfDate } from '../../_utils/monthKey';
 import { createAttendanceSummary, createLateRecords } from '@/shared/utils/workerShift';
 
 export const useMonthlyAttendance = (userId: number) => {
-  // 상세보기를 연 순간을 기준으로 끝난 근무·결근을 가른다
+  // 상세보기를 연 순간이 속한 달을 본다
   const [now] = useState(() => new Date());
 
   return useMemo(() => {
@@ -12,7 +12,7 @@ export const useMonthlyAttendance = (userId: number) => {
     const { shifts } = getWorkerShifts({ userId, startDate, endDate });
 
     return {
-      summary: createAttendanceSummary(shifts, now),
+      summary: createAttendanceSummary(shifts),
       lateRecords: createLateRecords(shifts),
     };
   }, [userId, now]);

@@ -78,7 +78,7 @@ export const getWorkerRecordMock = (userId: number, dateKey: string): WorkerReco
     toISO(week.endDate > monthRange.endDate ? week.endDate : monthRange.endDate),
   ).map(toWorkerShift);
   const monthShifts = filterShiftsBetween(shifts, monthRange);
-  const { lateCount, lateMinutes, absentCount } = createAttendanceSummary(monthShifts, now);
+  const { lateCount, lateMinutes, absentCount } = createAttendanceSummary(monthShifts);
   const settings = getWorkApplicationMock(year, month)?.settings;
   const changeRequests = getWorkChangeRequestsMock(year, month).filter(
     (request) => request.userId === userId,

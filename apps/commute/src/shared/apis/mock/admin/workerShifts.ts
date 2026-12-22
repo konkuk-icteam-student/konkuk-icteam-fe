@@ -12,7 +12,7 @@ import { getDayAttendanceShifts } from './attendances';
  * @param startDateKey 첫날 (YYYY-MM-DD)
  * @param endDateKey 마지막 날 (YYYY-MM-DD, 포함)
  * @returns 근무 구간 JSON (날짜·시작 시각 순)
- * @example getWorkerShiftsMock(1, '2026-11-01', '2026-11-30')[0]; // { date: '2026-11-02', start: '13:00', end: '16:30', checkedInAt: '2026-11-02T12:57:00' }
+ * @example getWorkerShiftsMock(1, '2026-11-01', '2026-11-30')[0]; // { date: '2026-11-02', start: '13:00', end: '16:30', checkedInAt: '2026-11-02T12:57:00', attendanceStatus: 'NORMAL' }
  */
 export const getWorkerShiftsMock = (
   userId: number,
@@ -28,6 +28,12 @@ export const getWorkerShiftsMock = (
   ).flatMap((dateKey) =>
     getDayAttendanceShifts(dateKey)
       .filter((shift) => shift.userId === userId)
-      .map(({ start, end, checkedInAt }) => ({ date: dateKey, start, end, checkedInAt })),
+      .map(({ start, end, checkedInAt, attendanceStatus }) => ({
+        date: dateKey,
+        start,
+        end,
+        checkedInAt,
+        attendanceStatus,
+      })),
   );
 };
