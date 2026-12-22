@@ -1,6 +1,6 @@
 import { IconArrowRight } from '@konkuk-icteam-fe/design-system/assets';
 import { formatYearMonth } from '@/shared/utils/formatDate';
-import type { WorkerListItem } from '../../../_apis/workers';
+import type { WorkerListItem } from '@/shared/apis/admin/workers';
 import { EMPTY_STUDENT_TEXT } from '../../_constants/student';
 import { formatGrade, formatWorkedOverLimit } from '../../_utils/studentFormat';
 import { checkMonthWorker } from '../../_utils/workRecord';

@@ -20,16 +20,6 @@ export const getMonthKeyOfDate = (date: Date) =>
   createMonthKey(date.getFullYear(), date.getMonth() + 1);
 
 /**
- * 이번 달 년·월 키를 얻습니다.
- * @returns 오늘이 속한 달의 YYYY-MM
- * @example getCurrentMonthKey(); // '2026-10'
- */
-export const getCurrentMonthKey = () => {
-  const today = new Date();
-  return createMonthKey(today.getFullYear(), today.getMonth() + 1);
-};
-
-/**
  * 년·월 키를 연도와 월 숫자로 나눕니다. API 요청에 쓰는 모양입니다.
  * @param monthKey YYYY-MM
  * @returns 연도와 월 (1~12)

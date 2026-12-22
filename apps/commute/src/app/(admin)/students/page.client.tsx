@@ -3,7 +3,7 @@
 import { SearchBar } from '@konkuk-icteam-fe/design-system/ui';
 import { useToast } from '@/shared/hooks/useToast';
 import { ArrowButton } from '@/shared/ui';
-import type { Worker } from '../_apis/workers';
+import type { Worker } from '@/shared/apis/admin/workers';
 import StudentDetailDrawer from './_components/detail-drawer/StudentDetailDrawer';
 import StudentsTable from './_components/student-list/StudentsTable';
 import { useStudents } from './_hooks/useStudents';

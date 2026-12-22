@@ -1,19 +1,17 @@
 'use client';
 
-import { useId } from 'react';
-import { IconAdd } from '@konkuk-icteam-fe/design-system/assets';
 import { Button, ConfirmModal, Input, Message, Textarea } from '@konkuk-icteam-fe/design-system/ui';
 import DateRangeField from '../../../_components/DateRangeField';
 import useNoticeForm from '../../_hooks/useNoticeForm';
 
 type NoticeFormProps = {
   onNotify: (message: string) => void;
+  onClose: () => void;
 };
 
-export default function NoticeForm({ onNotify }: NoticeFormProps) {
-  const errorIdPrefix = useId();
-  const { compatibleState, compatibleHandlers } = useNoticeForm(onNotify);
-  const { values, errors, isValid, isConfirmOpen } = compatibleState;
+export default function NoticeForm({ onNotify, onClose }: NoticeFormProps) {
+  const { formState, handlers } = useNoticeForm(onNotify, onClose);
+  const { values, errors, isValid, isConfirmOpen } = formState;
   const {
     handleTitleChange,
     handlePeriodChange,
@@ -21,7 +19,7 @@ export default function NoticeForm({ onNotify }: NoticeFormProps) {
     handleNoticeSubmit,
     handleConfirmOpenChange,
     handleRegisterConfirm,
-  } = compatibleHandlers;
+  } = handlers;
 
   return (
     <form
@@ -29,20 +27,19 @@ export default function NoticeForm({ onNotify }: NoticeFormProps) {
       className='flex flex-col gap-[1.6rem]'
       onSubmit={(event) => void handleNoticeSubmit(event)}
     >
-      <label className='flex flex-col gap-[0.8rem]'>
+      <label className='flex flex-col gap-[0.6rem]'>
         <span className='font-14-bd text-black'>제목</span>
         <Input
           placeholder='공지 제목을 입력하세요'
+          autoFocus
           hasError={errors.title !== undefined}
           aria-invalid={errors.title !== undefined}
-          aria-describedby={`${errorIdPrefix}-title`}
           onChange={handleTitleChange}
           value={values.title}
         />
-        <Message id={`${errorIdPrefix}-title`} message={errors.title} variant='error' />
+        <Message id='notice-title-error' message={errors.title} variant='error' />
       </label>
-
-      <div className='flex flex-col gap-[0.8rem]'>
+      <div className='flex flex-col gap-[0.6rem]'>
         <span className='font-14-bd text-black'>게시 기간</span>
         <DateRangeField
           startDate={values.startDateKey}
@@ -51,10 +48,9 @@ export default function NoticeForm({ onNotify }: NoticeFormProps) {
           disablePastDates
           onChange={handlePeriodChange}
         />
-        <Message id={`${errorIdPrefix}-period`} message={errors.period} variant='error' />
+        <Message id='notice-period-error' message={errors.period} variant='error' />
       </div>
-
-      <label className='flex flex-col gap-[0.8rem]'>
+      <label className='flex flex-col gap-[0.6rem]'>
         <span className='font-14-bd text-black'>내용</span>
         <Textarea
           rows={5}
@@ -62,17 +58,19 @@ export default function NoticeForm({ onNotify }: NoticeFormProps) {
           className='resize-none'
           hasError={errors.content !== undefined}
           aria-invalid={errors.content !== undefined}
-          aria-describedby={`${errorIdPrefix}-content`}
           onChange={handleContentChange}
           value={values.content}
         />
-        <Message id={`${errorIdPrefix}-content`} message={errors.content} variant='error' />
+        <Message id='notice-content-error' message={errors.content} variant='error' />
       </label>
-
-      <Button type='submit' size='medium' color='blue' className='gap-[0.4rem]' disabled={!isValid}>
-        <IconAdd aria-hidden className='h-[1.8rem] w-[1.8rem]' />
-        공지 등록
-      </Button>
+      <div className='flex gap-[0.6rem]'>
+        <Button type='button' size='medium' tone='subtle_2' color='gray' onClick={onClose}>
+          취소
+        </Button>
+        <Button type='submit' size='medium' color='blue' disabled={!isValid}>
+          등록하기
+        </Button>
+      </div>
 
       <ConfirmModal
         open={isConfirmOpen}

@@ -8,7 +8,7 @@ import {
   type GetWorkerListResponse,
   type Worker,
   type WorkerDetail,
-} from '../../_apis/workers';
+} from '@/shared/apis/admin/workers';
 import { STUDENT_PAGE_SIZE } from '../_constants/student';
 
 // 정보 수정에서 바꿀 수 있는 항목

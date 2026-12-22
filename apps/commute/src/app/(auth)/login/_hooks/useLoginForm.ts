@@ -2,7 +2,7 @@ import { useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ROUTES } from '@/shared/config/routes';
+import { ROUTES } from '@/shared/constants/routes';
 import { USER_ROLE, type UserRole } from '@/shared/constants/userRole';
 import { login } from '../../_apis/auth';
 import { loginSchema, type LoginFormValues } from '../_lib/loginSchema';
@@ -44,7 +44,7 @@ const useLoginForm = () => {
     const result = login(values);
 
     if (result.isSuccess) {
-      startNavigation(() => router.push(HOME_ROUTE_BY_ROLE[result.user.role]));
+      startNavigation(() => router.push(HOME_ROUTE_BY_ROLE[result.member.role]));
       return;
     }
     if (result.errorCode === 'PENDING_APPROVAL') {

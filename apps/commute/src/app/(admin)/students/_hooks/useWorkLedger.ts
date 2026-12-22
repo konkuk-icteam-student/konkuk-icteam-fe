@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react';
-import { getWorkApplication } from '../../_apis/workApplications';
-import { getWorkerDetail, getWorkerShifts, type Worker } from '../../_apis/workers';
+import { getWorkApplication } from '@/shared/apis/admin/workApplications';
+import { getWorkerDetail, getWorkerShifts, type Worker } from '@/shared/apis/admin/workers';
 import {
   getMonthDateRange,
   getMonthKeyOfDate,
   parseMonthKey,
   shiftMonthKey,
 } from '../../_utils/monthKey';
-import { createWorkLedgerRows, getTotalWorkedMinutes } from '../../_utils/workerShift';
+import { createWorkLedgerRows, getTotalWorkedMinutes } from '@/shared/utils/workerShift';
 import { getLedgerDate, getLedgerMonthBounds } from '../_utils/ledgerMonth';
 
 // 카드 숫자는 상세 API에서, 근로대장 표는 상세 API에 없어서 근무 구간에서 만든다

@@ -1,7 +1,7 @@
 import { StateChip } from '@konkuk-icteam-fe/design-system/ui';
 import { formatMonthDayWithWeekday, formatYearMonth } from '@/shared/utils/formatDate';
 import { convertDateToTime } from '@/shared/utils/time';
-import type { WorkerDetail } from '../../../_apis/workers';
+import type { WorkerDetail } from '@/shared/apis/admin/workers';
 import { EMPTY_STUDENT_TEXT } from '../../_constants/student';
 import { useMonthlyAttendance } from '../../_hooks/useMonthlyAttendance';
 import StatCard from './StatCard';

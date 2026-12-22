@@ -1,8 +1,7 @@
 import { ArrowButton } from '@/shared/ui';
 import { formatMonthDay, formatWeekday } from '@/shared/utils/formatDate';
-import type { Worker } from '../../../_apis/workers';
-import { PERIODS } from '../../../_constants/period';
-import { EMPTY_STUDENT_TEXT } from '../../_constants/student';
+import type { Worker } from '@/shared/apis/admin/workers';
+import { EMPTY_STUDENT_TEXT, PERIOD_LABELS } from '../../_constants/student';
 import { useWorkLedger } from '../../_hooks/useWorkLedger';
 import { formatMinutesToHours } from '../../_utils/studentFormat';
 import StatCard from './StatCard';
@@ -115,9 +114,7 @@ export default function WorkLedgerTab({ student }: WorkLedgerTabProps) {
                 <tr key={`${date.getTime()}-${start}`} className='border-b border-gray-50'>
                   <td className={BODY_CELL_CLASS_NAME}>{formatMonthDay(date)}</td>
                   <td className={BODY_CELL_CLASS_NAME}>{formatWeekday(date)}</td>
-                  <td className={BODY_CELL_CLASS_NAME}>
-                    {PERIODS.find((option) => option.period === period)?.label}
-                  </td>
+                  <td className={BODY_CELL_CLASS_NAME}>{PERIOD_LABELS[period]}</td>
                   <td className={BODY_CELL_CLASS_NAME}>{start}</td>
                   <td className={BODY_CELL_CLASS_NAME}>{end}</td>
                   <td className={BODY_CELL_CLASS_NAME}>{formatMinutesToHours(workedMinutes)}</td>

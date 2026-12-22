@@ -1,8 +1,8 @@
 import PageClient from './page.client';
 
-export default function TimeTableApplyPage() {
+export default function Page() {
   return (
-    <main className='bg-black-1 min-h-screen w-full'>
+    <main className='bg-black-1 min-h-screen w-full px-[2rem]'>
       <PageClient />
     </main>
   );

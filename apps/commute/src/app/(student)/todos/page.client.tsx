@@ -2,13 +2,13 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { parseISO, toISO } from '@konkuk-icteam-fe/design-system/date';
 import { Tabs } from '@konkuk-icteam-fe/design-system/ui';
-import { TODO_PERIODS } from '@/app/(student)/_apis/todos';
-import { ROUTES } from '@/shared/config/routes';
-import { formatMonthDayWithWeekday } from '@/shared/utils/formatDate';
-import { TodoSection, WorkTimeSection } from './_components';
-import useTodayTodos from './_hooks/useTodayTodos';
-import { getPeriodFromParam, PERIOD_LABELS, PERIOD_PARAMS } from './_utils/period';
+import { TODO_PERIODS } from '@/shared/apis/student/todos';
+import { ROUTES } from '@/shared/constants/routes';
+import { DateHeader, TodoSection, WorkTimeSection } from './_components';
+import useDailyTodos from './_hooks/useDailyTodos';
+import { getPeriodFromParam, PERIOD_LABELS } from './_utils/period';
 
 type PageClientProps = {
   periodParam: string | undefined;
@@ -16,18 +16,17 @@ type PageClientProps = {
 
 export default function PageClient({ periodParam }: PageClientProps) {
   const [today] = useState(() => new Date());
+  // 업무를 볼 날짜 (YYYY-MM-DD)
+  const [selectedDate, setSelectedDate] = useState(() => toISO(today));
   const period = getPeriodFromParam(periodParam, today);
-  const { myUserId, todos, periodSlots, isOnDuty, handleToggleTodo } = useTodayTodos(today, period);
-
-  const [isTodoOpen, setIsTodoOpen] = useState(true);
-  const [isWorkTimeOpen, setIsWorkTimeOpen] = useState(true);
+  const { myUserId, todos, workers, isCheckable, handleToggleTodo } = useDailyTodos(
+    parseISO(selectedDate),
+    period,
+  );
 
   return (
-    <div className='flex w-full flex-col gap-[2.4rem] px-[2rem] py-[2.4rem]'>
-      <div>
-        <h2 className='font-16-md text-blue'>{formatMonthDayWithWeekday(today)}</h2>
-        <h1 className='title-20-bd text-black'>오늘의 업무</h1>
-      </div>
+    <div className='relative flex w-full flex-col gap-[2.4rem] pb-[2.4rem]'>
+      <DateHeader today={today} selectedDate={selectedDate} onSelect={setSelectedDate} />
       <Tabs className='bg-transparent'>
         <Tabs.List activeValue={period} className='px-0' aria-label='업무 시간대'>
           {TODO_PERIODS.map((tabPeriod) => (
@@ -36,7 +35,7 @@ export default function PageClient({ periodParam }: PageClientProps) {
               as={Link}
               value={tabPeriod}
               activeValue={period}
-              href={`${ROUTES.TODOS}?period=${PERIOD_PARAMS[tabPeriod]}`}
+              href={`${ROUTES.TODOS}?period=${tabPeriod}`}
               replace
               scroll={false}
             >
@@ -46,20 +45,12 @@ export default function PageClient({ periodParam }: PageClientProps) {
         </Tabs.List>
       </Tabs>
       <TodoSection
-        period={period}
         todos={todos}
         myUserId={myUserId}
-        isOnDuty={isOnDuty}
-        isOpen={isTodoOpen}
-        onToggleOpen={() => setIsTodoOpen((prev) => !prev)}
+        isCheckable={isCheckable}
         onToggleTodo={handleToggleTodo}
       />
-      <WorkTimeSection
-        slots={periodSlots}
-        myUserId={myUserId}
-        isOpen={isWorkTimeOpen}
-        onToggleOpen={() => setIsWorkTimeOpen((prev) => !prev)}
-      />
+      <WorkTimeSection workers={workers} myUserId={myUserId} />
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import type { WorkerWorkRecord } from '../../_apis/workers';
+import type { WorkerWorkRecord } from '@/shared/apis/admin/workers';
 
 /**
  * 그 달 근로학생인지 확인합니다. 근무 인원 API는 근로학생이 아니어도 숫자(0)를 주므로,

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
-import { getWorkerShifts } from '../../_apis/workers';
+import { getWorkerShifts } from '@/shared/apis/admin/workers';
 import { getMonthDateRange, getMonthKeyOfDate } from '../../_utils/monthKey';
-import { createAttendanceSummary, createLateRecords } from '../../_utils/workerShift';
+import { createAttendanceSummary, createLateRecords } from '@/shared/utils/workerShift';
 
 export const useMonthlyAttendance = (userId: number) => {
   // 상세보기를 연 순간을 기준으로 끝난 근무·결근을 가른다
