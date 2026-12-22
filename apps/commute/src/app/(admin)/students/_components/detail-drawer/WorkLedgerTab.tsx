@@ -1,4 +1,3 @@
-import { LUNCH_BREAK } from '@/shared/config/slot';
 import { ArrowButton } from '@/shared/ui';
 import { formatMonthDay, formatWeekday } from '@/shared/utils/formatDate';
 import type { Worker } from '../../../_apis/workers';
@@ -60,9 +59,11 @@ export default function WorkLedgerTab({ student }: WorkLedgerTabProps) {
             onClick={() => ledger.handleMonthMove(1)}
           />
         </div>
-        <span className='caption-12-md text-gray-400'>
-          {`휴게 ${LUNCH_BREAK.start} - ${LUNCH_BREAK.end}`}
-        </span>
+        {ledger.breakTimeRanges.length > 0 ? (
+          <span className='caption-12-md text-gray-400'>
+            {`휴게 ${ledger.breakTimeRanges.map(({ start, end }) => `${start} - ${end}`).join(', ')}`}
+          </span>
+        ) : null}
       </div>
 
       <dl className='flex gap-[1.2rem]'>

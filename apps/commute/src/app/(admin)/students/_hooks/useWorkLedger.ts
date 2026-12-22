@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { getWorkApplication } from '../../_apis/workApplications';
 import { getWorkerDetail, getWorkerShifts, type Worker } from '../../_apis/workers';
 import {
   getMonthDateRange,
@@ -25,9 +26,12 @@ export const useWorkLedger = ({
     const record = getWorkerDetail({ userId, date: getLedgerDate(monthKey, now) });
     const { shifts } = getWorkerShifts({ userId, ...getMonthDateRange(monthKey) });
     const rows = createWorkLedgerRows(shifts, now);
+    const { settings } = getWorkApplication(parseMonthKey(monthKey));
 
     return {
       rows,
+      // 휴게는 고정된 점심시간이 아니라 그 달 근로신청 기준의 근무 불가 시간대다
+      breakTimeRanges: settings?.unavailableTimeRanges ?? [],
       // 근무 완료 건만 싣기 때문에 표의 월 총 근로시간은 그 달 누적 근무시간과 같아야 한다
       totalWorkedMinutes: getTotalWorkedMinutes(rows),
       monthlyWorkedMinutes: record.monthlyWorkedMinutes,

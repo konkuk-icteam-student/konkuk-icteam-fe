@@ -33,12 +33,12 @@ export const formatDateRange = (startDate: DateInput, endDate: DateInput) =>
   `${formatMonthDay(startDate)} - ${formatMonthDay(endDate)}`;
 
 /**
- * 날짜의 요일을 한 글자로 바꿉니다. 근로대장처럼 날짜와 요일을 다른 칸에 보여 줄 때 씁니다.
+ * 날짜의 요일을 한 글자로 바꿉니다.
  * @param date 날짜 (Date 또는 YYYY-MM-DD)
- * @returns 요일 (일~토)
- * @example formatWeekday('2026-11-02'); // '월'
+ * @returns 일·월·화·수·목·금·토 중 하나
+ * @example formatWeekday('2026-10-27'); // '화'
  */
-export const formatWeekday = (date: DateInput) => WEEKDAY_LABELS[toDate(date).getDay()];
+export const formatWeekday = (date: DateInput) => WEEKDAY_LABELS[toDate(date).getDay()] ?? '';
 
 /**
  * 날짜를 요일과 함께 MM.DD (요일)로 바꿉니다.
