@@ -1,63 +1,99 @@
-import { parseApiDate, parseApiDateTime, type ApiJson, type WorkTimeRange } from '../common';
-import type { WorkChangeRequestStatusCode } from '@/shared/constants/workChangeRequestStatus';
-import { MY_USER_ID } from '../mock/student/me';
-import { getWorkChangeRequestsMock } from '../mock/student/workChangeRequests';
-
-// 관리자 근무 변경 요청(GET /admin/work-change-requests)과 같은 모양이다
-
-export type { WorkChangeRequestStatusCode } from '@/shared/constants/workChangeRequestStatus';
+import {
+  parseApiDate,
+  parseApiDateTime,
+  parseApiTime,
+  type ApiJson,
+  type TimeString,
+  type WorkTimeRange,
+} from '../common';
+import type { WorkChangeRequestStatus } from '@/shared/constants/workChangeRequestStatus';
+import { getMyWorkChangeRequestsMock } from '../mock/student/workChangeRequests';
 
 // 내가 보낸 근무 변경 요청 한 건. 뺄 근무와 더할 근무 중 한쪽만 있을 수도 있다
-export type WorkChangeRequest = {
+export type MyWorkChangeRequest = {
   requestId: number;
-  userId: number;
-  userName: string;
-  statusCode: WorkChangeRequestStatusCode;
+  status: WorkChangeRequestStatus;
   requestedAt: Date;
+  // 관리자가 승인·반려한 시각. 승인 대기면 null
+  processedAt: Date | null;
+  deleteItems: WorkTimeRange[];
+  addItems: WorkTimeRange[];
   reason: string;
   // 반려한 요청에만 있다
   rejectReason: string | null;
-  deleteSchedules: WorkTimeRange[];
-  addSchedules: WorkTimeRange[];
 };
 
 export type GetMyWorkChangeRequestsRequest = {
   year: number;
-  // 1~12. 요청을 보낸 달 기준
+  // 1~12. 요청한 날짜 기준
   month: number;
+};
+
+export type WorkChangeRequestCounts = {
+  total: number;
+  pending: number;
+  approved: number;
+  rejected: number;
 };
 
 export type GetMyWorkChangeRequestsResponse = {
   year: number;
   month: number;
+  // 그 달 1일과 말일
+  startDate: Date;
+  endDate: Date;
+  counts: WorkChangeRequestCounts;
   // 최근 요청이 앞
-  requests: WorkChangeRequest[];
+  requests: MyWorkChangeRequest[];
 };
 
-const toWorkTimeRange = (json: ApiJson<WorkTimeRange>): WorkTimeRange => ({
-  ...json,
-  date: parseApiDate(json.date),
+// 이 API는 구간의 시각을 startTime·endTime(HH:mm:ss)으로 보낸다. 화면은 공용 WorkTimeRange를 쓴다
+type WorkChangeItemJson = {
+  date: string;
+  startTime: TimeString;
+  endTime: TimeString;
+};
+
+type MyWorkChangeRequestJson = Omit<ApiJson<MyWorkChangeRequest>, 'deleteItems' | 'addItems'> & {
+  deleteItems: WorkChangeItemJson[];
+  addItems: WorkChangeItemJson[];
+};
+
+export type GetMyWorkChangeRequestsJson = Omit<
+  ApiJson<GetMyWorkChangeRequestsResponse>,
+  'requests'
+> & {
+  requests: MyWorkChangeRequestJson[];
+};
+
+const toWorkTimeRange = ({ date, startTime, endTime }: WorkChangeItemJson): WorkTimeRange => ({
+  date: parseApiDate(date),
+  start: parseApiTime(startTime),
+  end: parseApiTime(endTime),
 });
 
-// 응답 JSON을 날짜가 Date인 요청으로 바꾼다. 관리자 API도 같은 모양이라 함께 쓴다
-export const toWorkChangeRequest = (json: ApiJson<WorkChangeRequest>): WorkChangeRequest => ({
+const toMyWorkChangeRequest = (json: MyWorkChangeRequestJson): MyWorkChangeRequest => ({
   ...json,
   requestedAt: parseApiDateTime(json.requestedAt),
-  deleteSchedules: json.deleteSchedules.map(toWorkTimeRange),
-  addSchedules: json.addSchedules.map(toWorkTimeRange),
+  processedAt: json.processedAt ? parseApiDateTime(json.processedAt) : null,
+  deleteItems: json.deleteItems.map(toWorkTimeRange),
+  addItems: json.addItems.map(toWorkTimeRange),
 });
 
 /**
- * GET /me/work-change-requests?year=&month=
- * 그 달 내가 보낸 근무 변경 요청. 한 달 요청 횟수를 셀 때도 쓴다
+ * GET /api/v1/work-change-requests/me?year=&month=
+ * 그 달에 내가 보낸 근무 변경 요청과 상태별 건수
  */
 export const getMyWorkChangeRequests = ({
   year,
   month,
-}: GetMyWorkChangeRequestsRequest): GetMyWorkChangeRequestsResponse => ({
-  year,
-  month,
-  requests: getWorkChangeRequestsMock(year, month)
-    .filter(({ userId }) => userId === MY_USER_ID)
-    .map(toWorkChangeRequest),
-});
+}: GetMyWorkChangeRequestsRequest): GetMyWorkChangeRequestsResponse => {
+  const json = getMyWorkChangeRequestsMock(year, month);
+
+  return {
+    ...json,
+    startDate: parseApiDate(json.startDate),
+    endDate: parseApiDate(json.endDate),
+    requests: json.requests.map(toMyWorkChangeRequest),
+  };
+};
