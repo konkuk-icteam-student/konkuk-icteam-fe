@@ -10,6 +10,7 @@ export { default as IconArrowDown } from './components/IconArrowDown';
 export { default as IconArrowLeft } from './components/IconArrowLeft';
 export { default as IconArrowRight } from './components/IconArrowRight';
 export { default as IconArrowUp } from './components/IconArrowUp';
+export { default as IconCalendar } from './components/IconCalendar';
 export { default as IconCheck } from './components/IconCheck';
 export { default as IconClose } from './components/IconClose';
 export { default as IconDashboard } from './components/IconDashboard';

@@ -3,15 +3,15 @@
 import { useId, useState } from 'react';
 import { cn } from '@konkuk-icteam-fe/design-system/cn';
 import { Button, Input, Modal, StateChip } from '@konkuk-icteam-fe/design-system/ui';
-import type { useToast } from '@/shared/hooks/useToast';
-import { formatMonthDayTime } from '@/shared/utils/formatDate';
 import {
   deleteNateonWebhook,
   getNateonWebhook,
   sendNateonWebhookTest,
   updateNateonWebhook,
   type NateonWebhook,
-} from '../../_apis/nateonWebhook';
+} from '@/shared/apis/admin/nateonWebhook';
+import type { useToast } from '@/shared/hooks/useToast';
+import { formatMonthDayTime } from '@/shared/utils/formatDate';
 import { MODAL_BUTTON_CLASS_NAME, OUTLINE_BUTTON_CLASS_NAME } from '../../_constants/button';
 
 type NateonWebhookModalProps = {

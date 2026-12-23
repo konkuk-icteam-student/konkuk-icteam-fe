@@ -4,9 +4,9 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { IconArrowDown, IconArrowRight, IconUser } from '@konkuk-icteam-fe/design-system/assets';
 import { cn } from '@konkuk-icteam-fe/design-system/cn';
 import { StateChip } from '@konkuk-icteam-fe/design-system/ui';
+import { getAdminMe } from '@/shared/apis/admin/me';
+import { getNateonWebhook } from '@/shared/apis/admin/nateonWebhook';
 import { useToast } from '@/shared/hooks/useToast';
-import { getAdminMe } from '../../_apis/me';
-import { getNateonWebhook } from '../../_apis/nateonWebhook';
 import LogoutModal from './LogoutModal';
 import NateonWebhookModal from './NateonWebhookModal';
 
@@ -38,12 +38,7 @@ export default function AdminProfileMenu() {
   const menuId = useId();
   const menuAreaRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const [
-    {
-      name,
-      workDepartment: { name: workDepartmentName },
-    },
-  ] = useState(getAdminMe);
+  const [{ name, organizationName }] = useState(getAdminMe);
   const [nateonWebhook, setNateonWebhook] = useState(getNateonWebhook);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [openedModal, setOpenedModal] = useState<OpenedModal>(null);
@@ -92,7 +87,7 @@ export default function AdminProfileMenu() {
       >
         <ProfileAvatar className='h-[3.2rem] w-[3.2rem]' />
         <span className='caption-14-md whitespace-nowrap text-gray-700'>
-          {`${name}님 (${workDepartmentName})`}
+          {`${name}님 (${organizationName})`}
         </span>
         {/* 펼쳐져 있는 동안은 화살표를 위로 뒤집어 닫을 수 있다는 걸 보여 준다 */}
         <IconArrowDown
@@ -113,7 +108,7 @@ export default function AdminProfileMenu() {
             <div className='flex min-w-0 flex-col gap-[0.2rem]'>
               <p className='font-16-bd text-black'>{name}</p>
               {/* 13px 글자는 타이포 토큰에 없어서 이 자리에서만 크기를 직접 준다 */}
-              <p className='text-[1.3rem] leading-normal text-gray-500'>{`${workDepartmentName} · 관리자`}</p>
+              <p className='text-[1.3rem] leading-normal text-gray-500'>{`${organizationName} · 관리자`}</p>
             </div>
           </div>
           <button

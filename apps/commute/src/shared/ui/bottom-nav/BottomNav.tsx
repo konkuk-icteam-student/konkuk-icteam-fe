@@ -2,60 +2,59 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-
 import {
   IconHome,
-  IconHomeFill,
+  IconPencil,
   IconProfile,
-  IconProfileFill,
   IconTask,
   IconWorktime,
 } from '@konkuk-icteam-fe/design-system/assets';
 import { cn } from '@konkuk-icteam-fe/design-system/cn';
-import { ROUTES } from '@/shared/config/routes';
+import { ROUTES } from '@/shared/constants/routes';
 
 const NAV_ITEMS = [
-  { href: ROUTES.HOME, label: '홈', Icon: IconHome, ActiveIcon: IconHomeFill },
-  { href: ROUTES.TIMETABLE, label: '시간표', Icon: IconWorktime, ActiveIcon: IconWorktime },
-  { href: ROUTES.TODOS, label: '오늘의 업무', Icon: IconTask, ActiveIcon: IconTask },
-  // 프로필 화면은 아직 없다
-  { href: ROUTES.PROFILE, label: '프로필', Icon: IconProfile, ActiveIcon: IconProfileFill },
+  { href: ROUTES.HOME, label: '홈', Icon: IconHome },
+  { href: ROUTES.TIMETABLE, label: '시간표', Icon: IconWorktime },
+  { href: ROUTES.TODOS, label: '오늘의 업무', Icon: IconTask },
+  { href: ROUTES.PROFILE, label: '프로필', Icon: IconProfile },
 ] as const;
 
-// 탭 한 칸의 너비와 칸 사이 간격. 알약을 옮길 거리 계산에 같이 쓴다.
-const TAB_WIDTH_REM = 7.2;
-const TAB_GAP_REM = 0.4;
+const PAGE_ACTIONS: Partial<Record<string, { href: string; label: string }>> = {
+  [ROUTES.TIMETABLE]: { href: ROUTES.TIMETABLE_EDIT, label: '시간표 수정 요청' },
+};
 
-// 내비게이션이 보이는 주소. 수정·신청 같은 하위 화면은 하단 버튼이 있어서 숨긴다.
+const TAB_SIZE_REM = 4.8;
+const TAB_GAP_REM = 0.4;
+const SPRING_EASE = 'ease-[cubic-bezier(0.34,1.56,0.64,1)]';
+
 const checkTabPath = (pathname: string) => NAV_ITEMS.some(({ href }) => href === pathname);
 
-// 루트 레이아웃에 한 번만 두는 하단 탭. 화면을 옮겨도 새로 그려지지 않아서 알약이 탭 사이를 미끄러진다.
-// 화면 아래 가운데에 떠 있는 유리 막대에 아이콘만 보여 주고, 지금 탭은 유리 알약 위 채운 파란 아이콘으로 구분한다.
 export default function BottomNav() {
   const pathname = usePathname();
 
   if (!checkTabPath(pathname)) return null;
 
   const activeIndex = NAV_ITEMS.findIndex(({ href }) => href === pathname);
+  const action = PAGE_ACTIONS[pathname];
 
   return (
-    // 바깥은 화면 폭(45rem) 안 가운데 자리만 잡고, 클릭은 안쪽 막대에서만 받는다
-    <div className='animate-nav-rise pointer-events-none fixed inset-x-0 bottom-0 z-40 mx-auto flex max-w-[45rem] justify-center pb-[calc(1.6rem+env(safe-area-inset-bottom))] motion-reduce:animate-none'>
-      {/* 유리 질감은 globals.css의 glass 유틸리티(흐림·빛 받은 테두리·반사광·그림자) */}
-      <nav className='glass glass-clear pointer-events-auto rounded-full p-[0.6rem] ring-1 ring-gray-400/20'>
-        {/* 지금 탭 뒤의 유리 알약. 하나만 두고 탭이 바뀌면 그 자리로 탄성 있게 미끄러진다 */}
+    <div className='pointer-events-none fixed inset-x-0 bottom-0 z-40 mx-auto flex max-w-[45rem] justify-center pb-[calc(1.6rem+env(safe-area-inset-bottom))]'>
+      <nav className='bg-black-1 pointer-events-auto relative rounded-full border border-gray-400/20 p-[0.6rem] shadow-[0_0.4rem_1.6rem_rgb(0_0_0_/_0.08)]'>
         <span
           aria-hidden
-          className='bg-blue/10 absolute top-[0.6rem] left-[0.6rem] h-[4.8rem] rounded-full shadow-[inset_0_0.1rem_0.1rem_rgb(255_255_255_/_0.6)] transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none'
+          className={cn(
+            'absolute top-[0.6rem] left-[0.6rem] rounded-full bg-gray-50 transition-transform duration-500 motion-reduce:transition-none',
+            SPRING_EASE,
+          )}
           style={{
-            width: `${TAB_WIDTH_REM}rem`,
-            transform: `translateX(${activeIndex * (TAB_WIDTH_REM + TAB_GAP_REM)}rem)`,
+            width: `${TAB_SIZE_REM}rem`,
+            height: `${TAB_SIZE_REM}rem`,
+            transform: `translateX(${activeIndex * (TAB_SIZE_REM + TAB_GAP_REM)}rem)`,
           }}
         />
         <ul className='relative flex items-center' style={{ gap: `${TAB_GAP_REM}rem` }}>
-          {NAV_ITEMS.map(({ href, label, Icon, ActiveIcon }, index) => {
+          {NAV_ITEMS.map(({ href, label, Icon }, index) => {
             const isActive = index === activeIndex;
-            const NavIcon = isActive ? ActiveIcon : Icon;
 
             return (
               <li key={href}>
@@ -64,25 +63,36 @@ export default function BottomNav() {
                   aria-label={label}
                   aria-current={isActive ? 'page' : undefined}
                   className={cn(
-                    'flex h-[4.8rem] items-center justify-center rounded-full transition-colors duration-300',
-                    isActive ? 'text-blue' : 'text-gray-500 hover:text-gray-700',
+                    'focus-visible:outline-blue flex items-center justify-center rounded-full transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2',
+                    isActive ? 'text-black' : 'text-gray-400 hover:text-black',
                   )}
-                  style={{ width: `${TAB_WIDTH_REM}rem` }}
+                  style={{ width: `${TAB_SIZE_REM}rem`, height: `${TAB_SIZE_REM}rem` }}
                 >
-                  {/* 지금 탭 아이콘은 살짝 커지고, 누르는 순간에는 눌린 듯 작아진다 */}
-                  <NavIcon
-                    aria-hidden
-                    className={cn(
-                      'h-[2.6rem] w-[2.6rem] transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] active:scale-90 motion-reduce:transition-none',
-                      isActive && 'scale-110',
-                    )}
-                  />
+                  <Icon aria-hidden className='h-[2.2rem] w-[2.2rem]' />
                 </Link>
               </li>
             );
           })}
         </ul>
       </nav>
+
+      <div
+        className={cn(
+          'pointer-events-auto flex shrink-0 justify-end transition-[width] duration-500 motion-reduce:transition-none',
+          SPRING_EASE,
+          action ? 'w-[6.8rem]' : 'w-0',
+        )}
+      >
+        {action && (
+          <Link
+            href={action.href}
+            aria-label={action.label}
+            className='animate-pop-in text-black-1 flex h-[6rem] w-[6rem] shrink-0 items-center justify-center rounded-full bg-gray-900 shadow-[0_0.4rem_1.6rem_rgb(0_0_0_/_0.16)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black motion-reduce:animate-none'
+          >
+            <IconPencil aria-hidden className='h-[2.2rem] w-[2.2rem]' />
+          </Link>
+        )}
+      </div>
     </div>
   );
 }

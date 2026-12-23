@@ -3,8 +3,8 @@
 import { useRouter } from 'next/navigation';
 import { cn } from '@konkuk-icteam-fe/design-system/cn';
 import { Modal } from '@konkuk-icteam-fe/design-system/ui';
-import { logout } from '@/app/(auth)/_apis/auth';
-import { ROUTES } from '@/shared/config/routes';
+import { logout } from '@/shared/apis/auth';
+import { ROUTES } from '@/shared/constants/routes';
 import { MODAL_BUTTON_CLASS_NAME, OUTLINE_BUTTON_CLASS_NAME } from '../../_constants/button';
 
 type LogoutModalProps = {
