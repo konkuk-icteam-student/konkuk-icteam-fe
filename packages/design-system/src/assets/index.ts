@@ -21,6 +21,7 @@ export { default as IconFilter } from './components/IconFilter';
 export { default as IconHome } from './components/IconHome';
 export { default as IconHomeFill } from './components/IconHomeFill';
 export { default as IconInfo } from './components/IconInfo';
+export { default as IconLogout } from './components/IconLogout';
 export { default as IconMember } from './components/IconMember';
 export { default as IconMessage } from './components/IconMessage';
 export { default as IconMessageFill } from './components/IconMessageFill';
