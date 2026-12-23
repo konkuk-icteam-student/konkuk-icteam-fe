@@ -16,7 +16,7 @@ const NAV_ITEMS = [
   { href: ROUTES.HOME, label: '홈', Icon: IconHome },
   { href: ROUTES.TIMETABLE, label: '시간표', Icon: IconWorktime },
   { href: ROUTES.TODOS, label: '오늘의 업무', Icon: IconTask },
-  { href: ROUTES.PROFILE, label: '프로필', Icon: IconProfile },
+  { href: ROUTES.PROFILE, label: '마이페이지', Icon: IconProfile },
 ] as const;
 
 const PAGE_ACTIONS: Partial<Record<string, { href: string; label: string }>> = {
