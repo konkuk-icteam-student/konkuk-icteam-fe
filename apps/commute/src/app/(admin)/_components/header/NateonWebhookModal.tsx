@@ -26,6 +26,9 @@ type NateonWebhookModalProps = {
 // 아래쪽 버튼은 글자 길이만큼만 넓다. 디자인 시스템 Button(medium)이 너비를 꽉 채워서 덧씌운다
 const FOOTER_BUTTON_CLASS_NAME = cn('w-auto px-[1.6rem]', MODAL_BUTTON_CLASS_NAME);
 
+// 서버가 저장된 링크의 토큰을 가릴 때 쓰는 글자
+const WEBHOOK_TOKEN_MASK_CHARACTER = '•';
+
 const WEBHOOK_URL_HINT = '네이트온 팀룸에서 발급한 웹훅 링크를 붙여 넣어 주세요.';
 
 /**
@@ -52,6 +55,9 @@ const checkHttpsUrl = (value: string) => {
 const getWebhookUrlError = (webhookUrl: string) => {
   if (webhookUrl === '') return '웹훅 링크를 넣어 주세요.';
   if (!checkHttpsUrl(webhookUrl)) return 'https://로 시작하는 웹훅 링크를 넣어 주세요.';
+  // 가려진 링크를 일부만 고쳐 저장하면 진짜 토큰이 가림 글자로 덮인다
+  if (webhookUrl.includes(WEBHOOK_TOKEN_MASK_CHARACTER))
+    return '가려진 링크는 저장할 수 없어요. 새 링크를 통째로 붙여 넣어 주세요.';
 
   return null;
 };
