@@ -46,7 +46,7 @@ export default function StudentDetailDrawer({
     if (!student) return;
 
     const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
+      if (event.key === 'Escape' && !event.defaultPrevented) onClose();
     };
 
     document.addEventListener('keydown', handleEscape);
