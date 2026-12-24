@@ -13,7 +13,7 @@ type AuthToastProviderProps = {
 
 // 화면을 옮겨도 알림이 남도록, 인증 화면들이 함께 쓰는 레이아웃에서 띄운다
 export const AuthToastProvider = ({ children }: AuthToastProviderProps) => {
-  const { showToast, toast } = useToast();
+  const { showToast, toast } = useToast(5000);
 
   return (
     <AuthToastContext value={showToast}>
