@@ -142,7 +142,7 @@ const getShiftStatuses = (
  * @returns 근무 구간 (시작 시각 순)
  * @example getDayAttendanceShifts('2026-10-27')[0]?.workStatus; // 'DONE'
  */
-const getDayAttendanceShifts = (dateKey: string) => {
+export const getDayAttendanceShifts = (dateKey: string) => {
   const now = new Date();
   const nowAt = toDateTime(toISO(now), convertDateToTime(now));
 

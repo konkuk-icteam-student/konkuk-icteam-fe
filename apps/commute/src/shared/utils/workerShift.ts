@@ -1,0 +1,174 @@
+import type { WorkerShift } from '@/shared/apis/admin/workers';
+import type { TimeString } from '@/shared/apis/common';
+import type { TodoPeriod } from '@/shared/apis/student/todos';
+import { convertTimeToMinutes } from '@/shared/utils/time';
+import type { DayRange } from '@/shared/utils/week';
+
+// 근무 구간으로 지각·결근 합계와 근로대장을 만든다. 지각·결근인지는 여기서 다시 판정하지 않고
+// 대시보드와 같은 출근 상태(attendanceStatus)를 그대로 써서 화면마다 숫자가 어긋나지 않게 한다
+
+const MILLISECONDS_PER_MINUTE = 60 * 1000;
+const NOON = '12:00';
+
+export type LateRecord = WorkerShift & {
+  // 출근 기록이 없으면 0
+  lateMinutes: number;
+};
+
+export type AttendanceSummary = {
+  lateCount: number;
+  lateMinutes: number;
+  absentCount: number;
+};
+
+// 시간은 배정된 시간이다 (퇴근 기록이 없다)
+export type WorkLedgerRow = {
+  date: Date;
+  period: TodoPeriod;
+  start: TimeString;
+  end: TimeString;
+  workedMinutes: number;
+};
+
+/**
+ * 근무 날짜와 시각으로 그 순간을 만듭니다.
+ * @param date 근무 날짜
+ * @param time 시각 (HH:mm)
+ * @returns 그 순간 (한국 시간)
+ * @example createShiftDateTime(new Date(2026, 10, 4), '10:30').getHours(); // 10
+ */
+const createShiftDateTime = (date: Date, time: TimeString) => {
+  const minutes = convertTimeToMinutes(time);
+
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate(), 0, minutes);
+};
+
+/**
+ * 근무 구간을 날짜·시작 시각 순으로 비교합니다. sort에 넘깁니다.
+ * @param first 앞 근무
+ * @param second 뒤 근무
+ * @returns 앞이 먼저면 음수
+ * @example shifts.sort(compareShifts);
+ */
+const compareShifts = (
+  first: Pick<WorkerShift, 'date' | 'start'>,
+  second: Pick<WorkerShift, 'date' | 'start'>,
+) =>
+  createShiftDateTime(first.date, first.start).getTime() -
+  createShiftDateTime(second.date, second.start).getTime();
+
+/**
+ * 근무 시작 시각보다 늦게 출근한 분을 얻습니다. 1분이 안 되는 나머지는 올립니다.
+ * @param shift 근무 구간과 출근 시각
+ * @returns 늦은 분. 늦지 않았거나 출근 기록이 없으면 0
+ * @example getLateMinutes({ date, start: '10:30', checkedInAt: new Date(2026, 10, 4, 10, 36) }); // 6
+ */
+const getLateMinutes = ({
+  date,
+  start,
+  checkedInAt,
+}: Pick<WorkerShift, 'date' | 'start' | 'checkedInAt'>) => {
+  if (!checkedInAt) return 0;
+
+  const lateMilliseconds = checkedInAt.getTime() - createShiftDateTime(date, start).getTime();
+
+  return Math.max(Math.ceil(lateMilliseconds / MILLISECONDS_PER_MINUTE), 0);
+};
+
+/**
+ * 근무가 끝났는지 확인합니다.
+ * @param shift 근무 구간
+ * @param now 기준 시각
+ * @returns 끝 시각이 지났으면 true
+ * @example checkShiftEnded(shift, new Date(2026, 10, 4, 12, 0)); // true
+ */
+const checkShiftEnded = ({ date, end }: WorkerShift, now: Date) =>
+  createShiftDateTime(date, end) <= now;
+
+/**
+ * 근무가 오전인지 오후인지 얻습니다. 12시 전에 시작하면 오전입니다.
+ * @param start 근무 시작 시각 (HH:mm)
+ * @returns 오전·오후
+ * @example getShiftPeriod('13:00'); // 'AFTERNOON'
+ */
+const getShiftPeriod = (start: TimeString): TodoPeriod => (start < NOON ? 'MORNING' : 'AFTERNOON');
+
+/**
+ * 출근 상태가 지각인 근무를 늦은 분과 함께 모읍니다. 근무가 시작됐는데 아직 출근하지 않은 근무도 들어갑니다.
+ * @param shifts 근무 구간과 출근 기록
+ * @returns 지각 기록 (날짜·시작 시각 순)
+ * @example createLateRecords(shifts)[0]; // { date, start: '10:30', end: '11:30', checkedInAt, attendanceStatus: 'LATE', lateMinutes: 6 }
+ */
+export const createLateRecords = (shifts: WorkerShift[]): LateRecord[] =>
+  shifts
+    .filter(({ attendanceStatus }) => attendanceStatus === 'LATE')
+    .map((shift) => ({ ...shift, lateMinutes: getLateMinutes(shift) }))
+    .sort(compareShifts);
+
+/**
+ * 지각 횟수·늦은 분 합계와 결근 횟수를 셉니다.
+ * @param shifts 근무 구간과 출근 기록
+ * @returns 지각 횟수, 늦은 분 합계, 결근 횟수
+ * @example createAttendanceSummary(shifts); // { lateCount: 1, lateMinutes: 6, absentCount: 0 }
+ */
+export const createAttendanceSummary = (shifts: WorkerShift[]): AttendanceSummary => {
+  const lateRecords = createLateRecords(shifts);
+
+  return {
+    lateCount: lateRecords.length,
+    lateMinutes: lateRecords.reduce((sum, { lateMinutes }) => sum + lateMinutes, 0),
+    absentCount: shifts.filter(({ attendanceStatus }) => attendanceStatus === 'ABSENT').length,
+  };
+};
+
+/**
+ * 근로대장 줄을 만듭니다. 출근 상태가 정상·지각이고 끝난 근무(근무 완료)만 싣고, 시작·종료·근무시간은 배정된 시간 그대로 적습니다.
+ * @param shifts 근무 구간과 출근 기록
+ * @param now 기준 시각
+ * @returns 근로대장 줄 (날짜·시작 시각 순)
+ * @example createWorkLedgerRows(shifts, new Date())[0]; // { date, period: 'AFTERNOON', start: '13:00', end: '16:30', workedMinutes: 210 }
+ */
+export const createWorkLedgerRows = (shifts: WorkerShift[], now: Date): WorkLedgerRow[] =>
+  shifts
+    .filter(
+      (shift) =>
+        (shift.attendanceStatus === 'NORMAL' || shift.attendanceStatus === 'LATE') &&
+        checkShiftEnded(shift, now),
+    )
+    .sort(compareShifts)
+    .map(({ date, start, end }) => ({
+      date,
+      period: getShiftPeriod(start),
+      start,
+      end,
+      workedMinutes: convertTimeToMinutes(end) - convertTimeToMinutes(start),
+    }));
+
+/**
+ * 근로대장 줄의 근무시간을 모두 더합니다.
+ * @param rows 근로대장 줄
+ * @returns 총 근로시간 (분)
+ * @example getTotalWorkedMinutes(rows); // 780
+ */
+export const getTotalWorkedMinutes = (rows: WorkLedgerRow[]) =>
+  rows.reduce((sum, { workedMinutes }) => sum + workedMinutes, 0);
+
+/**
+ * 시작일부터 마지막 날까지(둘 다 포함)의 근무만 고릅니다.
+ * @param shifts 근무 구간
+ * @param range 기간
+ * @param range.startDate 시작일
+ * @param range.endDate 마지막 날
+ * @returns 그 기간의 근무
+ * @example filterShiftsBetween(shifts, { startDate: monday, endDate: sunday });
+ */
+export const filterShiftsBetween = (shifts: WorkerShift[], { startDate, endDate }: DayRange) => {
+  const startTime = new Date(
+    startDate.getFullYear(),
+    startDate.getMonth(),
+    startDate.getDate(),
+  ).getTime();
+  const endTime = new Date(endDate.getFullYear(), endDate.getMonth(), endDate.getDate()).getTime();
+
+  return shifts.filter(({ date }) => startTime <= date.getTime() && date.getTime() <= endTime);
+};
