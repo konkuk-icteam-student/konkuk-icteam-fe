@@ -1,5 +1,7 @@
 import PageClient from './page.client';
+import { connection } from 'next/server';
 
-export default function StudentsPage() {
+export default async function StudentsPage() {
+  await connection();
   return <PageClient />;
 }
