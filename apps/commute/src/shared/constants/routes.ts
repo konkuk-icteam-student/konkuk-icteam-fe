@@ -10,8 +10,9 @@ export const ROUTES = {
   TIMETABLE_APPLY: '/timetable/apply',
   TIMETABLE_EDIT: '/timetable/edit',
   TODOS: '/todos',
-  // 아직 화면이 없다. 하단 탭만 먼저 걸어 둔다
+  // 근로학생 마이페이지와 그 안의 근무시간 신청기록
   PROFILE: '/profile',
+  PROFILE_CHANGE_REQUESTS: '/profile/change-requests',
   // 관리자 화면 ((admin) 그룹). 주소에 /admin을 붙이지 않는다
   ADMIN_HOME: '/dashboard',
   ADMIN_WORKTIME: '/worktime',

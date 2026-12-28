@@ -19,23 +19,25 @@
 
 ## 한눈에 보기
 
-| 메서드 | 경로                                          | 하는 일                        | 쓰는 화면                  |
-| ------ | --------------------------------------------- | ------------------------------ | -------------------------- |
-| GET    | `/me`                                         | 로그인한 근로학생 본인 정보    | 홈 헤더, 시간표            |
-| GET    | `/me/work-shifts?date=`                       | 그날 내 근무와 출근 상태       | 홈(출근 카드)              |
-| GET    | `/me/work-dates?year=&month=`                 | 그 달 내 근무가 있는 날        | 홈(근무 달력)              |
-| POST   | `/me/attendances`                             | 출근 체크                      | 홈(출근 카드)              |
-| GET    | `/me/work-schedules?startDate=&endDate=`      | 기간의 팀 근무 시간표          | 시간표('자세히')           |
-| GET    | `/me/work-schedules/mine?startDate=&endDate=` | 기간 안에서 내가 배치된 칸     | 아직 쓰는 화면 없음        |
-| GET    | `/me/work-records?date=`                      | 그 주·그 달 근무한 시간        | 홈(근무 요약)              |
-| GET    | `/me/work-applications/settings?year=&month=` | 그 달 근로신청 기준            | 홈, 시간표(조회·신청·수정) |
-| GET    | `/me/work-applications?year=&month=`          | 그 달 내가 신청한 근무         | 시간표                     |
-| PUT    | `/me/work-applications`                       | 그 달 근무 신청 저장           | 시간표 신청                |
-| GET    | `/me/work-change-requests?year=&month=`       | 그 달 내가 보낸 근무 변경 요청 | 시간표 수정                |
-| POST   | `/me/work-change-requests`                    | 근무 변경 요청 보내기          | 시간표 수정                |
-| GET    | `/me/todos?date=`                             | 그날 업무와 담당자, 완료 여부  | 홈(오늘 업무)              |
-| PATCH  | `/me/todos/{todoId}`                          | 그날 업무 완료·완료 취소       | 홈(오늘 업무)              |
-| GET    | `/me/notices`                                 | 오늘 게시 중인 공지            | 홈(공지)                   |
+| 메서드 | 경로                                           | 하는 일                               | 쓰는 화면                  |
+| ------ | ---------------------------------------------- | ------------------------------------- | -------------------------- |
+| GET    | `/me`                                          | 로그인한 근로학생 본인 정보           | 오늘의 업무                |
+| GET    | `/api/v1/mypage`                               | 마이페이지의 내 정보                  | 마이페이지                 |
+| DELETE | `/api/v1/mypage`                               | 회원 탈퇴                             | 마이페이지                 |
+| GET    | `/me/work-shifts?date=`                        | 그날 내 근무와 출근 상태              | 홈(출근 카드)              |
+| GET    | `/me/work-dates?year=&month=`                  | 그 달 내 근무가 있는 날               | 홈(근무 달력)              |
+| POST   | `/me/attendances`                              | 출근 체크                             | 홈(출근 카드)              |
+| GET    | `/me/work-schedules?startDate=&endDate=`       | 기간의 팀 근무 시간표                 | 시간표('자세히')           |
+| GET    | `/me/work-schedules/mine?startDate=&endDate=`  | 기간 안에서 내가 배치된 칸            | 아직 쓰는 화면 없음        |
+| GET    | `/me/work-records?date=`                       | 그 주·그 달 근무한 시간               | 홈(근무 요약)              |
+| GET    | `/me/work-applications/settings?year=&month=`  | 그 달 근로신청 기준                   | 홈, 시간표(조회·신청·수정) |
+| GET    | `/me/work-applications?year=&month=`           | 그 달 내가 신청한 근무                | 시간표                     |
+| PUT    | `/me/work-applications`                        | 그 달 근무 신청 저장                  | 시간표 신청                |
+| GET    | `/api/v1/work-change-requests/me?year=&month=` | 그 달 내가 보낸 근무 변경 요청과 건수 | 마이페이지(신청기록)       |
+| POST   | `/me/work-change-requests`                     | 근무 변경 요청 보내기                 | 시간표 수정                |
+| GET    | `/me/todos?date=`                              | 그날 업무와 담당자, 완료 여부         | 홈(오늘 업무)              |
+| PATCH  | `/me/todos/{todoId}`                           | 그날 업무 완료·완료 취소              | 홈(오늘 업무)              |
+| GET    | `/me/notices`                                  | 오늘 게시 중인 공지                   | 홈(공지)                   |
 
 ---
 
@@ -46,6 +48,42 @@
 ```json
 { "userId": 1, "name": "홍길동" }
 ```
+
+---
+
+## 마이페이지 `mypage`
+
+백엔드 명세로 확정된 API입니다. 응답은 `{ "isSuccess", "message", "details" }`로 감싸서 오고, 실패하면 `isSuccess`가 `false`입니다.
+
+### GET `/api/v1/mypage`
+
+```json
+{
+  "isSuccess": true,
+  "message": "마이페이지 정보를 조회했습니다.",
+  "details": {
+    "userName": "홍길동",
+    "roleName": "학생",
+    "organizationName": "건국대학교 정보운영팀",
+    "department": "컴퓨터공학과",
+    "studentId": "202412345"
+  }
+}
+```
+
+- `roleName`: 화면에는 쓰지 않습니다. 시안대로 '근로장학생'으로 적습니다
+- `organizationName`: 근무 부서. 학교 이름까지 붙어서 오므로 그대로 보여 줍니다
+- `department`·`studentId`: 학과와 학번. 아직 채우지 않았으면 `null`로 온다고 가정했고, 화면에는 `-`로 보입니다
+
+### DELETE `/api/v1/mypage`
+
+회원 탈퇴합니다. 본문 없이 보내고, 성공하면 `details`가 `null`입니다. 지운 계정은 되돌릴 수 없습니다. 프론트는 확인 창에서 한 번 더 묻고 보낸 뒤 로그인 화면(`/login`)으로 갑니다. 목업에서는 아무것도 지우지 않습니다.
+
+| 상태  | 언제             |
+| ----- | ---------------- |
+| `401` | 로그인하지 않음  |
+| `403` | 탈퇴할 권한 없음 |
+| `500` | 서버 오류        |
 
 ---
 
@@ -238,31 +276,47 @@
 
 ## 근무 변경 요청 `work-change-requests`
 
-근무를 확정한 뒤 바꾸고 싶을 때 보내는 요청입니다. 관리자가 승인해야 시간표에 반영됩니다. **관리자 `GET /admin/work-change-requests`의 요청 한 건과 같은 모양**이고, 상태 코드도 같습니다(`CS01` 승인 대기 · `CS02` 승인 · `CS03` 반려).
+근무를 확정한 뒤 바꾸고 싶을 때 보내는 요청입니다. 관리자가 승인해야 시간표에 반영됩니다.
 
-### GET `/me/work-change-requests?year=2026&month=10`
+### GET `/api/v1/work-change-requests/me?year=2026&month=11`
 
-요청을 **보낸 날이 속한 주의 달**(목요일이 속한 달, 시간표 주차와 같은 규칙) 기준으로, 그 달 내가 보낸 요청입니다. 최근 요청이 앞입니다. 화면은 이 목록으로 한 달 요청 횟수도 셉니다.
+백엔드 명세로 확정된 API입니다. **요청한 날짜**가 그 달에 드는 내 요청과 상태별 건수입니다. 최근 요청이 앞입니다.
 
 ```json
 {
-  "year": 2026,
-  "month": 10,
-  "requests": [
-    {
-      "requestId": 20261006,
-      "userId": 1,
-      "userName": "홍길동",
-      "statusCode": "CS01",
-      "requestedAt": "2026-10-22T10:12:00",
-      "reason": "전공 수업 보강이 잡혀서 오전 근무를 오후로 옮기고 싶습니다.",
-      "rejectReason": null,
-      "deleteSchedules": [{ "date": "2026-10-27", "start": "09:00", "end": "12:00" }],
-      "addSchedules": [{ "date": "2026-10-28", "start": "13:00", "end": "16:00" }]
-    }
-  ]
+  "isSuccess": true,
+  "message": "근무시간 신청기록을 조회했습니다.",
+  "details": {
+    "year": 2026,
+    "month": 11,
+    "startDate": "2026-11-01",
+    "endDate": "2026-11-30",
+    "counts": { "total": 1, "pending": 0, "approved": 0, "rejected": 1 },
+    "requests": [
+      {
+        "requestId": 24,
+        "status": "REJECTED",
+        "requestedAt": "2026-11-08T13:02:00+09:00",
+        "processedAt": "2026-11-09T09:40:00+09:00",
+        "deleteItems": [],
+        "addItems": [{ "date": "2026-11-12", "startTime": "14:00:00", "endTime": "16:00:00" }],
+        "reason": "이번 주 근무 시간이 부족해서 추가하고 싶습니다.",
+        "rejectReason": "해당 시간은 이미 정원이 차서 바꿀 수 없어요."
+      }
+    ]
+  }
 }
 ```
+
+- `status`: `PENDING` 승인 대기 · `APPROVED` 승인 · `REJECTED` 반려. 관리자 API의 상태 코드(`CS01`~`CS03`)와 다릅니다
+- `rejectReason`: 반려한 요청에만 있고, 나머지는 `null`입니다. 있으면 카드의 사유 아래에 반려 사유로 보여 줍니다
+- `processedAt`: 지금 화면에는 보여 주지 않습니다
+
+| 상태  | 언제                                                                     |
+| ----- | ------------------------------------------------------------------------ |
+| `400` | 입력값이 잘못됨. `details`에 항목별 문구가 옴 (예: `{ "month": "..." }`) |
+| `401` | 로그인하지 않음                                                          |
+| `500` | 서버 오류                                                                |
 
 ### POST `/me/work-change-requests`
 
@@ -276,7 +330,7 @@
 
 - 사유는 꼭 있어야 합니다
 - `deleteSchedules`(뺄 근무)와 `addSchedules`(더할 근무) 중 한쪽만 있을 수도 있습니다
-- 응답은 만든 요청 한 건이고, `statusCode`는 `CS01`(승인 대기)입니다
+- 응답은 만든 요청 한 건이고, `statusCode`는 `CS01`(승인 대기)입니다. 요청 한 건의 모양은 관리자 `GET /admin/work-change-requests`와 같습니다
 
 ---
 
@@ -375,6 +429,7 @@
 - **인증**: `/me` API가 로그인한 근로학생을 어떻게 알아내는지(쿠키 / `Authorization` 헤더)와 로그인하지 않았을 때의 응답
 - **경로 이름**: 지금은 `/me/...`로 가정했습니다. `/students/me/...` 등 백엔드 규칙이 있으면 맞춥니다
 - **규칙 검증**: 위 "화면이 지키는 규칙"을 서버에서도 막을지. 특히 출근 가능 시간, 신청 기간, 동시 근무 인원, 변경 요청 횟수·마감은 서버에서도 막는 게 안전합니다. 막을 때 돌려줄 오류 모양(`{ "message": "..." }` 등)
+- **회원 탈퇴**: 탈퇴한 사람의 근무 기록·변경 요청을 관리자 화면에 남길지, 앞으로 배치된 근무를 어떻게 할지, 같은 메일로 다시 가입할 수 있는지
 - **근무 상태 계산**: `workStatusCode`(예정·근무 중·완료·결근)를 서버가 계산해서 줄지. 지금 목업은 현재 시각과 출근 여부로 계산합니다
 - **지각 기록**: 출근 시각으로 지각 시간을 서버가 기록해 줄지 (관리자 근무 기록의 `lateCount`·`lateMinutes`와 연결됨)
 - **`/me/work-schedules/mine`**: 쓰는 화면이 없습니다. 필요 없으면 빼도 됩니다

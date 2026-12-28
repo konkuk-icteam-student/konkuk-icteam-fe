@@ -1,4 +1,4 @@
-import { toWorkChangeRequest, type WorkChangeRequest } from '../student/workChangeRequests';
+import { parseApiDate, parseApiDateTime, type ApiJson, type WorkTimeRange } from '../common';
 import {
   WORK_CHANGE_REQUEST_STATUS,
   type WorkChangeRequestStatusCode,
@@ -8,9 +8,22 @@ import {
   updateWorkChangeRequestMock,
 } from '../mock/admin/workChangeRequests';
 
-// 근무 변경 요청 한 건의 모양은 근로학생 API(shared/apis/workChangeRequests)와 같다
-export type { WorkChangeRequest, WorkChangeRequestStatusCode } from '../student/workChangeRequests';
+export type { WorkChangeRequestStatusCode } from '@/shared/constants/workChangeRequestStatus';
 export type { WorkTimeRange } from '../common';
+
+// 근로학생이 보낸 근무 변경 요청 한 건. 뺄 근무와 더할 근무 중 한쪽만 있을 수도 있다
+export type WorkChangeRequest = {
+  requestId: number;
+  userId: number;
+  userName: string;
+  statusCode: WorkChangeRequestStatusCode;
+  requestedAt: Date;
+  reason: string;
+  // 반려한 요청에만 있다
+  rejectReason: string | null;
+  deleteSchedules: WorkTimeRange[];
+  addSchedules: WorkTimeRange[];
+};
 
 // 요청 하나(또는 여럿)를 승인하면 더해지고 빠질 근무
 export type WorkScheduleChanges = Pick<WorkChangeRequest, 'addSchedules' | 'deleteSchedules'>;
@@ -46,6 +59,19 @@ export type UpdateWorkChangeRequestRequest =
     };
 
 export type UpdateWorkChangeRequestResponse = WorkChangeRequest;
+
+const toWorkTimeRange = (json: ApiJson<WorkTimeRange>): WorkTimeRange => ({
+  ...json,
+  date: parseApiDate(json.date),
+});
+
+// 응답 JSON을 날짜가 Date인 요청으로 바꾼다
+const toWorkChangeRequest = (json: ApiJson<WorkChangeRequest>): WorkChangeRequest => ({
+  ...json,
+  requestedAt: parseApiDateTime(json.requestedAt),
+  deleteSchedules: json.deleteSchedules.map(toWorkTimeRange),
+  addSchedules: json.addSchedules.map(toWorkTimeRange),
+});
 
 /**
  * GET /admin/work-change-requests?year=&month=
