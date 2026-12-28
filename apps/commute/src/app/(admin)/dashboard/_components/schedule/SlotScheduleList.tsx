@@ -3,7 +3,7 @@ import type {
   AttendanceStatus,
   GetDailyAttendancesResponse,
 } from '@/shared/apis/admin/attendances';
-import { PERIODS, toPeriodRecord } from '../../_constants/period';
+import { PERIODS, toPeriodRecord } from '@/shared/constants/period';
 import AttendanceStatusPopover from './AttendanceStatusPopover';
 
 // 오전·오후 묶음 → 30분 칸 → 그 칸 근무자의 근무 (근무하지 않으면 schedule null)

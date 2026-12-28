@@ -1,9 +1,14 @@
+import { connection } from 'next/server';
 import PageClient from './page.client';
-import { parseStudentTab } from './_utils/studentTab';
 
-// 보는 탭은 주소(?tab=)에 둔다. 새로 고치거나 주소를 나눠도 같은 탭이 열린다
-export default async function StudentsPage({ searchParams }: PageProps<'/students'>) {
-  const { tab } = await searchParams;
+export default async function StudentsPage() {
+  // 목록의 기준일이 빌드한 날로 굳지 않게 요청할 때 그린다
+  await connection();
 
-  return <PageClient tab={parseStudentTab(tab)} />;
+  return (
+    <div className='mx-auto flex w-full flex-col gap-[2rem] p-[3.4rem]'>
+      <h1 className='title-23-eb text-black'>근무인원 정보</h1>
+      <PageClient />
+    </div>
+  );
 }

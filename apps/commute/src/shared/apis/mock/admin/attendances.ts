@@ -140,9 +140,9 @@ const getShiftStatuses = (
  * 그날 근무마다 출근 기록과 상태를 붙인 목업을 만듭니다.
  * @param dateKey 날짜 (YYYY-MM-DD)
  * @returns 근무 구간 (시작 시각 순)
- * @example getDayAttendanceShifts('2026-10-27')[0]?.workStatus; // 'DONE'
+ * @example getDayAttendanceShiftsMock('2026-10-27')[0]?.workStatus; // 'DONE'
  */
-const getDayAttendanceShifts = (dateKey: string) => {
+export const getDayAttendanceShiftsMock = (dateKey: string) => {
   const now = new Date();
   const nowAt = toDateTime(toISO(now), convertDateToTime(now));
 
@@ -168,7 +168,7 @@ const toMembers = (shifts: { userId: number; userName: string }[]): AttendanceMe
 export const getAttendanceSummaryMock = (
   dateKey: string,
 ): ApiJson<GetAttendanceSummaryResponse> => {
-  const shifts = getDayAttendanceShifts(dateKey);
+  const shifts = getDayAttendanceShiftsMock(dateKey);
   const currentWorkingUsers = toMembers(
     shifts.filter(
       ({ workStatus, checkedInAt }) => workStatus === 'WORKING' && checkedInAt !== null,
@@ -204,7 +204,7 @@ export const getAttendanceSummaryMock = (
 };
 
 const toScheduleJson = (
-  shift: ReturnType<typeof getDayAttendanceShifts>[number],
+  shift: ReturnType<typeof getDayAttendanceShiftsMock>[number],
 ): ApiJson<DailyAttendanceSchedule> => ({
   workScheduleId: shift.workScheduleId,
   memberId: shift.userId,
@@ -222,7 +222,7 @@ const toScheduleJson = (
  * @example getDailyAttendancesMock('2026-10-27').morning[0]; // { time: '09:00:00', count: 2, workScheduleIds: [...] }
  */
 export const getDailyAttendancesMock = (dateKey: string): ApiJson<GetDailyAttendancesResponse> => {
-  const shifts = getDayAttendanceShifts(dateKey);
+  const shifts = getDayAttendanceShiftsMock(dateKey);
   const members = toMembers(
     shifts.toSorted(
       (first, second) =>
@@ -273,7 +273,7 @@ export const updateAttendanceStatusMock = (workScheduleId: number, status: Atten
   const dateKey = `${id.slice(0, 4)}-${id.slice(4, 6)}-${id.slice(6, 8)}`;
   UPDATED_ATTENDANCE_STATUSES.set(workScheduleId, status);
 
-  const shift = getDayAttendanceShifts(dateKey).find(
+  const shift = getDayAttendanceShiftsMock(dateKey).find(
     (dayShift) => dayShift.workScheduleId === workScheduleId,
   );
   if (!shift) throw new Error('근무 일정을 찾을 수 없습니다.');

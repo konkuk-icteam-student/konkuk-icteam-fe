@@ -4,7 +4,13 @@ export const DAYS_PER_WEEK = 7;
 // 한 달은 많아야 6주에 걸친다. 1주차 월요일부터 6주를 보면 그 달을 모두 덮는다
 export const MAX_WEEKS_PER_MONTH = 6;
 const WORKDAYS_PER_WEEK = 5;
-const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
+export const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
+
+// 첫날부터 마지막 날까지의 날짜 기간 (둘 다 포함, 0시)
+export type DayRange = {
+  startDate: Date;
+  endDate: Date;
+};
 const THURSDAY = 4;
 const DAYS_FROM_MONDAY_TO_THURSDAY = 3;
 

@@ -1,5 +1,5 @@
 import { useReducer } from 'react';
-import { PERIOD_LABEL, toPeriodRecord } from '../_constants/period';
+import { PERIOD_LABEL, toPeriodRecord } from '@/shared/constants/period';
 import type { GetDailyAttendancesResponse } from '@/shared/apis/admin/attendances';
 import {
   assignTodo,

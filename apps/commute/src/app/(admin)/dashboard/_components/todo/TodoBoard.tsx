@@ -2,7 +2,7 @@
 
 import { useId, useState } from 'react';
 import type { GetDailyAttendancesResponse } from '@/shared/apis/admin/attendances';
-import { PERIODS } from '../../_constants/period';
+import { PERIODS } from '@/shared/constants/period';
 import useTodos from '../../_hooks/useTodos';
 import TodoPeriodArea, { type DraggingTodo } from './TodoPeriodArea';
 

@@ -5,7 +5,7 @@ import { IconAdd } from '@konkuk-icteam-fe/design-system/assets';
 import { cn } from '@konkuk-icteam-fe/design-system/cn';
 import { IconButton } from '@konkuk-icteam-fe/design-system/ui';
 import type { AdminTodo, TodoPeriod } from '@/shared/apis/admin/todos';
-import { PERIOD_LABEL } from '../../_constants/period';
+import { PERIOD_LABEL } from '@/shared/constants/period';
 import type { TodoHandlers } from '../../_hooks/useTodos';
 import TodoItem from './TodoItem';
 import TodoTitleEditor from './TodoTitleEditor';
