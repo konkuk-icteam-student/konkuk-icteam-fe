@@ -1,11 +1,12 @@
 'use client';
 
-import { SearchBar } from '@konkuk-icteam-fe/design-system/ui';
+import { searchWorkers } from '@/shared/apis/admin/members';
 import { useToast } from '@/shared/hooks/useToast';
-import { ArrowButton } from '@/shared/ui';
+import { ArrowButton, WorkerSearch } from '@/shared/ui';
 import type { Worker } from '@/shared/apis/admin/workers';
-import { StudentDetailDrawer, StudentsTable } from './_components';
+import { StudentDetailDrawer, StudentRow } from './_components';
 import useStudents from './_hooks/useStudents';
+import { STUDENT_COLUMNS } from './_constants/student';
 
 export default function PageClient() {
   const students = useStudents();
@@ -16,67 +17,69 @@ export default function PageClient() {
     showToast('근로장학생 정보를 수정했어요.');
   };
 
-  const handlePasswordReset = ({ userId, name }: Worker) => {
-    students.handlePasswordReset(userId);
-    showToast(`${name}님 학교 메일로 비밀번호 재설정 링크를 보냈어요.`);
-  };
-
-  const handleDelete = ({ userId, name }: Worker) => {
-    students.handleDelete(userId);
-    showToast(`${name}님 계정을 삭제했어요.`);
-  };
-
   return (
-    <div className='mx-auto w-full max-w-[140rem] p-[3.4rem]'>
-      <section className='bg-black-1 flex flex-col gap-[2.4rem] rounded-[1.2rem] border border-gray-50 p-[3.2rem]'>
-        <h1 className='title-23-eb text-center text-black'>
-          {`근무인원 정보 (총 인원 수 : ${students.totalCount}명)`}
-        </h1>
-
-        <SearchBar
-          aria-label='이름 검색'
-          placeholder='이름을 검색하세요.'
-          value={students.keyword}
-          onChange={(event) => students.handleKeywordChange(event.target.value)}
-          containerClassName='w-[28rem] rounded-[0.8rem]'
+    <div className='flex flex-col gap-[4rem]'>
+      <WorkerSearch
+        placeholder='이름을 검색하세요.'
+        search={searchWorkers}
+        onSelect={({ memberId }) => students.handleDetailOpen(memberId)}
+        className='w-[40rem] self-end'
+      />
+      <div className='caption-14-rg w-full overflow-x-auto'>
+        <table className='w-full min-w-[130rem] table-fixed border-collapse text-center'>
+          <thead>
+            <tr className='border-b-2 border-gray-50'>
+              {STUDENT_COLUMNS.map(({ key, label, className }) => (
+                <th
+                  key={key}
+                  scope='col'
+                  className={`caption-14-md px-[1.2rem] pb-[1rem] whitespace-nowrap ${className}`}
+                >
+                  {label}
+                </th>
+              ))}
+              <th scope='col' className='caption-14-md w-[7.7rem] px-[1.2rem]'>
+                상세보기
+              </th>
+            </tr>
+          </thead>
+          <tbody className='divide-y divide-gray-50 border-b border-gray-50 text-gray-700'>
+            {students.students.map((student, index) => (
+              <StudentRow
+                key={student.userId}
+                student={student}
+                number={students.startNumber + index + 1}
+                onDetailOpen={students.handleDetailOpen}
+              />
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className='flex items-center gap-[1.2rem] self-end'>
+        <ArrowButton
+          direction='left'
+          size='medium'
+          aria-label='이전 페이지'
+          disabled={students.isFirstPage}
+          onClick={() => students.handlePageChange(students.page - 1)}
         />
-
-        <StudentsTable
-          students={students.students}
-          startNumber={students.startNumber}
-          onDetailOpen={students.handleDetailOpen}
+        <span className='font-16-rg text-black'>
+          <strong className='font-bold'>{students.page + 1}</strong>
+          {`/${students.totalPages}`}
+        </span>
+        <ArrowButton
+          direction='right'
+          size='medium'
+          aria-label='다음 페이지'
+          disabled={students.isLastPage}
+          onClick={() => students.handlePageChange(students.page + 1)}
         />
-
-        <div className='flex items-center gap-[1.2rem] self-end'>
-          <ArrowButton
-            direction='left'
-            size='medium'
-            aria-label='이전 페이지'
-            disabled={students.isFirstPage}
-            onClick={() => students.handlePageChange(students.page - 1)}
-          />
-          <span className='font-16-rg text-black'>
-            <strong className='font-bold'>{students.page + 1}</strong>
-            {`/${students.totalPages}`}
-          </span>
-          <ArrowButton
-            direction='right'
-            size='medium'
-            aria-label='다음 페이지'
-            disabled={students.isLastPage}
-            onClick={() => students.handlePageChange(students.page + 1)}
-          />
-        </div>
-      </section>
-
-      {/* 다른 근로장학생을 열면 탭·수정 중 상태를 처음부터 다시 시작한다 */}
+      </div>
       <StudentDetailDrawer
         key={students.selectedStudent?.userId}
         student={students.selectedStudent}
         onClose={students.handleDetailClose}
         onUpdate={handleProfileUpdate}
-        onPasswordReset={handlePasswordReset}
-        onDelete={handleDelete}
       />
       {toast}
     </div>

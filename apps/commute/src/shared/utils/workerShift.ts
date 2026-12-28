@@ -22,7 +22,7 @@ type AttendanceSummary = {
 };
 
 // 시간은 배정된 시간이다 (퇴근 기록이 없다)
-type WorkLedgerRow = {
+export type WorkLedgerRow = {
   date: Date;
   period: TodoPeriod;
   start: TimeString;

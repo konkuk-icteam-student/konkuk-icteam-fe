@@ -2,7 +2,6 @@ import { StateChip } from '@konkuk-icteam-fe/design-system/ui';
 import { formatMonthDayWithWeekday, formatYearMonth } from '@/shared/utils/formatDate';
 import { convertDateToTime } from '@/shared/utils/time';
 import type { WorkerDetail } from '@/shared/apis/admin/workers';
-import { EMPTY_STUDENT_TEXT } from '../../_constants/student';
 import useMonthlyAttendance from '../../_hooks/useMonthlyAttendance';
 import StatCard from './StatCard';
 
@@ -29,9 +28,9 @@ export default function BasicInfoTab({ student }: BasicInfoTabProps) {
   const { totalChangeRequestCount, approvedChangeRequestCount } = student;
 
   return (
-    <>
+    <div className='flex flex-col gap-[2rem]'>
       <dl className='flex gap-[2.8rem] rounded-[1.2rem] border border-gray-50 px-[1.8rem] py-[1.6rem]'>
-        <InfoItem label='연락처' value={student.phoneNumber ?? EMPTY_STUDENT_TEXT} />
+        <InfoItem label='연락처' value={student.phoneNumber ?? '-'} />
         <InfoItem label='근로 시작' value={formatYearMonth(student.workStartDate)} />
       </dl>
 
@@ -43,7 +42,7 @@ export default function BasicInfoTab({ student }: BasicInfoTabProps) {
             value={`${summary.lateCount}회`}
             caption={`총 ${summary.lateMinutes}분`}
           />
-          <StatCard label='결근' value={`${summary.absentCount}회`} caption={EMPTY_STUDENT_TEXT} />
+          <StatCard label='결근' value={`${summary.absentCount}회`} caption='-' />
         </dl>
         <dl className='flex items-center justify-between rounded-[1.2rem] bg-gray-50 px-[1.6rem] py-[1.4rem]'>
           <dt className='caption-12-md text-gray-500'>수정 요청 횟수</dt>
@@ -82,6 +81,6 @@ export default function BasicInfoTab({ student }: BasicInfoTabProps) {
           </ul>
         )}
       </section>
-    </>
+    </div>
   );
 }

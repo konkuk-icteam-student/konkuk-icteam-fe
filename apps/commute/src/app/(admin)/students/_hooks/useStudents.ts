@@ -1,93 +1,37 @@
 import { useCallback, useState } from 'react';
-import {
-  deleteWorker,
-  getWorkerDetail,
-  getWorkerList,
-  resetWorkerPassword,
-  updateWorker,
-  type GetWorkerListResponse,
-  type Worker,
-} from '@/shared/apis/admin/workers';
-import { STUDENT_PAGE_SIZE } from '../_constants/student';
-
-// 정보 수정에서 바꿀 수 있는 항목
-const EDITABLE_KEYS = ['name', 'studentId', 'department', 'grade', 'phoneNumber'] as const;
-
-type WorkerListQuery = {
-  date: Date;
-  keyword: string;
-  page: number;
-};
-
-/**
- * 근무 인원 목록 한 페이지를 불러옵니다. 지우거나 검색해서 보던 페이지가 사라지면 마지막 페이지를 다시 불러옵니다.
- * @param query 조회 조건
- * @param query.date 기준일
- * @param query.keyword 이름 검색어
- * @param query.page 페이지 (0부터)
- * @returns 근무 인원 목록 응답
- * @example loadWorkerList({ date: new Date(), keyword: '', page: 0 }).totalElements; // 8
- */
-const loadWorkerList = ({ date, keyword, page }: WorkerListQuery): GetWorkerListResponse => {
-  const request = { date, keyword, page, size: STUDENT_PAGE_SIZE };
-  const response = getWorkerList(request);
-  const lastPage = Math.max(response.totalPages - 1, 0);
-
-  return page > lastPage ? getWorkerList({ ...request, page: lastPage }) : response;
-};
+import { getWorkerDetail, updateWorker, type Worker } from '@/shared/apis/admin/workers';
+import loadWorkerList from '../_apis/loadWorkerList';
+import { EDITABLE_COLUMNS } from '../_constants/student';
 
 // 근무 인원 목록과 상세보기로 연 근로장학생
 export default function useStudents() {
-  // 화면을 연 날을 기준일로 이번 주·이번 달 근무 기록을 받는다
   const [today] = useState(() => new Date());
-  const [keyword, setKeyword] = useState('');
-  const [list, setList] = useState(() => loadWorkerList({ date: today, keyword: '', page: 0 }));
+  const [list, setList] = useState(() => loadWorkerList({ date: today, page: 0 }));
   const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
 
-  // 목업 API는 동기라서 그릴 때마다 다시 읽어 수정 결과가 바로 보인다
   const selectedStudent =
     selectedUserId === null ? null : getWorkerDetail({ userId: selectedUserId, date: today });
 
-  const reloadList = (page: number) => setList(loadWorkerList({ date: today, keyword, page }));
+  const reloadList = (page: number) => setList(loadWorkerList({ date: today, page }));
 
-  // 상세 화면이 Escape 키 이벤트에 걸어 두므로, 그릴 때마다 새 함수가 되지 않게 고정한다
   const handleDetailClose = useCallback(() => setSelectedUserId(null), []);
-
-  // 검색어가 바뀌면 결과가 통째로 달라지므로 첫 페이지부터 다시 받는다
-  const handleKeywordChange = (nextKeyword: string) => {
-    setKeyword(nextKeyword);
-    setList(loadWorkerList({ date: today, keyword: nextKeyword, page: 0 }));
-  };
 
   const handleDetailOpen = (userId: number) => {
     setSelectedUserId(userId);
   };
 
-  // 바뀐 항목만 보낸다
   const handleProfileUpdate = (profile: Worker) => {
     const changes = Object.fromEntries(
-      EDITABLE_KEYS.filter((key) => profile[key] !== selectedStudent?.[key]).map((key) => [
-        key,
-        profile[key],
-      ]),
+      EDITABLE_COLUMNS.filter(({ key }) => profile[key] !== selectedStudent?.[key]).map(
+        ({ key }) => [key, profile[key]],
+      ),
     );
 
     updateWorker({ userId: profile.userId, ...changes });
     reloadList(list.page);
   };
 
-  const handlePasswordReset = (userId: number) => {
-    resetWorkerPassword({ userId });
-  };
-
-  const handleDelete = (userId: number) => {
-    deleteWorker({ userId });
-    setSelectedUserId(null);
-    reloadList(list.page);
-  };
-
   return {
-    keyword,
     students: list.workers,
     totalCount: list.totalElements,
     page: list.page,
@@ -96,12 +40,9 @@ export default function useStudents() {
     isLastPage: list.last,
     startNumber: list.page * list.size,
     selectedStudent,
-    handleKeywordChange,
     handlePageChange: reloadList,
     handleDetailOpen,
     handleDetailClose,
     handleProfileUpdate,
-    handlePasswordReset,
-    handleDelete,
   };
 }

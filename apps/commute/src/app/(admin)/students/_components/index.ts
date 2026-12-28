@@ -1,2 +1,2 @@
 export { default as StudentDetailDrawer } from './detail-drawer/StudentDetailDrawer';
-export { default as StudentsTable } from './student-list/StudentsTable';
+export { default as StudentRow } from './student-row/StudentRow';
