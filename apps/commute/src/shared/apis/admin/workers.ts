@@ -8,6 +8,7 @@ import {
 import { getWorkerDetailMock, getWorkerListMock } from '../mock/admin/workerRecords';
 import { getWorkerShiftsMock } from '../mock/admin/workerShifts';
 import { WORKERS_MOCK } from '../mock/admin/workers';
+import type { AttendanceStatus } from './attendances';
 
 // 근로장학생 기본 정보. 아직 채우지 않은 정보는 null로 온다
 export type Worker = {
@@ -100,8 +101,10 @@ export type UpdateWorkerResponse = Worker;
 
 // 한 근로장학생의 근무 한 구간과 출근 기록. 점심시간으로 끊기면 두 구간이 된다
 export type WorkerShift = WorkTimeRange & {
-  // 출근 체크한 시각. 아직 출근하지 않았거나 결근했으면 null
+  // 출근 체크한 시각. 출근 체크를 하지 않았으면 null
   checkedInAt: Date | null;
+  // 대시보드와 같은 출근 상태 (관리자가 바꾼 상태 포함). 근무 시작 전이고 출근 전이면 null
+  attendanceStatus: AttendanceStatus | null;
 };
 
 export type GetWorkerShiftsRequest = {

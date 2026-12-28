@@ -5,7 +5,7 @@ import { createAttendanceSummary, createLateRecords } from '@/shared/utils/worke
 
 // 이번 달 근태 요약과 지각 기록
 export default function useMonthlyAttendance(userId: number) {
-  // 상세보기를 연 순간을 기준으로 끝난 근무·결근을 가른다
+  // 상세보기를 연 순간이 속한 달을 본다
   const [now] = useState(() => new Date());
 
   return useMemo(() => {
@@ -16,7 +16,7 @@ export default function useMonthlyAttendance(userId: number) {
     });
 
     return {
-      summary: createAttendanceSummary(shifts, now),
+      summary: createAttendanceSummary(shifts),
       lateRecords: createLateRecords(shifts),
     };
   }, [userId, now]);
